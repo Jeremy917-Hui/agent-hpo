@@ -178,6 +178,7 @@ class CallRecord:
     server_ms: float | None = None
     client_overhead_ms: float | None = None
     result_sha256: str | None = None
+    store_error: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -276,6 +277,7 @@ class ToolRuntime:
         error: ToolError | None = None
         result: dict | None = None
         server_ms: float | None = None
+        notes: dict = {}
 
         for attempt in range(1, policy.max_attempts + 1):
             # 总预算要在“开始下一次投递”之前检查，并把单次等待压到剩余预算之内；
@@ -297,7 +299,7 @@ class ToolRuntime:
                 error = failure
                 attempts.append(CallAttempt(attempt, attempt_started, self._ms(self.clock() - began),
                                             "ERROR", failure.code, failure.effect.value))
-                resolved = self._resolve_uncertain(failure, reconcile, idempotency_key, write)
+                resolved = self._resolve_uncertain(failure, reconcile, idempotency_key, write, notes)
                 if resolved is not None:
                     status, result = CallStatus.RECONCILED, resolved
                     error = None
@@ -327,6 +329,8 @@ class ToolRuntime:
             status, error = CallStatus.OK, None
             break
 
+        if error is not None and notes:
+            error.details.update(notes)
         finished_at = utc_now()
         duration_ms = self._ms(self.clock() - started_clock)
         record = CallRecord(
@@ -349,18 +353,32 @@ class ToolRuntime:
         return round(seconds * 1000, 3)
 
     def _resolve_uncertain(self, failure: ToolError, reconcile: Reconciler | None,
-                           key: str | None, write: bool) -> dict | None:
+                           key: str | None, write: bool, notes: dict) -> dict | None:
         """An uncertain call is settled by asking the server, not by guessing."""
         if failure.effect is not Effect.UNCERTAIN:
             return None
         if not write or not key or reconcile is None:
             return None
-        return reconcile(key)
+        try:
+            return reconcile(key)
+        except Exception as crashed:  # noqa: BLE001 - 核对失败不能盖掉原始失败
+            # 核对本身要做一次查询（通常是数据库），它同样会失败。此时要上报的事实是
+            # “这次写请求结果不明”，而不是“核对函数崩了”，更不能整次调用抛出去——
+            # 那样调用方什么都看不到，只会再提交一次。notes 会并入最终错误的 details，
+            # 因为后续的重试记账可能把 error 换成 RETRY_EXHAUSTED。
+            notes["reconcile_error"] = f"{type(crashed).__name__}: {crashed}"
+            return None
 
     def _emit(self, record: CallRecord) -> None:
         self.records.append(record)
-        if self.store is not None:
+        if self.store is None:
+            return
+        try:
             self.store.write(record)
+        except Exception as crashed:  # noqa: BLE001 - 证据落盘失败不能伪装成调用失败
+            # 写请求已经在服务端生效，此时把异常抛给调用方，它会认为“调用失败”而重发，
+            # 正好制造本模块要防的重复 Run。记录留在内存里，并显式标出落盘失败。
+            record.store_error = f"{type(crashed).__name__}: {crashed}"
 
     def _attempt(self, call: Transport, payload: dict, key: str | None, timeout: float,
                  write: bool) -> tuple[dict, float | None]:
@@ -440,8 +458,8 @@ class ToolRuntime:
 class DirectTransport:
     """In-process tool call: same contract as the network transports, no network."""
 
-    def __init__(self, handler: Callable[[dict, "str | None"], dict], name: str = "direct"):
-        self.handler, self.name = handler, name
+    def __init__(self, handler: Callable[[dict, "str | None"], dict]):
+        self.handler = handler
 
     def __call__(self, payload: dict, idempotency_key: str | None, timeout: float) -> dict:
         began = time.perf_counter()

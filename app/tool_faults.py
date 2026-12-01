@@ -39,9 +39,8 @@ class Fault:
 class FaultTransport:
     """Transport wrapper that fires a scripted sequence of faults, then behaves."""
 
-    def __init__(self, inner, faults, name="direct+faults"):
+    def __init__(self, inner, faults):
         self.inner = inner
-        self.name = name
         self.fired: list[dict] = []
         self._queue = [fault for fault in faults for _ in range(fault.times)]
 

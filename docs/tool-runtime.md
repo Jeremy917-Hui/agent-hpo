@@ -67,6 +67,14 @@
   `RECONCILED`，直接采用服务端的结果；
 - 没有 `reconcile` 时，不确定的写请求停在 `UNKNOWN`，交给调用方查 Run 状态，绝不盲目重发。
 
+**核对和落盘自己失败时，不让调用方“看不见”。** 这两处都是要碰数据库的，正好是最容易出事的地方：
+
+- `reconcile` 抛异常（库不可达、查询超时）时，运行时不把异常抛给调用方，而是保留原始的
+  `UNCERTAIN`，把 `reconcile_error` 并入错误 `details` 后继续按策略处理。否则调用方只看到
+  “调用失败了”，会再提交一次。
+- 证据落盘失败（磁盘满、库被锁）时，调用本身仍按结果返回，记录留在内存并把
+  `store_error` 写在记录里。写请求可能已经在服务端生效，此时抛异常同样会诱发重发。
+
 调用方拿到的四种终态：`OK`、`RECONCILED`、`ERROR`（明确失败）、`UNKNOWN`（必须先查状态）。
 
 ## 5. 证据字段
@@ -77,7 +85,8 @@
 - `attempts[]`：每次投递的开始时间、耗时、错误码、effect；
 - `duration_ms`、`server_ms`、`client_overhead_ms`（单次调用时才有值，重试场景下不含退避）；
 - `payload_sha256`、`result_sha256`：不落原始载荷和原始结果，避免把用户数据和模型输出写进日志；
-- `idempotency_key`：与 `hpo_runs.idempotency_key` 同名，可直接 JOIN。
+- `idempotency_key`：与 `hpo_runs.idempotency_key` 同名，可直接 JOIN；
+- `store_error`：仅在证据落盘失败时出现，说明这条记录只存在于内存里，报告里不能当作已留证。
 
 ## 6. 复现命令（Windows，Python 3.11）
 

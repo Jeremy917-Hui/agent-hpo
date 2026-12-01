@@ -312,6 +312,39 @@ def test_attempt_wait_is_capped_by_the_remaining_budget():
     assert record.error["code"] == "RETRY_EXHAUSTED" and elapsed < 0.9
 
 
+def test_failing_reconcile_still_reports_the_original_uncertainty():
+    """核对要做一次查询，它自己也会失败；此时不能把整次调用抛掉，否则调用方会重发。"""
+    runtime, _ = build(fast_policy(timeout_seconds=0.05, max_attempts=1))
+
+    def slow(payload, idempotency_key, timeout):
+        time.sleep(0.3)
+        return {"run_id": "run_" + "g" * 32}
+
+    def broken_reconcile(key):
+        raise ConnectionError("sqlite 不可达")
+
+    record = runtime.invoke("run.submit", slow, {}, write=True, idempotency_key="key_r",
+                            reconcile=broken_reconcile).record
+    assert record.status is CallStatus.UNKNOWN
+    assert record.error["effect"] == Effect.UNCERTAIN.value
+    assert record.error["code"] == "RETRY_EXHAUSTED"
+    assert record.error["details"]["last_code"] == "TOOL_TIMEOUT"
+    assert record.error["details"]["reconcile_error"].startswith("ConnectionError")
+    assert len(runtime.records) == 1, "核对失败也必须留下一条记录"
+
+
+def test_store_failure_does_not_turn_a_finished_call_into_an_error():
+    class BrokenStore:
+        def write(self, record):
+            raise OSError("disk full")
+
+    runtime, _ = build(store=BrokenStore())
+    invocation = runtime.invoke("run.status", DirectTransport(counting_handler([])), {"tool": "run.status"})
+    assert invocation.ok and invocation.result["run_id"] == "run_" + "a" * 32
+    assert invocation.record.store_error.startswith("OSError")
+    assert len(runtime.records) == 1
+
+
 def test_invalid_policy_and_blank_key_are_rejected():
     with pytest.raises(ValueError):
         RetryPolicy(max_attempts=0)
