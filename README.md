@@ -107,6 +107,9 @@ cd E:\agent-hpo
 | `app/model_api.py` | 模型发现、详情、纯配置校验；无训练副作用 |
 | `app/baseline.py` | 框架无关的离线基线协调、原始数据 SHA256 校验和结果落盘 |
 | `app/telemetry.py` | 追加事件、进程 CPU/RSS 采样；后续可复用于 Worker/Trial/Tool Runtime |
+| `app/tool_runtime.py` | 工具调用超时、有界重试、退避与结构化错误分类；`effect` 区分“未执行/不确定/明确” |
+| `app/tool_calls.py` | 工具调用记录落 SQLite 与 `logs/tool_calls.jsonl`，可按 `run_id`、幂等键与 Run 事件关联 |
+| `app/tool_faults.py` | 仅测试与实验脚本使用的故障注入（写入已提交但响应丢失等）；不得被服务入口导入 |
 | `scripts/03_baseline.py` | 命令行入口及可选 Iris 演示数据导入 |
 
 API：`GET /api/models`、`GET /api/models?task_type=classification`、`GET /api/models/{model_name}`、`POST /api/models/{model_name}/validate`。校验请求示例：`{"task_type":"classification","parameters":{"C":1.0},"metrics":["accuracy","roc_auc"]}`。错误同时提供可读 `detail` 和结构化 `error.code/message/details`。未实现的任务列表为空，不伪造支持能力。
