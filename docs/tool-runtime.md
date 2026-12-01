@@ -110,12 +110,37 @@ $env:TEMP=(Get-Location).Path + '\tmp'; $env:TMP=$env:TEMP
 `--transports custom --call-module pkg.mod:func` 用来接入 B 的 MCP 客户端：MCP 服务就绪后
 只需提供 `func(payload, key, timeout) -> dict`，不需要改动测量脚本。
 
-## 7. 当前边界
+## 7. 当前边界与已知不足
 
-- 本机实测（Windows 11 / Ryzen 7 5825U）：`models.list` 直接调用 P50 ≈ 0.6 ms，HTTP 同 handler
-  P50 ≈ 3.4 ms，派生通信开销 ≈ 2.8 ms。**这是本机单次测量的结果，不是正式实验结论**，正式数据由总工按 #6/#7 统一跑。
-- 计时使用 `perf_counter`：Windows 上 `time.monotonic()` 分辨率约 15.6 ms，会把亚毫秒调用全部记成 0。
-- `server_ms` 只有进程内传输能拿到；HTTP 传输的 `client_overhead_ms` 为空，只能给派生值。
-- 本模块不实现 MCP 协议本身，也不实现鉴权与审批：只校验调用方传入的 `approval_id` 并记录，
-  鉴权、审批、Run 服务入口仍由总工 A 负责。
-- 服务端是否“已经执行”只能由业务状态核对确认，运行时不猜测；`reconcile` 由调用方提供。
+**测量本身会改变测量结果。** `ToolRuntime` 每调用一次就写一条 SQLite 记录加一行 JSONL，实测这部分
+约 1 ms：`models.list` 直接调用 P50 在记录时约 1.5 ms，`--no-record` 时约 0.4 ms。做延迟对比时要么
+关掉记录，要么明确声明“含证据落盘”。这两种数不能混在一张表里。
+
+**单次测量不可用于报告。** 本机同一脚本连跑三次，HTTP P50 分别是 6.3 / 3.1 / 2.7 ms，第一次明显受
+冷启动和机器负载影响。正式数据至少重复 5 次、丢掉第 1 次、报告各次的中位数与范围，并写清 CPU 型号、
+核数、电源模式。目前文档里的数字只是“脚本能跑通”的验证值。
+
+**进程内注入不等于真实跨进程超时。** `05_tool_faults.py` 用 `DirectTransport` 模拟“服务端写完、
+响应丢失”，验证的是状态机与幂等语义，不是真实网络丢包。它可以直接包住真实传输
+（`FaultTransport(HttpTransport(...), [Fault("execute_then_timeout")])`），但当前 M3 的 HTTP 入口
+只有读接口，写入口要等总工 A 的 #1 落地后才能跑真正的跨进程版本。这一点必须在报告里写明。
+
+**没有核对 Worker 事件。** 脚本只核对 `hpo_runs` 的创建次数，没有 Worker 事件时间线，因为实验里
+不启动 Worker。issue 里“核对 Run ID、创建次数和 Worker 事件”中的第三项要等 #4 的 Worker 事件接口。
+
+**超时放弃的是等待线程，线程本身还在跑。** 守护线程在超时后被丢下，服务端写完才结束。这是真实语义，
+但高频超时会积累短时线程；当前没有并发上限，只受 `total_budget_seconds` 约束。
+
+**存储不适合多进程高并发。** 每次调用开一个 SQLite 连接并 fsync，8 Worker 并发时会成为瓶颈，也会
+污染性能数据。多 Worker 阶段需要批量写或换 PostgreSQL，属于 #4 的范围。
+
+**`logs/tool_calls.jsonl` 不轮转。** 长时间压测会把文件写大；单次实验几百行没问题，正式压测前要清空
+或按 Run 分文件。
+
+**结果是本机数字，不是结论。** `server_ms` 只有进程内传输能拿到；HTTP 传输只能给“HTTP P50 − direct P50”
+的派生值，已在输出里标 `derived`。
+
+**其余边界：** 本模块不实现 MCP 协议、鉴权和审批，只记录调用方传入的 `approval_id`，鉴权与 Run 入口
+仍归总工 A；服务端“是否已执行”只能由业务状态核对确认，`reconcile` 由调用方提供；计时统一用
+`perf_counter`，因为 Windows 上 `time.monotonic()` 分辨率约 15.6 ms，会把亚毫秒调用全记成 0。
+

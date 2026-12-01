@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import httpx
 
 from app.config import SOURCE_ROOT, Settings
+from app.models.base import TaskType
 from app.models.registry import get_model_spec, list_models
 from app.tool_calls import ToolCallStore
 from app.tool_runtime import (DirectTransport, RetryPolicy, ToolContext, ToolError,
@@ -46,7 +47,9 @@ from app.tool_runtime import (DirectTransport, RetryPolicy, ToolContext, ToolErr
 TOOLS = {
     "models.list": {
         "path": "/api/models",
-        "direct": lambda payload, key: {"models": [spec.model_dump(mode="json") for spec in list_models(None)]},
+        # 与服务端 ?task_type=classification 保持同一份工作，否则两边比的不是同一件事。
+        "direct": lambda payload, key: {
+            "models": [spec.model_dump(mode="json") for spec in list_models(TaskType.CLASSIFICATION)]},
     },
     "models.spec": {
         "path": "/api/models/LogisticRegression",
@@ -162,6 +165,8 @@ def main():
     parser.add_argument("--timeout", type=float, default=5.0)
     parser.add_argument("--base-url", help="复用已启动的服务；缺省时脚本自己拉起本地服务")
     parser.add_argument("--call-module", help="额外接入的调用入口，形式 package.module:function")
+    parser.add_argument("--no-record", action="store_true",
+                        help="不落调用记录；用于区分纯 handler 耗时与含 SQLite/JSONL 落盘的耗时")
     arguments = parser.parse_args()
     if arguments.iterations < 1:
         raise SystemExit("--iterations 至少为 1")
@@ -169,7 +174,8 @@ def main():
     settings = Settings.load()
     settings.prepare()
     call_store = ToolCallStore(settings)
-    call_store.initialize()
+    if not arguments.no_record:
+        call_store.initialize()
     tool = TOOLS[arguments.tool]
     payload = {"tool": arguments.tool, "params": {"task_type": "classification"}} if arguments.tool == "models.list" \
         else {"tool": arguments.tool, "params": {}}
@@ -192,7 +198,7 @@ def main():
 
         runtime = ToolRuntime(policy=RetryPolicy(max_attempts=1, timeout_seconds=arguments.timeout,
                                                  total_budget_seconds=arguments.timeout),
-                              store=call_store)
+                              store=None if arguments.no_record else call_store)
         rows, summaries = [], []
         for name, transport in transports.items():
             for _ in range(arguments.warmup):
@@ -221,6 +227,7 @@ def main():
         json_path.write_text(json.dumps({
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "environment": "local-windows", "tool": arguments.tool, "iterations": arguments.iterations,
+            "storage_overhead_included": not arguments.no_record,
             "warmup": arguments.warmup, "base_url": base_url, "summaries": summaries,
             "derived": derived, "records": rows,
         }, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -229,7 +236,8 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
         print(json.dumps({"json": str(json_path), "csv": str(csv_path), "derived": derived,
-                          "calls_recorded": call_store.count(tool_name=arguments.tool)},
+                          "recorded": not arguments.no_record,
+                          "calls_recorded": 0 if arguments.no_record else call_store.count(tool_name=arguments.tool)},
                          ensure_ascii=False, indent=2))
         return 0
     except (ToolError, ValueError, OSError) as error:

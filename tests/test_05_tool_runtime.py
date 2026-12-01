@@ -273,6 +273,45 @@ def test_summary_counts_statuses_and_retries():
     assert summary["calls"] == 2 and summary["by_status"] == {"OK": 1, "ERROR": 1}
 
 
+def test_default_idempotency_key_is_recomputable_from_the_request():
+    """上层重试（网页重试按钮 / ReAct 重放）必须算出同一个键，否则会多建一个 Run。"""
+    runtime, _ = build()
+    used = []
+
+    def handler(payload, idempotency_key):
+        used.append(idempotency_key)
+        return {"run_id": "run_" + "a" * 32}
+
+    context = ToolContext(request_id="req_stable")
+    runtime.invoke("run.submit", transport(handler), {"plan": 1}, context, write=True)
+    runtime.invoke("run.submit", transport(handler), {"plan": 1}, context, write=True)
+    runtime.invoke("run.submit", transport(handler), {"plan": 2}, context, write=True)
+    assert used[0] == used[1], "同一 request_id 与同一载荷必须得到同一个幂等键"
+    assert used[0] != used[2], "载荷变化必须得到不同的键"
+    assert all(key.startswith("tool_") for key in used)
+
+
+def test_attempt_wait_is_capped_by_the_remaining_budget():
+    """max_attempts × timeout 不能突破 total_budget：每次等待都要压到剩余预算之内。"""
+    # 这个用例必须用真实时钟：预算按实际流逝的时间算，FakeClock 不会自己走。
+    runtime = ToolRuntime(policy=fast_policy(timeout_seconds=0.4, total_budget_seconds=0.6, max_attempts=5,
+                                             backoff_base_seconds=0.05, backoff_max_seconds=0.05))
+    observed = []
+
+    def slow(payload, idempotency_key, timeout):
+        observed.append(timeout)
+        time.sleep(1.0)
+        return {"ok": True}
+
+    started = time.perf_counter()
+    record = runtime.invoke("dataset.detail", slow, {}).record
+    elapsed = time.perf_counter() - started
+    assert round(observed[0], 2) == 0.4, "第一次用满单次超时"
+    assert observed[1] < 0.4, "第二次等待必须被剩余预算截断，而不是照搬 timeout_seconds"
+    assert sum(observed) <= 0.62, "所有等待之和不得突破总预算"
+    assert record.error["code"] == "RETRY_EXHAUSTED" and elapsed < 0.9
+
+
 def test_invalid_policy_and_blank_key_are_rejected():
     with pytest.raises(ValueError):
         RetryPolicy(max_attempts=0)

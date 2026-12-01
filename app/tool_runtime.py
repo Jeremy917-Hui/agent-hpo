@@ -258,7 +258,13 @@ class ToolRuntime:
         policy = policy or self.policy
         context = context or ToolContext()
         if write and not idempotency_key:
-            idempotency_key = "tool_" + uuid4().hex
+            # 默认键必须能被调用方复算：同一 request_id + 同一载荷得到同一个键。
+            # 否则上层（网页重试按钮、ReAct 重放）重发时拿到新键，就会多建一个 Run。
+            if context.request_id:
+                idempotency_key = "tool_" + payload_fingerprint(
+                    {"request_id": context.request_id, "payload": payload})[:32]
+            else:
+                idempotency_key = "tool_" + uuid4().hex
         if idempotency_key is not None and not str(idempotency_key).strip():
             raise ValueError("idempotency_key must not be blank")
 
@@ -272,10 +278,21 @@ class ToolRuntime:
         server_ms: float | None = None
 
         for attempt in range(1, policy.max_attempts + 1):
+            # 总预算要在“开始下一次投递”之前检查，并把单次等待压到剩余预算之内；
+            # 否则 max_attempts × timeout 可以超出 total_budget_seconds。
+            remaining = deadline - self.clock()
+            if remaining < min(0.05, policy.timeout_seconds):
+                last = error or error_from_code("TOOL_INTERNAL")
+                status = CallStatus.UNKNOWN if last.effect is Effect.UNCERTAIN else CallStatus.ERROR
+                error = error_from_code("RETRY_EXHAUSTED", details={"last_code": last.code,
+                                                                    "attempts": attempt - 1,
+                                                                    "reason": "total_budget_seconds"})
+                break
             attempt_started = utc_now()
             began = self.clock()
             try:
-                result, server_ms = self._attempt(call, payload, idempotency_key, policy.timeout_seconds, write)
+                result, server_ms = self._attempt(call, payload, idempotency_key,
+                                                  min(policy.timeout_seconds, remaining), write)
             except ToolError as failure:
                 error = failure
                 attempts.append(CallAttempt(attempt, attempt_started, self._ms(self.clock() - began),
