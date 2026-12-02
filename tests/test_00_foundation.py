@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from uuid import uuid4
 
@@ -10,7 +11,7 @@ from app.main import create_app
 
 def isolated_settings(**overrides):
     # Preserve test artifacts; do not use automatic temporary-directory cleanup.
-    root = SOURCE_ROOT / "tmp" / "tests" / uuid4().hex
+    root = Path(os.environ.get("AGENT_HPO_TEST_ROOT", SOURCE_ROOT / "tmp" / "tests")) / uuid4().hex
     return Settings(project_root=root, data_dir=root / "data", log_dir=root / "logs", **overrides)
 
 

@@ -6,7 +6,7 @@ Windows Local Mode。采用 Python + FastAPI + Jinja2 + 原生 JavaScript，逐�
 
 **课程选题 W14-A** 研究 Agent 跨进程调用工具时，如何发现接口、校验参数、验证身份和权限，并在响应超时后安全重试。机器学习调参提供一个会创建后台任务的真实场景。
 
-**当前进度** M0–M3 已验收。公开 Iris 数据已跑通两个 sklearn 分类模型的单 Worker 调参，当前从开发 CLI 提交。Qwen ReAct、MCP 和网页审批是接下来的联调工作。四人分工见 [协作指南](CONTRIBUTING.md)，具体任务见 [GitHub Issues](https://github.com/Jeremy917-Hui/agent-hpo/issues)。
+**当前进度** M0–M3 已验收。M4 的 B 模块已补充 Qwen API 客户端、自定义 ReAct、真实 MCP stdio Server/Client 和规划 CLI。公开 Iris 已用固定模拟模型回复经真实 MCP 生成等待审批的方案；真实 Qwen 云端规划尚待配置 API key 后验收。网页审批、实验提交联调和正式实验仍待完成。四人分工见 [协作指南](CONTRIBUTING.md)，B 的操作说明和交接见 [Agent/MCP 文档](docs/agent-mcp.md)。
 
 **首轮目标** 用 Iris 跑通上传、自然语言需求、MCP 查数据与模型、计划审批、异步返回 Run ID、后台训练和结果展示。模型沿用逻辑回归与随机森林。首轮同时保留一条多步 ReAct 调用轨迹，展示 MCP 工具发现、参数校验与结构化返回。更多模型、其他任务类型和多轮自动调参放在闭环验收之后。
 
@@ -32,7 +32,7 @@ $env:PIP_CACHE_DIR='E:\agent-hpo\.cache\pip'
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-重建环境用 `python -m venv E:\agent-hpo\.venv`，仅在该目录尚不存在时执行。`requirements.txt` 固定直接依赖，`requirements.lock.txt` 保存完成验收时全部依赖版本；精确复现可安装 lock 文件。不要覆盖已有环境。测试产物保存在 `tmp/tests/`，不会自动删除。
+重建环境用 `python -m venv E:\agent-hpo\.venv`，仅在该目录尚不存在时执行。`requirements.txt` 固定直接依赖，`requirements.lock.txt` 保留原 M0–M3 版本并追加 M4 依赖；精确复现可安装 lock 文件。不要覆盖已有环境。测试产物默认保存在 `tmp/tests/`，可用 `AGENT_HPO_TEST_ROOT` 指定外部目录，不会自动删除。
 
 当前电脑的旧版 pip 通过既有代理访问 PyPI 时出现 TLS 中断，直连又出现下载超时。首次安装已通过官方 HTTPS 下载并核对 PyPI SHA256 后缓存 wheel，由 pip 离线校验依赖关系；没有关闭证书校验或修改全局代理。如在线安装受阻，当前机器可直接复用缓存：
 
@@ -47,7 +47,8 @@ $env:PIP_CACHE_DIR='E:\agent-hpo\.cache\pip'
 - `app/config.py`：从项目 `.env` 和进程环境读取配置，进程环境优先；集中解析路径和资源限制。
 - `app/main.py`：应用工厂、生命周期、HTTP 路由、同源写入检查、JSON 日志。
 - `app/dataset_api.py`：数据集 HTTP 接口、流式接收及上传大小校验。
-- `app/datasets.py`：CSV 检查、不可变入库元信息、SQLite 索引与目标列持久化；不依赖 HTTP，后续 MCP 可复用。
+- `app/datasets.py`：CSV 检查、不可变入库元信息、SQLite 索引与目标列持久化；HTTP 和 MCP 共用。
+- `app/agent/`、`app/mcp_server.py`：Qwen 配置与客户端、ReAct、工具契约和真实 MCP stdio 连接。
 - `app/templates/`、`app/static/`：同源 Dashboard，无 Node 构建流程和外部 CDN。
 - `tests/`：里程碑验收；`scripts/01_start.ps1`、`scripts/02_test.ps1`：运行入口。
 - `data/datasets/`：原始数据及元信息；`data/db/app.db`：应用元数据库；`data/runs/`：后续实验结果。
@@ -76,7 +77,7 @@ curl.exe -X POST "http://127.0.0.1:8000/api/datasets?filename=demo.csv" -H "Cont
 
 不提供数据集删除接口。不自动删除上传失败的暂存文件、未完成的入库目录、测试数据或日志；如需清理，应先逐项说明并获得用户批准后移动到回收站。失败数据不进入正常数据集列表；检查 `tmp/upload_*.part` 和日志可定位暂存记录。磁盘阈值也在每次上传前检查。大规模数据、训练时内存预算、结果文件恢复事务将在相应阶段完善。
 
-验收：M0 独立运行 3 项测试通过；M1 合并后 20 项测试通过，覆盖正常上传、缺失值、目标列与重启持久化、GB18030、引号换行、空文件/表头、非法扩展名/路径、行列/字节限制（包括无 Content-Length）、安全预览与数值溢出。HTTPX 0.28.1 在当前 Starlette TestClient 中产生一条迁移弃用提示，测试可运行；当前不为消除此提示增加 httpx2 依赖。
+验收：M0 独立运行 3 项测试通过；M1 合并后 20 项测试通过，覆盖正常上传、缺失值、目标列与重启持久化、GB18030、引号换行、空文件/表头、非法扩展名/路径、行列/字节限制（包括无 Content-Length）、安全预览与数值溢出。M1 时 HTTPX 0.28.1 在 Starlette TestClient 中产生迁移提示；M4 的 MCP 2.3.0 自身依赖 httpx2，与现有 Qwen/TestClient 使用的 httpx 0.28.1 共存。
 
 ## M2 模型注册表与离线分类基线
 
@@ -196,6 +197,34 @@ Trial CSV/只读 API 提供状态、模型、参数、指标、Worker ID、开�
 
 参考：[Optuna Study.optimize](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.study.Study.html)、[RDBStorage](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.storages.RDBStorage.html)。Optuna SQLite 当前仅由一个优化 Worker 写入；M7 多 Worker 必须迁移 PostgreSQL。
 
+## M4 B：Qwen、ReAct 和 MCP 规划
+
+新增入口 `scripts/05_agent.py`。默认调用真实 Qwen API，启动一个独立 MCP stdio 子进程，通过 `initialize`、`tools/list` 发现工具，再把发现的 JSON Schema 转成 Qwen function calling 的参数规范。自定义 ReAct 保存 assistant/tool 历史，处理一轮中的全部工具调用，并把结构化错误交给下一轮模型处理。连接关闭时回收 MCP 子进程。
+
+四个工具是 `inspect_dataset`、`list_models`、`get_model_spec`、`validate_experiment_plan`。数据摘要包含列名、缺失情况、类别分布和 SHA256，不发送原始行或文件路径。校验结果复用 M3 的 RunPlan，冻结模型参数空间、预算、指标、种子和切分配置，返回 `PENDING_APPROVAL` 及与 RunStore 相同算法生成的 `plan_hash`。该入口不生成审批记录，不创建 Run，不启动 Worker。
+
+无 API key 的固定需求演示：
+
+```powershell
+.\.venv\Scripts\python.exe scripts/05_agent.py --demo iris --mode scripted
+```
+
+`scripted` 是明确标注的模拟模型回复，MCP 握手、发现和调用是真实跨进程通信。此模式仅演示固定的 Iris 分类需求，不解析自定义自然语言。
+
+真实模式先在后端 `.env` 或进程环境设置 `QWEN_API_KEY`，并按自己的地域/服务设置 `QWEN_BASE_URL`、`QWEN_MODEL`。`.env.example` 给出默认服务地址和有界调用配置。随后执行：
+
+```powershell
+.\.venv\Scripts\python.exe scripts/05_agent.py --demo iris --mode qwen --message "对 target 做分类，对比逻辑回归和随机森林，共 8 个 Trial，以 f1_macro 为指标"
+# 使用网页已上传的数据，需先在网页保存用户选择的目标列。
+.\.venv\Scripts\python.exe scripts/05_agent.py --dataset-id YOUR_DATASET_ID --mode qwen --message "用逻辑回归做分类，共 6 个 Trial，以 accuracy 为指标"
+```
+
+每次规划保留 `logs/agent_<uuid>/request.json`、`trace.jsonl`、`result.json`，CLI 输出实际证据目录。轨迹记录请求/工具调用 ID、工具输入输出、UTC 时间和耗时，不记录 API key 或模型私有推理。默认最多 10 轮、24 次工具调用，单次 Qwen/MCP 超时分别为 60/15 秒；错误不在 B 层自动重试。未知模型不会通过方案校验，未经工具校验的模型最终文本不会成为可审批方案。
+
+新增测试覆盖真实 MCP、错误恢复、并列 tool_calls、schema 前后端校验、数据范围和指纹、目标列、预算与资源限制、无审批执行边界、停止上限及子进程回收；HTTPX MockTransport 验证 Qwen 请求/错误协议及其与 ReAct/MCP 的完整接线。本地完整测试 101 项通过，云端 Qwen 调用和 Windows M4 运行仍需补验。M4 功能测试不替代 MCP 开销、幂等故障注入或多 Worker 的正式测量。
+
+详细模块说明、A/D 的调用样例、错误契约和时序图见 [docs/agent-mcp.md](docs/agent-mcp.md)。
+
 ## 框架扩展契约
 
 Registry 的模型规范包含 `model_name`、`framework`、`task_type`、`adapter`、`parameter_space`、`supported_metrics`、`execution_requirements`。框架适配器只由后端可信注册表选择，禁止接受用户或 LLM 提供的任意导入路径。
@@ -210,11 +239,11 @@ Worker 只接收经验证的 Run 配置，解析 Registry，再调用适配器�
 
 实施顺序为 M0 初始化 → M1 数据集 → M2 Registry → M3 Optuna/Worker → M4 Qwen/ReAct/MCP → M5 审批/Orchestrator → M6 结果 → M7 PostgreSQL/多 Worker → M8 MatPool。
 
-当前 M0、M1、M2 分类核心及 M3 单 Worker 后台 HPO 已实现。M2 的其他三类任务以及 M4–M8 尚未实现；没有 LLM 调用、MCP、审批或云资源操作。单 Worker 使用本地 SQLite Optuna Storage；多 Worker 才引入 PostgreSQL，并坚持 Worker Pull + Shared Storage。产品实验提交将绑定审批并异步返回 Run ID，当前仅有开发 CLI 提交。MatPool 写操作必须单独获得用户明确确认。
+当前 M0、M1、M2 分类核心、M3 单 Worker 后台 HPO 和 M4 B 规划模块已实现；M4 真实 Qwen 验收尚待配置凭据。M2 的其他三类任务、M5–M8、网页实验闭环和正式实验仍待完成。单 Worker 使用本地 SQLite Optuna Storage；多 Worker 才引入 PostgreSQL，并坚持 Worker Pull + Shared Storage。产品实验提交将绑定审批并异步返回 Run ID，当前仅有开发 CLI 提交。MatPool 写操作必须单独获得用户明确确认。
 
 Qwen 通过阿里云商用 API Key 调用。后续性能实验可使用矩池云 CPU/GPU 资源。本地 sklearn 开发先用 CPU，资源租赁及收费前需展示具体配置和预计费用并取得明确确认；GPU 仅在任务确实需要时考虑。PyTorch、MatPool 写操作属于后续扩展，不为追求模型数量或界面效果延迟单 Worker 主流程、共享存储及可靠性实验。
 
-版本核验来源：[FastAPI PyPI](https://pypi.org/project/fastapi/)、[MCP 官方 SDK](https://github.com/modelcontextprotocol/python-sdk)、[Optuna PyPI](https://pypi.org/project/optuna/)、[Scikit-learn 安装文档](https://scikit-learn.org/stable/install.html)。当前 sklearn 1.9.1、Optuna 5.1.0 已安装；后续候选 MCP 2.3.0 尚未安装，接入时重新验证兼容性。
+版本核验来源：[FastAPI PyPI](https://pypi.org/project/fastapi/)、[MCP 官方 SDK](https://github.com/modelcontextprotocol/python-sdk)、[Optuna PyPI](https://pypi.org/project/optuna/)、[Scikit-learn 安装文档](https://scikit-learn.org/stable/install.html)。本地 M4 使用 Python 3.11、sklearn 1.9.1、Optuna 5.1.0、MCP 2.3.0；按 v2 SDK API 实现，不使用 v1 FastMCP 接口。
 
 ## 课程报告预定证据
 
