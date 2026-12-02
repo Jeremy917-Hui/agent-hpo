@@ -327,9 +327,8 @@ def test_failing_reconcile_still_reports_the_original_uncertainty():
                             reconcile=broken_reconcile).record
     assert record.status is CallStatus.UNKNOWN
     assert record.error["effect"] == Effect.UNCERTAIN.value
-    assert record.error["code"] == "RETRY_EXHAUSTED"
-    assert record.error["details"]["last_code"] == "TOOL_TIMEOUT"
-    assert record.error["details"]["reconcile_error"].startswith("ConnectionError")
+    assert record.error["code"] == "TOOL_TIMEOUT"
+    assert record.error["details"]["reconcile_error"] == "ConnectionError"
     assert len(runtime.records) == 1, "核对失败也必须留下一条记录"
 
 
@@ -358,3 +357,42 @@ def test_invalid_policy_and_blank_key_are_rejected():
     with pytest.raises(ToolError) as raised:
         failed.raise_for_status()
     assert raised.value.code == "TOOL_NOT_FOUND" and raised.value.details["tool_call_id"]
+
+
+
+def test_write_reset_and_failed_reconciliation_do_not_resend():
+    sends = []
+    for action in ("reset", "timeout"):
+        sends.clear()
+
+        def connection(payload, key, timeout):
+            sends.append(key)
+            if action == "reset":
+                raise ConnectionResetError("response lost")
+            raise TimeoutError("response deadline")
+
+        def lookup(key):
+            raise OSError("lookup unavailable")
+
+        runtime, _ = build(fast_policy(max_attempts=3))
+        record = runtime.invoke("run.submit", connection, {}, write=True, reconcile=lookup).record
+        assert record.status is CallStatus.UNKNOWN
+        assert record.error["effect"] == Effect.UNCERTAIN.value
+        assert record.error["details"]["reconcile_error"] == "OSError"
+        assert len(sends) == 1
+
+
+def test_reconciliation_uses_remaining_time_budget():
+    runtime = ToolRuntime(RetryPolicy(max_attempts=2, timeout_seconds=0.03, total_budget_seconds=0.05))
+
+    def connection(payload, key, timeout):
+        raise TimeoutError("response deadline")
+
+    def lookup(key):
+        time.sleep(0.5)
+        return {"run_id": "late"}
+
+    result = runtime.invoke("run.submit", connection, {}, write=True, reconcile=lookup)
+    assert result.record.status is CallStatus.UNKNOWN
+    assert result.record.error["details"]["reconcile_error"] == "TimeoutError"
+    assert result.record.duration_ms < 300

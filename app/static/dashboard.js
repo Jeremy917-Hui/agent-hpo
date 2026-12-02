@@ -40,6 +40,9 @@ function renderTable(id, headers, rows) {
 
 function renderDetail(data) {
   selectedId = data.dataset_id;
+  document.dispatchEvent(new CustomEvent("hpo-dataset-selected", {
+    detail: {id: data.dataset_id, target: data.target_column},
+  }));
   byId("empty-state").hidden = true;
   byId("detail-content").hidden = false;
   byId("dataset-name").textContent = data.original_filename;
@@ -117,15 +120,29 @@ async function loadModels() {
     const data = await api("/api/models");
     list.replaceChildren();
     for (const model of data.models) {
+      const card = document.createElement("article");
+      card.className = "model-card";
+      const name = document.createElement("h3");
+      name.textContent = {LogisticRegression: "逻辑回归", RandomForestClassifier: "随机森林"}[model.model_name] || model.model_name;
+      const description = document.createElement("p");
+      description.textContent = {
+        LogisticRegression: "适合做分类基线，便于比较特征与预测结果的关系。",
+        RandomForestClassifier: "用多棵决策树投票，适合处理特征之间较复杂的关系。",
+      }[model.model_name] || model.description;
+      const metrics = document.createElement("p");
+      metrics.className = "muted";
+      const metricLabels = {accuracy: "准确率", precision_macro: "宏平均精确率", recall_macro: "宏平均召回率", f1_macro: "宏平均 F1", roc_auc: "ROC-AUC"};
+      metrics.textContent = `支持 ${model.supported_metrics.map(metric => metricLabels[metric] || metric).join("、")}`;
       const details = document.createElement("details");
       const summary = document.createElement("summary");
-      summary.textContent = `${model.model_name} · ${model.framework} · ${model.task_type}`;
-      const description = document.createElement("p");
-      description.textContent = model.description;
+      summary.textContent = "开发者参数";
       const spec = document.createElement("pre");
-      spec.textContent = JSON.stringify({parameter_space: model.parameter_space, supported_metrics: model.supported_metrics,
+      spec.textContent = JSON.stringify({model_name: model.model_name, framework: model.framework,
+        parameter_space: model.parameter_space, supported_metrics: model.supported_metrics,
         capabilities: model.capabilities, execution_requirements: model.execution_requirements}, null, 2);
-      details.append(summary, description, spec); list.append(details);
+      details.append(summary, spec);
+      card.append(name, description, metrics, details);
+      list.append(card);
     }
   } catch (error) { list.textContent = error.message; }
 }

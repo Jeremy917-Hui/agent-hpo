@@ -25,6 +25,8 @@ def ensure_worker(settings):
                    "LOG_DIR": str(settings.log_dir), "TEMP": str(settings.tmp_dir), "TMP": str(settings.tmp_dir),
                    "PYTHONIOENCODING": "utf-8", "PYTHONPATH": str(SOURCE_ROOT) + os.pathsep + os.environ.get("PYTHONPATH", ""),
                    "MIN_FREE_DISK_GIB": str(settings.min_free_disk_gib)}
+    for secret in ("QWEN_API_KEY", "HPO_OPERATOR_TOKEN", "HPO_VIEWER_TOKEN"):
+        environment.pop(secret, None)
     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         environment[name] = "1"
     options = {"creationflags": subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}

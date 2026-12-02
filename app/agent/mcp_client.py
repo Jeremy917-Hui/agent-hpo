@@ -1,5 +1,6 @@
 """Scoped stdio MCP connection; discover schemas before invoking any tool."""
 
+import asyncio
 import sys
 from contextlib import asynccontextmanager
 
@@ -13,6 +14,8 @@ from pydantic import ValidationError
 from app.agent.contracts import ToolReply
 from app.agent.qwen import AgentCallError
 from app.config import SOURCE_ROOT
+from app.tool_calls import ToolCallStore
+from app.tool_runtime import Effect, RetryPolicy, ToolContext, ToolError as RuntimeErrorReply, ToolRuntime
 
 
 def server_parameters(settings, dataset_id):
@@ -110,3 +113,55 @@ async def connect_mcp(settings, dataset_id, timeout_seconds=15):
             if not definitions or len({item["name"] for item in definitions}) != len(definitions):
                 raise AgentCallError("MCP_DISCOVERY_ERROR", "MCP 工具为空或存在重名。")
             yield MCPToolRuntime(session, definitions, timeout_seconds)
+
+
+class AuditedMCPRuntime:
+    """Execute MCP calls on their owning loop and record bounded attempts."""
+
+    def __init__(self, client, settings, timeout):
+        self.client = client
+        store = ToolCallStore(settings)
+        store.initialize()
+        self.runtime = ToolRuntime(
+            RetryPolicy(timeout_seconds=timeout, total_budget_seconds=timeout * 2), store=store,
+        )
+
+    def qwen_tools(self):
+        return self.client.qwen_tools()
+
+    async def invoke(self, name, arguments, *, request_id, tool_call_id):
+        loop = asyncio.get_running_loop()
+
+        def transport(payload, key, timeout):
+            future = asyncio.run_coroutine_threadsafe(
+                self.client.invoke(name, payload, request_id=request_id, tool_call_id=tool_call_id), loop,
+            )
+            try:
+                reply = future.result(timeout)
+            except TimeoutError:
+                future.cancel()
+                raise
+            if not reply.ok:
+                error = reply.error
+                effect = {
+                    "NOT_EXECUTED": Effect.NOT_EXECUTED,
+                    "UNKNOWN": Effect.UNCERTAIN,
+                    "FAILED": Effect.DEFINITE,
+                }[error.execution_status]
+                raise RuntimeErrorReply(error.code, error.message, retryable=error.retryable,
+                                        effect=effect, details=error.details)
+            return reply.data
+
+        call = await asyncio.to_thread(
+            self.runtime.invoke, name, transport, arguments,
+            ToolContext(request_id=request_id, tool_call_id=tool_call_id, transport="mcp_stdio"),
+        )
+        if call.ok:
+            return ToolReply.success(call.result)
+        error = call.record.error
+        return ToolReply.failure(
+            error["code"], error["message"], details=error["details"], retryable=error["retryable"],
+            execution_status={
+                "NOT_EXECUTED": "NOT_EXECUTED", "UNCERTAIN": "UNKNOWN", "DEFINITE": "FAILED",
+            }[error["effect"]],
+        )

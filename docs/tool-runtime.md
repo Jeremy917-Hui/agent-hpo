@@ -152,4 +152,3 @@ $env:TEMP=(Get-Location).Path + '\tmp'; $env:TMP=$env:TEMP
 **其余边界：** 本模块不实现 MCP 协议、鉴权和审批，只记录调用方传入的 `approval_id`，鉴权与 Run 入口
 仍归总工 A；服务端“是否已执行”只能由业务状态核对确认，`reconcile` 由调用方提供；计时统一用
 `perf_counter`，因为 Windows 上 `time.monotonic()` 分辨率约 15.6 ms，会把亚毫秒调用全记成 0。
-

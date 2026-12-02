@@ -60,11 +60,13 @@ class QwenClient:
 
     async def complete(self, messages, tools):
         try:
-            response = await self.http.post("chat/completions", json={
-                "model": self.settings.model, "messages": messages, "tools": tools,
-                "tool_choice": "auto", "temperature": 0,
+            payload = {
+                "model": self.settings.model, "messages": messages, "temperature": 0,
                 "max_tokens": self.settings.max_tokens, "enable_thinking": False,
-            })
+            }
+            if tools:
+                payload.update(tools=tools, tool_choice="auto")
+            response = await self.http.post("chat/completions", json=payload)
         except httpx.TimeoutException as error:
             raise AgentCallError("QWEN_TIMEOUT", "Qwen 请求超时。", retryable=True,
                                  execution_status="UNKNOWN") from error

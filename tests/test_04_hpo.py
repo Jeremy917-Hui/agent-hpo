@@ -188,7 +188,7 @@ def test_run_http_is_read_only_and_results_not_ready():
         assert client.get("/api/runs/" + run["run_id"] + "/trials").json()["trials"] == []
         assert client.get("/api/runs/" + run["run_id"] + "/results").status_code == 409
         assert client.post("/api/runs", json={}).status_code == 405
-        assert client.post("/api/runs/" + run["run_id"] + "/cancel", json={}).status_code == 404
+        assert client.post("/api/runs/" + run["run_id"] + "/cancel", json={}).status_code == 401
 
 
 def test_real_background_worker_serializes_two_runs_and_stops():

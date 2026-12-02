@@ -143,6 +143,7 @@ class ToolContext:
     trial_number: int | None = None
     approval_id: str | None = None
     transport: str = "direct"
+    tool_call_id: str | None = None
 
 
 @dataclass
@@ -283,7 +284,7 @@ class ToolRuntime:
             # 总预算要在“开始下一次投递”之前检查，并把单次等待压到剩余预算之内；
             # 否则 max_attempts × timeout 可以超出 total_budget_seconds。
             remaining = deadline - self.clock()
-            if remaining < min(0.05, policy.timeout_seconds):
+            if remaining <= 0:
                 last = error or error_from_code("TOOL_INTERNAL")
                 status = CallStatus.UNKNOWN if last.effect is Effect.UNCERTAIN else CallStatus.ERROR
                 error = error_from_code("RETRY_EXHAUSTED", details={"last_code": last.code,
@@ -299,12 +300,14 @@ class ToolRuntime:
                 error = failure
                 attempts.append(CallAttempt(attempt, attempt_started, self._ms(self.clock() - began),
                                             "ERROR", failure.code, failure.effect.value))
-                resolved = self._resolve_uncertain(failure, reconcile, idempotency_key, write, notes)
+                resolved = self._resolve_uncertain(
+                    failure, reconcile, idempotency_key, write, notes, deadline - self.clock(),
+                )
                 if resolved is not None:
                     status, result = CallStatus.RECONCILED, resolved
                     error = None
                     break
-                if failure.effect is Effect.UNCERTAIN and write and reconcile is None:
+                if failure.effect is Effect.UNCERTAIN and write:
                     # 写请求结果不确定又没有核对手段：停在这里，交给调用方查 Run 状态。
                     status = CallStatus.UNKNOWN
                     break
@@ -334,7 +337,7 @@ class ToolRuntime:
         finished_at = utc_now()
         duration_ms = self._ms(self.clock() - started_clock)
         record = CallRecord(
-            tool_call_id="call_" + uuid4().hex, tool_name=tool_name, transport=context.transport,
+            tool_call_id=context.tool_call_id or "call_" + uuid4().hex, tool_name=tool_name, transport=context.transport,
             status=status, started_at=started_at, finished_at=finished_at, duration_ms=duration_ms,
             attempts=attempts, request_id=context.request_id, run_id=context.run_id,
             worker_id=context.worker_id, trial_number=context.trial_number, actor=context.actor,
@@ -353,20 +356,25 @@ class ToolRuntime:
         return round(seconds * 1000, 3)
 
     def _resolve_uncertain(self, failure: ToolError, reconcile: Reconciler | None,
-                           key: str | None, write: bool, notes: dict) -> dict | None:
+                           key: str | None, write: bool, notes: dict, remaining: float) -> dict | None:
         """An uncertain call is settled by asking the server, not by guessing."""
         if failure.effect is not Effect.UNCERTAIN:
             return None
         if not write or not key or reconcile is None:
             return None
         try:
-            return reconcile(key)
+            if remaining <= 0:
+                raise TimeoutError("核对预算已用尽。")
+            reply = self._bounded_call(lambda: reconcile(key), remaining)
+            if reply is not None and not isinstance(reply, dict):
+                raise TypeError("核对结果不是结构化对象。")
+            return reply
         except Exception as crashed:  # noqa: BLE001 - 核对失败不能盖掉原始失败
             # 核对本身要做一次查询（通常是数据库），它同样会失败。此时要上报的事实是
             # “这次写请求结果不明”，而不是“核对函数崩了”，更不能整次调用抛出去——
             # 那样调用方什么都看不到，只会再提交一次。notes 会并入最终错误的 details，
             # 因为后续的重试记账可能把 error 换成 RETRY_EXHAUSTED。
-            notes["reconcile_error"] = f"{type(crashed).__name__}: {crashed}"
+            notes["reconcile_error"] = type(crashed).__name__
             return None
 
     def _emit(self, record: CallRecord) -> None:
@@ -389,28 +397,33 @@ class ToolRuntime:
         which is exactly the "Run written, response lost" case. That is why the
         failure is reported as UNCERTAIN rather than NOT_EXECUTED.
         """
-        box: dict[str, Any] = {}
+        try:
+            value = self._bounded_call(lambda: call(payload, key, timeout), timeout)
+        except Exception as failure:
+            raise self._normalise(failure, write) from failure
+        if not isinstance(value, dict):
+            raise error_from_code("TOOL_CONTRACT_VIOLATION",
+                                  f"工具 {call!r} 返回 {type(value).__name__}，约定为结构化 dict。")
+        return value, self._server_ms(value)
+
+    @staticmethod
+    def _bounded_call(call, timeout):
+        box = {}
 
         def runner():
             try:
-                box["value"] = call(payload, key, timeout)
-            except BaseException as failure:  # noqa: BLE001 - re-raised on the caller thread
+                box["value"] = call()
+            except BaseException as failure:
                 box["error"] = failure
 
         thread = threading.Thread(target=runner, name="tool-call", daemon=True)
         thread.start()
         thread.join(timeout)
         if thread.is_alive():
-            raise error_from_code("TOOL_TIMEOUT",
-                                  f"{timeout:.3f}s 内未收到响应；服务端可能已执行，必须按幂等键核对。",
-                                  {"timeout_seconds": timeout, "idempotency_key": key})
+            raise TimeoutError(f"{timeout:.3f}s 内未收到响应。")
         if "error" in box:
-            raise self._normalise(box["error"], write)
-        value = box.get("value")
-        if not isinstance(value, dict):
-            raise error_from_code("TOOL_CONTRACT_VIOLATION",
-                                  f"工具 {call!r} 返回 {type(value).__name__}，约定为结构化 dict。")
-        return value, self._server_ms(value)
+            raise box["error"]
+        return box["value"]
 
     @staticmethod
     def _server_ms(value: dict) -> float | None:
@@ -436,8 +449,10 @@ class ToolRuntime:
                              details={**details, "remote_code": code})
         if isinstance(failure, TimeoutError):
             return error_from_code("TOOL_TIMEOUT", str(failure) or "调用超时。")
+        if isinstance(failure, ConnectionRefusedError):
+            return error_from_code("TOOL_UNAVAILABLE")
         if isinstance(failure, ConnectionError):
-            return error_from_code("TOOL_UNAVAILABLE", str(failure) or "无法连接工具服务。")
+            return error_from_code("TOOL_INTERNAL", "连接已中断，执行结果未知。")
         # An unexpected local exception is a defect, not a transient outage: do not
         # hammer the server. The transport is responsible for mapping network
         # failures to TOOL_UNAVAILABLE/TOOL_TIMEOUT.

@@ -412,3 +412,23 @@ def test_missing_key_and_invalid_settings_fail_early(monkeypatch):
     child = server_parameters(paths, request.dataset_id)
     assert not any(key.startswith("QWEN") for key in child.env)
     assert child.env["MCP_DATASET_ID"] == request.dataset_id
+
+
+
+def test_class_histogram_preview_does_not_hide_a_rare_class():
+    settings = isolated_settings()
+    settings.prepare()
+    store = DatasetStore(settings)
+    store.initialize()
+    staged = settings.tmp_dir / "rare-target.csv"
+    with staged.open("x", encoding="utf-8", newline="") as output:
+        writer = csv.writer(output)
+        writer.writerow(["feature", "target"])
+        for label in range(21):
+            writer.writerows([i, f"label-{label}"] for i in range(1 if label == 20 else 8))
+    content = staged.read_bytes()
+    dataset_id = store.accept(staged, "rare-target.csv", len(content), hashlib.sha256(content).hexdigest())["dataset_id"]
+    store.select_target(dataset_id, "target")
+    request = AgentRequest(dataset_id=dataset_id, message=DEMO_MESSAGE)
+    result = ToolService(settings).invoke("validate_experiment_plan", {"plan": draft_for(settings, request)})
+    assert result.error.code == "INSUFFICIENT_CLASS_SAMPLES"

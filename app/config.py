@@ -2,7 +2,7 @@
 
 import os
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -19,6 +19,8 @@ class Settings:
     max_upload_mb: int = 20
     max_dataset_rows: int = 100_000
     max_dataset_columns: int = 256
+    operator_token: str = field(default="", repr=False)
+    viewer_token: str = field(default="", repr=False)
 
     @classmethod
     def load(cls):
@@ -37,6 +39,8 @@ class Settings:
             max_upload_mb=int(values.get("MAX_UPLOAD_MB", 20)),
             max_dataset_rows=int(values.get("MAX_DATASET_ROWS", 100_000)),
             max_dataset_columns=int(values.get("MAX_DATASET_COLUMNS", 256)),
+            operator_token=values.get("HPO_OPERATOR_TOKEN") or "",
+            viewer_token=values.get("HPO_VIEWER_TOKEN") or "",
         )
         if settings.min_free_disk_gib < 0 or min(
             settings.max_upload_mb, settings.max_dataset_rows, settings.max_dataset_columns

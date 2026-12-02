@@ -78,8 +78,8 @@ class ToolService:
                 target = next(column for column in metadata["columns"] if column["name"] == draft.target_column)
                 if target["missing_count"] or target["unique_count_is_lower_bound"] or not 2 <= target["unique_count"] <= 50:
                     raise ModelError("INVALID_CLASSIFICATION_TARGET", "分类目标不能缺失，类别数量须为 2–50。")
-                counts = (metadata["target_summary"] or {}).get("value_counts") or []
-                if any(item["count"] < 5 for item in counts):
+                minimum = (metadata["target_summary"] or {}).get("minimum_class_count")
+                if minimum is None or minimum < 5:
                     raise ModelError("INSUFFICIENT_CLASS_SAMPLES", "每个分类类别至少需要 5 条样本。")
                 plan = build_plan(
                     self.settings, draft.dataset_id, target_column=draft.target_column,

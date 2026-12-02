@@ -106,22 +106,28 @@ class RunStore(DatasetStore):
         digest = hashlib.sha256(payload.encode()).hexdigest()
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            existing = db.execute("SELECT run_id,plan_hash FROM hpo_runs WHERE idempotency_key=?", (key,)).fetchone()
-            if existing:
-                if existing["plan_hash"] != digest:
-                    raise ModelError("IDEMPOTENCY_CONFLICT", "该幂等键已用于不同的实验配置。", status_code=409)
-                run_id = existing["run_id"]
-            else:
-                queued = db.execute("SELECT count(*) FROM hpo_runs WHERE status IN ('QUEUED','RUNNING','CANCELLING')").fetchone()[0]
-                if queued >= 20:
-                    raise ModelError("LOCAL_QUEUE_FULL", "本地未完成 Run 已达到 20 个。", status_code=409)
-                self.settings.check_disk()
-                run_id = "run_" + uuid4().hex
-                self.folder(run_id).mkdir(exist_ok=False)
-                write_json(self.folder(run_id) / "plan.json", plan.model_dump(mode="json"))
-                db.execute("""INSERT INTO hpo_runs(run_id,idempotency_key,plan_json,plan_hash,status,created_at)
-                              VALUES(?,?,?,?,'QUEUED',?)""", (run_id, key, payload, digest, utc_now()))
+            run_id = self._submit(db, plan, key, digest, payload)
         return self.get(run_id)
+
+    def _submit(self, db, plan, key, digest, payload=None):
+        if payload is None:
+            payload = json.dumps(plan.model_dump(mode="json"), sort_keys=True, ensure_ascii=False, allow_nan=False)
+        existing = db.execute("SELECT run_id,plan_hash FROM hpo_runs WHERE idempotency_key=?", (key,)).fetchone()
+        if existing:
+            if existing["plan_hash"] != digest:
+                raise ModelError("IDEMPOTENCY_CONFLICT", "该幂等键已用于不同的实验配置。", status_code=409)
+            run_id = existing["run_id"]
+        else:
+            queued = db.execute("SELECT count(*) FROM hpo_runs WHERE status IN ('QUEUED','RUNNING','CANCELLING')").fetchone()[0]
+            if queued >= 20:
+                raise ModelError("LOCAL_QUEUE_FULL", "本地未完成 Run 已达到 20 个。", status_code=409)
+            self.settings.check_disk()
+            run_id = "run_" + uuid4().hex
+            self.folder(run_id).mkdir(exist_ok=False)
+            write_json(self.folder(run_id) / "plan.json", plan.model_dump(mode="json"))
+            db.execute("""INSERT INTO hpo_runs(run_id,idempotency_key,plan_json,plan_hash,status,created_at)
+                          VALUES(?,?,?,?,'QUEUED',?)""", (run_id, key, payload, digest, utc_now()))
+        return run_id
 
     def _lost_worker(self, db, worker):
         if worker and not process_alive(worker["pid"], worker["process_created"]):

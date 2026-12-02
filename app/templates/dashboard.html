@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HPO Agent · 本地实验台</title>
-  <link rel="stylesheet" href="/static/dashboard.css">
-  <script src="/static/dashboard.js" defer></script>
+  <link rel="stylesheet" href="/static/dashboard.css?v=3">
+  <script src="/static/dashboard.js?v=3" defer></script>
+  <script src="/static/experiments.js?v=1" defer></script>
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">MACHINE LEARNING / LOCAL MODE</div>
-      <h1>HPO Agent <span>本地实验台</span></h1>
-      <p>从数据开始，逐步构建可审批、可追踪的机器学习实验。</p>
+    <header class="page-header">
+      <div><h1>HPO Agent <span>本地实验台</span></h1>
+        <p>导入数据集，检查字段和缺失值，再选择预测目标。</p></div>
       <div id="health" class="badge" role="status">正在检查后端…</div>
     </header>
     <div class="grid">
       <aside>
-        <section class="card"><h2>01 / 上传数据集</h2>
+        <section class="card"><h2>导入数据集</h2>
           <p class="muted">CSV · UTF-8 / GB18030<br>最多 {{ max_upload_mb }} MiB、{{ max_dataset_rows }} 行</p>
           <form id="upload-form">
             <label for="csv-file">选择本地 CSV 文件</label>
@@ -24,11 +25,11 @@
           </form>
           <p id="upload-message" class="notice" role="status" aria-live="polite"></p>
         </section>
-        <section class="card"><h2>数据集</h2><p class="muted">显示最近 100 个上传记录</p><div id="dataset-list">正在读取…</div></section>
+        <section class="card"><h2>已导入的数据集</h2><div id="dataset-list">正在读取…</div></section>
       </aside>
       <section class="card" id="dataset-detail">
-        <h2>02 / 检查数据</h2>
-        <div id="empty-state"><p>上传 CSV 后，在这里查看数据质量、字段和预览。</p><p class="muted">原始文件保留在本机。此阶段不会调用 LLM 或启动模型训练。</p></div>
+        <h2>数据概览</h2>
+        <div id="empty-state" class="empty-state"><strong>选择一个数据集</strong><p>从列表选择已有数据，或导入 CSV。这里会显示字段、缺失值和前 20 行预览。</p></div>
         <div id="detail-content" hidden>
           <h3 id="dataset-name"></h3><p class="muted"><code id="dataset-id"></code></p>
           <p class="stats" id="dataset-stats"></p><p class="notice" id="task-hint"></p>
@@ -41,13 +42,55 @@
         </div>
       </section>
     </div>
-    <section class="card"><h2>03 / Model Registry</h2>
-      <p class="muted">已注册两个 sklearn 分类模型。展开查看允许的参数、指标和执行要求。</p>
-      <div id="model-list">正在读取模型注册表…</div>
-      <p class="muted">当前支持命令行分类基线及后台 HPO。网页训练提交、进度展示、Qwen ReAct、MCP 和实验审批将在后续阶段接入。</p>
-      <a href="/docs">查看 API 文档 ↗</a>
+    <section class="card"><h2>可用的分类模型</h2>
+      <div id="model-list" class="model-grid">正在读取模型…</div>
+      <p class="muted availability"><a href="/docs">查看 API 文档 ↗</a></p>
     </section>
-    <footer>CPU 优先 · 单 Worker 规划 · Qwen 商用 API · PyTorch 可选扩展</footer>
+    <section class="card workflow" aria-labelledby="planning-title">
+      <h2 id="planning-title">制定实验方案</h2>
+      <label for="operator-token">本地操作令牌</label>
+      <input id="operator-token" type="password" autocomplete="off" placeholder="从 data/db/operator.token 复制">
+      <form id="plan-form">
+        <label for="agent-mode">规划模式</label>
+        <div class="stack"><select id="agent-mode">
+          <option value="qwen">Qwen API · 自然语言</option>
+          <option value="scripted">离线 Iris 演示</option>
+        </select><button type="button" class="secondary" id="demo-data">导入 Iris 演示数据</button></div>
+        <label for="task-message">描述分类需求</label>
+        <textarea id="task-message" maxlength="8000" rows="3" required placeholder="例如：比较两种分类模型，用 Macro F1，最多跑 8 次。"></textarea>
+        <button id="plan-button" type="submit">生成方案</button>
+      </form>
+      <p id="plan-message" class="notice" role="status" aria-live="polite"></p>
+      <details id="trace-panel" hidden><summary>工具调用记录</summary><div class="table-wrap"><table id="trace-table"></table></div></details>
+      <div id="approval-panel" class="approval-panel" hidden>
+        <h3>待确认方案</h3>
+        <div class="table-wrap"><table id="plan-table"></table><table id="fixed-table"></table></div>
+        <details><summary>搜索范围</summary><div class="table-wrap"><table id="space-table"></table></div></details>
+        <p><button type="button" id="approve-button">确认并开始实验</button></p>
+      </div>
+    </section>
+    <section class="card workflow" aria-labelledby="runs-heading">
+      <h2 id="runs-heading">实验进度与报告</h2>
+      <label for="run-selector">实验记录</label>
+      <div class="stack"><select id="run-selector"></select>
+        <button type="button" class="secondary" id="refresh-runs">刷新</button></div>
+      <p id="run-message" class="notice" role="status" aria-live="polite"></p>
+      <div id="run-detail" hidden>
+        <p><code id="run-title"></code></p>
+        <div class="stack"><strong id="run-status"></strong><progress aria-label="Trial 进度" id="trial-progress" value="0"></progress>
+          <button type="button" class="secondary" id="cancel-button" hidden>取消实验</button></div>
+        <h3>Trial 记录</h3><div class="table-wrap"><table id="trials-table"></table></div>
+      </div>
+      <div id="result-panel" hidden>
+        <h3>结果汇总</h3><p id="report-conclusion" class="muted"></p>
+        <div class="table-wrap"><table id="results-table"></table></div>
+        <h3>候选模型对比</h3><div class="table-wrap"><table id="compare-table"></table></div>
+        <details><summary>最优参数</summary><div class="table-wrap"><table id="params-table"></table></div></details>
+        <p><button type="button" class="secondary" id="analyze-button">生成 Qwen 解读</button></p>
+        <p id="report-message" class="notice" role="status"></p><p id="agent-analysis" class="notice"></p>
+      </div>
+    </section>
+    <footer>CPU 优先 · 本地单 Worker · Qwen 商用 API · PyTorch 可选扩展</footer>
   </main>
 </body>
 </html>

@@ -4,6 +4,7 @@ We store observable actions/results, not private model reasoning. Qwen plans;
 the deterministic service validates; the user approval service owns execution.
 """
 
+import asyncio
 import time
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -13,7 +14,7 @@ from pydantic import ValidationError
 from app.agent.contracts import (
     AgentResult, FinalMessage, PendingPlan, ToolReply, json_text, plan_hash,
 )
-from app.agent.mcp_client import connect_mcp
+from app.agent.mcp_client import AuditedMCPRuntime, connect_mcp
 from app.agent.qwen import AgentCallError, parse_arguments
 
 SYSTEM_PROMPT = """你是机器学习实验规划助手，用工具观察真实信息并据此制定方案。
@@ -98,6 +99,7 @@ class ReActAgent:
                 calls += 1
                 seen_ids.add(call.id)
                 name, arguments = call.function.name, None
+                tool_call_id = "call_" + uuid4().hex
                 tool_started = time.monotonic()
                 if name == "validate_experiment_plan":
                     validated = None  # Failed revalidation cannot reuse an old plan.
@@ -118,9 +120,9 @@ class ReActAgent:
                         if not evidence_ok:
                             reply = ToolReply.failure("PLAN_EVIDENCE_REQUIRED", "请先查询本次数据集、模型列表和每个拟选模型的参数规范。")
                         else:
-                            reply = await self.runtime.invoke(name, arguments, request_id=request_id, tool_call_id=call.id)
+                            reply = await self.runtime.invoke(name, arguments, request_id=request_id, tool_call_id=tool_call_id)
                     else:
-                        reply = await self.runtime.invoke(name, arguments, request_id=request_id, tool_call_id=call.id)
+                        reply = await self.runtime.invoke(name, arguments, request_id=request_id, tool_call_id=tool_call_id)
                 except AgentCallError as error:
                     reply = ToolReply(ok=False, error=error.error)
                 if reply.ok:
@@ -141,7 +143,7 @@ class ReActAgent:
                         except (ValidationError, ValueError, KeyError):
                             reply = ToolReply.failure("INVALID_VALIDATED_PLAN", "校验结果或冻结模型规范不一致。",
                                                       execution_status="FAILED")
-                event("tool_result", round=rounds, tool_call_id=call.id, tool_name=name,
+                event("tool_result", round=rounds, tool_call_id=tool_call_id, tool_name=name,
                       arguments=arguments, result=reply.model_dump(mode="json"),
                       duration_ms=round((time.monotonic() - tool_started) * 1000, 3))
                 messages.append({
@@ -157,4 +159,5 @@ async def run_agent(request, model, settings, agent_settings, event_sink=None):
     The result is PENDING_APPROVAL and contains no Plan ID/approval record/Run ID.
     """
     async with connect_mcp(settings, request.dataset_id, agent_settings.tool_timeout_seconds) as runtime:
-        return await ReActAgent(model, runtime, agent_settings, event_sink).run(request)
+        audited = await asyncio.to_thread(AuditedMCPRuntime, runtime, settings, agent_settings.tool_timeout_seconds)
+        return await ReActAgent(model, audited, agent_settings, event_sink).run(request)
