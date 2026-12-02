@@ -144,3 +144,20 @@ def run_baseline(settings: Settings, dataset_id: str, target_column: str | None 
         write_json(folder / "failure.json", {"baseline_id": baseline_id, "status": "FAILED", "ended_at": utc_now(), "error": public})
         events.emit("baseline_failed", public)
         raise
+
+
+def iris_demo(settings):
+    # Bundled public dataset: no network download and no cloud/API credentials.
+    from sklearn.datasets import load_iris
+    iris = load_iris()
+    staged = settings.tmp_dir / ("iris_" + uuid4().hex + ".csv")
+    with staged.open("x", encoding="utf-8", newline="") as output:
+        writer = csv.writer(output)
+        writer.writerow([*iris.feature_names, "target"])
+        writer.writerows([*features, iris.target_names[label]] for features, label in zip(iris.data, iris.target))
+    store = DatasetStore(settings)
+    store.initialize()
+    content = staged.read_bytes()
+    metadata = store.accept(staged, "iris_sklearn.csv", len(content), hashlib.sha256(content).hexdigest())
+    store.select_target(metadata["dataset_id"], "target")
+    return metadata["dataset_id"]

@@ -1,0 +1,144 @@
+"""Iris acceptance through a real HTTP Backend, MCP subprocess and Worker."""
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Event, Thread
+from uuid import uuid4
+
+import httpx
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.agent.demo import DEMO_MESSAGE
+from app.config import SOURCE_ROOT, Settings
+from app.runs import RunStore
+
+
+def available_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def wait_for(read, condition, seconds):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            value = read()
+        except httpx.ConnectError:
+            time.sleep(0.2)
+            continue
+        if condition(value):
+            return value
+        time.sleep(0.25)
+    raise RuntimeError("Acceptance timed out")
+
+
+def main():
+    root = SOURCE_ROOT / "tmp" / ("acceptance_" + uuid4().hex)
+    settings = Settings(root, root / "data", root / "logs")
+    settings.prepare()
+    token = uuid4().hex
+    environment = {
+        **os.environ, "PROJECT_ROOT": str(root), "DATA_DIR": str(settings.data_dir),
+        "LOG_DIR": str(settings.log_dir), "HPO_OPERATOR_TOKEN": token,
+        "PYTHONDONTWRITEBYTECODE": "1",
+    }
+    port = available_port()
+    server_log = root / "uvicorn.log"
+    flags = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+    with server_log.open("xb") as output:
+        process = subprocess.Popen(
+            [sys.executable, "-B", "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)],
+            cwd=SOURCE_ROOT, env=environment, stdout=output, stderr=subprocess.STDOUT, **flags,
+        )
+    try:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=30) as client:
+            health = wait_for(lambda: client.get("/health"), lambda response: response.is_success, 25).json()
+            assert health["milestone"] == 6
+            assert client.post("/api/experiments/demo-dataset").status_code == 401
+            headers = {"Authorization": "Bearer " + token}
+            dataset_id = client.post("/api/experiments/demo-dataset", headers=headers).raise_for_status().json()["dataset_id"]
+            planning = client.post("/api/experiments/plans", headers=headers, json={
+                "dataset_id": dataset_id, "message": DEMO_MESSAGE, "mode": "scripted",
+            }).raise_for_status().json()
+            assert planning["status"] == "PLAN_READY", planning
+            assert client.get("/api/runs").json()["runs"] == []
+            draft = planning["approval"]
+            url = "/api/experiments/plans/" + draft["plan_id"] + "/approve"
+            key = {**headers, "Idempotency-Key": uuid4().hex}
+            payload = {"version": draft["version"], "plan_hash": draft["plan_hash"]}
+            committed = Event()
+            release = Event()
+            observed = {}
+
+            class DelayReply(BaseHTTPRequestHandler):
+                """Forward one approved submission, then withhold its HTTP response."""
+                def do_POST(self):
+                    first = client.post(url, headers=key, json=payload).raise_for_status().json()
+                    observed.update(first)
+                    committed.set()
+                    release.wait(10)
+                    # The test client aborts its read while the confirmed Run stays committed.
+                    self.close_connection = True
+
+                def log_message(self, format, *args):
+                    pass
+
+            with ThreadingHTTPServer(("127.0.0.1", 0), DelayReply) as proxy:
+                serving = Thread(target=proxy.serve_forever, daemon=True)
+                serving.start()
+                try:
+                    proxy_url = f"http://127.0.0.1:{proxy.server_port}"
+                    try:
+                        httpx.post(proxy_url + url, headers=key, json=payload,
+                                   trust_env=False, timeout=httpx.Timeout(10, read=3))
+                    except httpx.ReadTimeout:
+                        pass
+                    else:
+                        raise AssertionError("Expected HTTP read timeout")
+                    assert committed.wait(10)
+                    retried = client.post(url, headers=key, json=payload).raise_for_status().json()
+                    run_id = retried["run_id"]
+                    assert observed["run_id"] == run_id
+                    assert len(client.get("/api/runs").json()["runs"]) == 1
+                finally:
+                    release.set()
+                    proxy.shutdown()
+                    serving.join(5)
+
+            run = wait_for(
+                lambda: client.get(f"/api/runs/{run_id}").raise_for_status().json(),
+                lambda record: record["status"] in {"COMPLETED", "FAILED", "CANCELLED"}, 45,
+            )
+            assert run["status"] == "COMPLETED", run
+            trials = client.get(f"/api/runs/{run_id}/trials").raise_for_status().json()["trials"]
+            assert len(trials) == run["finished_trials"] == 8
+            report = client.get(f"/api/runs/{run_id}/report").raise_for_status().json()["summary"]
+            evidence = {
+                "dataset": "Iris", "dataset_id": dataset_id, "planning_mode": "scripted",
+                "mcp_transport": "stdio", "tool_calls": planning["tool_calls"], "trace": planning["trace"],
+                "response_fault": "HTTP proxy withheld first response after backend commit",
+                "run_id": run_id, "runs_created": 1, "state": run["status"],
+                "trials": trials, "report": report,
+            }
+            path = root / "acceptance.json"
+            with path.open("x", encoding="utf-8") as output:
+                json.dump(evidence, output, ensure_ascii=False, indent=2)
+            print(json.dumps({"run_id": run_id, "finished_trials": 8, "created_runs": 1,
+                              "evidence": str(path)}, ensure_ascii=False))
+    finally:
+        if settings.database_path.exists():
+            RunStore(settings).stop_worker()
+        process.terminate()
+        process.wait(10)
+
+
+if __name__ == "__main__":
+    main()

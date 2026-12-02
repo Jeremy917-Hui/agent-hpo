@@ -222,6 +222,7 @@ class DatasetStore:
                             counts[row[index]] += 1
                 target_summary["value_counts"] = [{"value": value[:500], "count": count} for value, count in counts.most_common(20)]
                 target_summary["value_counts_truncated"] = len(counts) > 20
+                target_summary["minimum_class_count"] = min(counts.values(), default=0)
             else:
                 target_summary["value_counts"] = None
                 target_summary["note"] = "目标列唯一值较多，省略类别分布；数值列可参考数值摘要。"

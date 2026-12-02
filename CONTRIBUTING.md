@@ -1,6 +1,6 @@
 # 四人协作与开发交接
 
-当前基线为 M3 单 Worker HPO。仓库所有者 `Jeremy917-Hui` 担任总工。B、C、D 为角色代称，由总工与队友确认人选后在 GitHub 上分配。开发进度见 [GitHub Issues](https://github.com/Jeremy917-Hui/agent-hpo/issues)。
+当前基线为 M6 本地分类闭环，使用 SQLite 和单 Worker。仓库所有者 `Jeremy917-Hui` 担任总工。B、C、D 为角色代称，由总工与队友确认人选后在 GitHub 上分配。开发进度见 [GitHub Issues](https://github.com/Jeremy917-Hui/agent-hpo/issues)。
 
 ## 课程目标与首轮范围
 
@@ -8,9 +8,9 @@ W14-A 关注 Agent Loop、ReAct、MCP 和 Tool Runtime。首轮使用 Iris、逻
 
 ## 当前基线
 
-已经实现：FastAPI、本地 Dashboard、CSV 上传检查、SQLite 数据集索引、框架适配契约、两个 sklearn 分类模型、离线基线、Optuna 单 Worker 异步 HPO、开发 CLI、Run/Trial 只读查询、基础幂等与协作取消/显式恢复。完整测试共 50 项通过；Iris 的 8 Trial 后台验收已通过。
+已接通 Iris 导入、Agent 规划、MCP、鉴权审批、异步 Worker、进度、结果和报告接口。Windows 用固定回复与真实 MCP 完成了验收。
 
-仍未实现：Qwen、ReAct、MCP、实验计划审批、网页端实验闭环、多 Worker、PostgreSQL 共享存储、跨节点心跳及完整故障恢复、正式性能/可靠性实验、另外三类机器学习任务。PyTorch 只有抽象扩展位置，没有训练能力。
+仍待完成：真实 Qwen API Key 云端验收、多 Worker、PostgreSQL 共享存储、跨节点心跳及完整故障恢复、正式性能/可靠性实验、另外三类机器学习任务。PyTorch 只有抽象扩展位置，没有训练能力。B 的实现与交接说明见 [docs/agent-mcp.md](docs/agent-mcp.md)；模拟模型轨迹不能写成真实 Qwen 调用证据。
 
 当前多个 Run 是由单 Worker 顺序处理，不是同一 Study 上多个 Worker 并行；请勿把开发验收结果写成分布式实验结论。
 
@@ -38,6 +38,8 @@ A 负责方案、鉴权审批、Run 服务入口及统一验收脚本。B 负责
 5. MCP 服务地址配置和工具发现方式，以及结构化错误的 code、可重试性和执行结果是否已确定。响应超时后通过查询或同键重试确认状态。
 
 B、C、D 先用接口样例和现有 M3 CLI 并行开发。联调按以下顺序推进。
+
+B 已提供 `app.agent.react.run_agent` 作为 A 的规划入口，返回 `AgentResult`，其中方案状态固定为 `PENDING_APPROVAL`，包含现有 `RunPlan` 与规范化哈希。Plan ID、版本、所有权、审批和提交仍由 A 定义。D 可包装 `MCPToolRuntime.invoke(name, arguments, request_id=..., tool_call_id=...)`，直接业务测量入口为 `ToolService.invoke`。B 不实现自动重试或带写入副作用的工具，避免与 D/A 的接口职责重叠。
 
 1. **单 Worker 闭环。** A 定接口与审批，B 交付 Qwen 规划和只读 MCP 工具，C 独立复现 Worker 及结果记录，D 交付基础调用事件。A 用 Iris 验收全流程并保存 ReAct 调用轨迹。
 2. **工具可靠性。** D 交付故障注入、有限重试和调用测量，B 提供真实工具入口，A 统一跑 schema、发现、鉴权、审批和“Run 写入后响应超时”的验收。保留调用序列图、相同幂等键的请求和对应 Run 记录。

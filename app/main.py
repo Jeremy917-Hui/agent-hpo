@@ -1,5 +1,6 @@
 """HTTP entry point. Domain services must not depend on FastAPI requests."""
 
+import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -17,7 +18,8 @@ from app.datasets import DatasetError, DatasetStore
 from app.model_api import router as model_router
 from app.models.base import ModelError
 from app.run_api import router as run_router
-from app.runs import RunStore
+from app.experiment_api import access_token, router as experiment_router
+from app.orchestrator import Orchestrator
 
 
 class JsonFormatter(logging.Formatter):
@@ -39,12 +41,14 @@ def create_app(settings: Settings | None = None):
         settings.prepare()
         application.state.datasets = DatasetStore(settings)
         application.state.datasets.initialize()
-        application.state.runs = RunStore(settings)
+        application.state.runs = Orchestrator(settings)
         application.state.runs.initialize()
+        application.state.operator_token = access_token(settings)
+        application.state.analysis_lock = asyncio.Lock()
         handler = logging.FileHandler(settings.log_dir / "backend.jsonl", encoding="utf-8")
         handler.setFormatter(JsonFormatter())
         logger.addHandler(handler)
-        logger.info("backend_started milestone=3 mode=local")
+        logger.info("backend_started milestone=6 mode=local")
         try:
             yield
         finally:
@@ -58,6 +62,7 @@ def create_app(settings: Settings | None = None):
     app.include_router(dataset_router)
     app.include_router(model_router)
     app.include_router(run_router)
+    app.include_router(experiment_router)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
     templates = Jinja2Templates(directory=str(SOURCE_ROOT / "app" / "templates"))
     app.mount("/static", StaticFiles(directory=SOURCE_ROOT / "app" / "static"), name="static")
@@ -93,7 +98,7 @@ def create_app(settings: Settings | None = None):
             free = settings.check_disk()
         except OSError:
             return JSONResponse({"status": "degraded", "reason": "disk_space"}, status_code=503)
-        return {"status": "ok", "mode": "local", "milestone": 3, "free_disk_gib": free}
+        return {"status": "ok", "mode": "local", "milestone": 6, "free_disk_gib": free}
 
     @app.get("/")
     def dashboard(request: Request):

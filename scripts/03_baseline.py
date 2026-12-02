@@ -10,28 +10,11 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.baseline import run_baseline
+from app.baseline import iris_demo, run_baseline
 from app.config import Settings
 from app.datasets import DatasetError, DatasetStore
 from app.models.base import ExecutionConfig, ModelError
 from app.models.registry import list_models
-
-
-def iris_demo(settings):
-    # Bundled public dataset: no network download and no cloud/API credentials.
-    from sklearn.datasets import load_iris
-    iris = load_iris()
-    staged = settings.tmp_dir / ("iris_" + uuid4().hex + ".csv")
-    with staged.open("x", encoding="utf-8", newline="") as output:
-        writer = csv.writer(output)
-        writer.writerow([*iris.feature_names, "target"])
-        writer.writerows([*features, iris.target_names[label]] for features, label in zip(iris.data, iris.target))
-    store = DatasetStore(settings)
-    store.initialize()
-    content = staged.read_bytes()
-    metadata = store.accept(staged, "iris_sklearn.csv", len(content), hashlib.sha256(content).hexdigest())
-    store.select_target(metadata["dataset_id"], "target")
-    return metadata["dataset_id"]
 
 
 def main():

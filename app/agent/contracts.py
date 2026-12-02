@@ -1,0 +1,107 @@
+"""Shared, strict contracts for Agent, MCP and the future approval service."""
+
+import hashlib
+import json
+from typing import Any, Literal
+
+from pydantic import Field, StrictBool, StrictInt, model_validator
+
+from app.models.base import ExecutionConfig, FrozenConfig
+from app.runs import RunPlan
+
+
+def json_text(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False)
+
+
+def plan_hash(plan: RunPlan):
+    # Exactly the serialization used by RunStore.submit.
+    return hashlib.sha256(json_text(plan.model_dump(mode="json")).encode()).hexdigest()
+
+
+class ToolError(FrozenConfig):
+    code: str
+    message: str
+    details: dict[str, Any] = Field(default_factory=dict)
+    retryable: bool = False
+    execution_status: Literal["NOT_EXECUTED", "FAILED", "UNKNOWN"] = "NOT_EXECUTED"
+
+
+class ToolReply(FrozenConfig):
+    ok: StrictBool
+    data: dict[str, Any] | None = None
+    error: ToolError | None = None
+
+    @model_validator(mode="after")
+    def consistent_envelope(self):
+        if self.ok and (self.data is None or self.error is not None):
+            raise ValueError("Successful replies must contain data and no error")
+        if not self.ok and (self.error is None or self.data is not None):
+            raise ValueError("Failed replies must contain error and no data")
+        return self
+
+    @classmethod
+    def success(cls, data):
+        return cls(ok=True, data=data)
+
+    @classmethod
+    def failure(cls, code, message, **kwargs):
+        return cls(ok=False, error=ToolError(code=code, message=message, **kwargs))
+
+
+class InspectDatasetInput(FrozenConfig):
+    dataset_id: str = Field(pattern=r"^dataset_[0-9a-f]{32}$")
+
+
+class ListModelsInput(FrozenConfig):
+    task_type: Literal["classification", "regression", "clustering", "dimensionality_reduction"] | None = None
+
+
+class ModelSpecInput(FrozenConfig):
+    model_name: str = Field(min_length=1, max_length=100)
+
+
+class PlanDraft(FrozenConfig):
+    dataset_id: str = Field(pattern=r"^dataset_[0-9a-f]{32}$")
+    dataset_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    target_column: str = Field(min_length=1, max_length=256)
+    task_type: Literal["classification"]
+    models: list[str] = Field(min_length=1, max_length=2)
+    total_trials: StrictInt = Field(default=10, ge=1, le=200)
+    metric: str = "accuracy"
+    direction: Literal["maximize"] = "maximize"
+    timeout_seconds: StrictInt = Field(default=600, ge=1, le=86400)
+    execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
+    fixed_parameters: dict[str, dict[str, Any]] = Field(default_factory=dict)
+
+
+class ValidatePlanInput(FrozenConfig):
+    plan: PlanDraft
+
+
+class PendingPlan(FrozenConfig):
+    status: Literal["PENDING_APPROVAL"] = "PENDING_APPROVAL"
+    task_type: Literal["classification"] = "classification"
+    plan_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
+    run_plan: RunPlan
+
+
+class AgentRequest(FrozenConfig):
+    dataset_id: str = Field(pattern=r"^dataset_[0-9a-f]{32}$")
+    message: str = Field(min_length=1, max_length=8000)
+
+
+class FinalMessage(FrozenConfig):
+    status: Literal["PLAN_READY", "NEEDS_INPUT", "ERROR"]
+    message: str = Field(min_length=1, max_length=4000)
+
+
+class AgentResult(FrozenConfig):
+    request_id: str
+    status: Literal["PLAN_READY", "NEEDS_INPUT", "ERROR", "LIMIT_REACHED"]
+    message: str
+    plan: PendingPlan | None = None
+    error: ToolError | None = None
+    rounds: int = 0
+    tool_calls: int = 0
+    trace: list[dict[str, Any]] = Field(default_factory=list)
