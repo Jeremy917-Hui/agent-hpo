@@ -22,7 +22,7 @@ def main():
     submit.add_argument("--target")
     submit.add_argument("--models", nargs="+", default=["LogisticRegression", "RandomForestClassifier"])
     submit.add_argument("--trials", type=int, default=10)
-    submit.add_argument("--metric", default="accuracy")
+    submit.add_argument("--metric", help="Defaults to the selected task's primary metric")
     submit.add_argument("--seed", type=int, default=2021)
     submit.add_argument("--timeout", type=int, default=600)
     submit.add_argument("--idempotency-key")

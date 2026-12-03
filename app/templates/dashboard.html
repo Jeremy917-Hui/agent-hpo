@@ -3,18 +3,24 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HPO Agent · 本地实验台</title>
-  <link rel="stylesheet" href="/static/dashboard.css?v=3">
-  <script src="/static/dashboard.js?v=3" defer></script>
-  <script src="/static/experiments.js?v=1" defer></script>
+  <link rel="stylesheet" href="/static/dashboard.css?v=5">
+  <script src="/static/dashboard.js?v=7" defer></script>
+  <script src="/static/experiments.js?v=8" defer></script>
 </head>
 <body>
-  <main>
+  <div class="layout">
+  <nav class="sidebar" aria-label="实验台导航">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">H</span><span>HPO Agent<small>机器学习实验台</small></span></a>
+    <div class="menu"><a href="#data-workspace">数据集</a><a href="#planning-title">实验方案</a><a href="#runs-heading">实验进度</a><a href="#registry-heading">模型目录</a><a href="#integrations-heading">外部服务</a></div>
+    <a class="api-link" href="/docs">API 文档 ↗</a>
+  </nav>
+  <main id="top">
     <header class="page-header">
-      <div><h1>HPO Agent <span>本地实验台</span></h1>
-        <p>导入数据集，检查字段和缺失值，再选择预测目标。</p></div>
+      <div><h1>机器学习实验台</h1>
+        <p>从数据检查、方案确认到调参结果，在同一个页面完成。</p></div>
       <div id="health" class="badge" role="status">正在检查后端…</div>
     </header>
-    <div class="grid">
+    <div class="grid" id="data-workspace">
       <aside>
         <section class="card"><h2>导入数据集</h2>
           <p class="muted">CSV · UTF-8 / GB18030<br>最多 {{ max_upload_mb }} MiB、{{ max_dataset_rows }} 行</p>
@@ -33,37 +39,58 @@
         <div id="detail-content" hidden>
           <h3 id="dataset-name"></h3><p class="muted"><code id="dataset-id"></code></p>
           <p class="stats" id="dataset-stats"></p><p class="notice" id="task-hint"></p>
-          <form id="target-form"><label for="target-column">目标列（聚类 / 降维可不选择）</label>
+          <form id="target-form"><label for="target-column">目标列 <span class="muted">希望模型预测的列</span></label>
             <div class="stack"><select id="target-column"></select><button type="submit" id="target-button">保存目标列</button></div>
-          </form><p id="target-message" class="notice" role="status"></p>
-          <h3>字段与缺失值</h3><div class="table-wrap"><table id="columns-table"></table></div>
-          <h3>数据预览 · 前 20 行</h3><p class="muted">单元格预览最多 500 字符；缺失值显示为 ∅。</p><div class="table-wrap"><table id="preview-table"></table></div>
+          </form><p id="target-message" class="notice" role="status"></p><p id="target-readiness" class="notice" role="status"></p>
+          <p id="target-candidates" class="muted notice"></p>
+          <details><summary>字段与缺失值</summary><div class="table-wrap"><table id="columns-table"></table></div></details>
+          <details><summary>数据预览 · 前 20 行</summary><p class="muted">单元格预览最多 500 字符；缺失值显示为 ∅。</p><div class="table-wrap"><table id="preview-table"></table></div></details>
           <details><summary>数值摘要与文件信息</summary><pre id="dataset-summary"></pre></details>
         </div>
       </section>
     </div>
-    <section class="card"><h2>可用的分类模型</h2>
-      <div id="model-list" class="model-grid">正在读取模型…</div>
-      <p class="muted availability"><a href="/docs">查看 API 文档 ↗</a></p>
-    </section>
+    <div class="experiment-grid">
     <section class="card workflow" aria-labelledby="planning-title">
       <h2 id="planning-title">制定实验方案</h2>
-      <label for="operator-token">本地操作令牌</label>
-      <input id="operator-token" type="password" autocomplete="off" placeholder="从 data/db/operator.token 复制">
+      <details class="connection" open><summary>本地操作令牌</summary>
+        <input id="operator-token" type="password" autocomplete="off" aria-label="本地操作令牌" placeholder="从 data/db/operator.token 复制">
+      </details>
       <form id="plan-form">
         <label for="agent-mode">规划模式</label>
         <div class="stack"><select id="agent-mode">
-          <option value="qwen">Qwen API · 自然语言</option>
+          <option value="qwen">商用模型 API · 自然语言</option>
           <option value="scripted">离线 Iris 演示</option>
         </select><button type="button" class="secondary" id="demo-data">导入 Iris 演示数据</button></div>
-        <label for="task-message">描述分类需求</label>
+        <label for="plan-task">任务类型</label>
+        <select id="plan-task">
+          <option value="classification">分类 · 预测类别</option><option value="regression">回归 · 预测数值</option>
+          <option value="clustering">聚类 · 发现数据分组</option><option value="dimensionality_reduction">降维 · 压缩特征</option>
+          <option value="">由需求自动识别</option>
+        </select>
+        <label for="task-message">描述实验需求</label>
         <textarea id="task-message" maxlength="8000" rows="3" required placeholder="例如：比较两种分类模型，用 Macro F1，最多跑 8 次。"></textarea>
+        <div id="followup-context" class="approval-panel" hidden>
+          <p id="followup-label"></p>
+          <button type="button" class="secondary" id="clear-followup">开始另一组实验</button>
+        </div>
+        <fieldset class="preferences"><legend>规划选项</legend>
+          <label for="iteration-limit" id="iteration-option">实验轮数上限
+            <select id="iteration-limit" aria-describedby="iteration-help">
+              {% for n in range(2, 11) %}<option value="{{ n }}"{% if n == 10 %} selected{% endif %}>{{ n }} 轮</option>{% endfor %}
+            </select><small id="iteration-help">每次根据验证结果继续一轮，也可以提前结束并评估最终配置。</small>
+          </label>
+          <label class="toggle"><input id="skills-enabled" type="checkbox"><span><strong>使用 Skill 指南</strong><small>为模型补充数据检查、实验设计和评估规则。</small></span></label>
+          <label class="toggle"><input id="manual-approval" type="checkbox" checked><span><strong>运行前由我确认</strong><small id="approval-limit">关闭后，仅限低风险本地实验自动提交。</small></span></label>
+        </fieldset>
+        <p id="plan-readiness" class="notice" role="status"></p>
+        <p id="target-guide" hidden><a href="#target-form">检查并更改目标列 ↗</a></p>
         <button id="plan-button" type="submit">生成方案</button>
       </form>
       <p id="plan-message" class="notice" role="status" aria-live="polite"></p>
       <details id="trace-panel" hidden><summary>工具调用记录</summary><div class="table-wrap"><table id="trace-table"></table></div></details>
       <div id="approval-panel" class="approval-panel" hidden>
         <h3>待确认方案</h3>
+        <p id="approval-policy" class="muted"></p>
         <div class="table-wrap"><table id="plan-table"></table><table id="fixed-table"></table></div>
         <details><summary>搜索范围</summary><div class="table-wrap"><table id="space-table"></table></div></details>
         <p><button type="button" id="approve-button">确认并开始实验</button></p>
@@ -71,14 +98,27 @@
     </section>
     <section class="card workflow" aria-labelledby="runs-heading">
       <h2 id="runs-heading">实验进度与报告</h2>
+      <p class="runtime-line" id="runtime-status">正在读取 Worker 状态…</p>
       <label for="run-selector">实验记录</label>
       <div class="stack"><select id="run-selector"></select>
         <button type="button" class="secondary" id="refresh-runs">刷新</button></div>
       <p id="run-message" class="notice" role="status" aria-live="polite"></p>
       <div id="run-detail" hidden>
-        <p><code id="run-title"></code></p>
+        <p><strong id="run-context"></strong><br><code id="run-title"></code></p>
         <div class="stack"><strong id="run-status"></strong><progress aria-label="Trial 进度" id="trial-progress" value="0"></progress>
           <button type="button" class="secondary" id="cancel-button" hidden>取消实验</button></div>
+        <dl class="run-facts" id="run-facts"></dl>
+        <section id="iteration-panel" class="approval-panel" aria-label="多轮实验" hidden>
+          <p id="iteration-summary"></p>
+          <div class="stack">
+            <button type="button" class="secondary" id="continue-round" hidden>根据结果生成下一轮方案</button>
+            <button type="button" class="secondary" id="finalize-series" hidden>结束迭代并进行独立测试</button>
+            <button type="button" class="secondary" id="show-final-run" hidden>查看最终结果</button>
+          </div>
+          <p id="iteration-message" class="notice" role="status"></p>
+        </section>
+        <details id="trial-worker-panel" hidden><summary>Trial Worker 状态与心跳</summary><div class="table-wrap"><table id="trial-workers-table"></table></div></details>
+        <details id="audit-panel" hidden><summary>审批与工具调用记录</summary><p id="audit-summary"></p><div class="table-wrap"><table id="run-trace-table"></table></div></details>
         <h3>Trial 记录</h3><div class="table-wrap"><table id="trials-table"></table></div>
       </div>
       <div id="result-panel" hidden>
@@ -86,11 +126,44 @@
         <div class="table-wrap"><table id="results-table"></table></div>
         <h3>候选模型对比</h3><div class="table-wrap"><table id="compare-table"></table></div>
         <details><summary>最优参数</summary><div class="table-wrap"><table id="params-table"></table></div></details>
-        <p><button type="button" class="secondary" id="analyze-button">生成 Qwen 解读</button></p>
+        <p><button type="button" class="secondary" id="analyze-button">生成模型解读</button></p>
         <p id="report-message" class="notice" role="status"></p><p id="agent-analysis" class="notice"></p>
+        <div class="tracking" id="tracking-panel"><h3>MLflow Tracking</h3><p class="muted" id="tracking-help">从已完成的实验同步指标和模型文件。</p>
+          <button type="button" class="secondary" id="track-button" hidden>同步到 MLflow</button>
+          <a id="tracking-link" hidden target="_blank" rel="noopener">在 MLflow 查看 ↗</a>
+          <p class="notice" id="tracking-message" role="status"></p></div>
       </div>
     </section>
-    <footer>CPU 优先 · 本地单 Worker · Qwen 商用 API · PyTorch 可选扩展</footer>
+    </div>
+    <section class="card" aria-labelledby="registry-heading">
+      <div class="section-head"><div><h2 id="registry-heading">模型目录</h2><p class="muted" id="registry-summary"></p></div>
+        <div class="stack"><button type="button" id="toggle-models" class="secondary" disabled>展开全部模型</button>
+          <label class="compact-label" for="parameter-view">参数视图<select id="parameter-view"><option value="rendered">易读参数</option><option value="raw">原始 JSON</option></select></label></div></div>
+      <div id="model-list" class="model-groups">正在读取模型…</div>
+    </section>
+    <section class="card" aria-labelledby="integrations-heading">
+      <div class="section-head"><div><h2 id="integrations-heading">矩池云算力</h2><p class="muted">按区域和型号浏览主机市场</p></div>
+        <button type="button" class="secondary" id="market-refresh">查询库存</button></div>
+      <div class="stack market-filters">
+        <label class="compact-label">算力类型<select id="market-category"><option value="0">GPU</option><option value="1">CPU</option></select></label>
+        <label class="compact-label">区域<select id="market-region"><option value="">全部区域</option></select></label>
+        <label class="compact-label">型号<select id="market-model"><option value="">全部型号</option></select></label>
+        <label class="toggle"><input type="checkbox" id="market-in-stock">仅显示有库存</label>
+      </div>
+      <p id="market-status" class="notice" role="status"></p><div id="market-results" class="market-list"></div>
+      <details class="market-advanced"><summary>其他只读查询</summary>
+      <p><button type="button" class="secondary" id="matpool-discover">查找更多工具</button></p>
+      <p id="matpool-message" class="notice" role="status"></p>
+      <form id="matpool-form" hidden>
+        <label for="matpool-tool">查询工具</label><select id="matpool-tool"></select>
+        <p class="muted" id="matpool-description"></p><div id="matpool-fields" class="stack"></div>
+        <button type="submit" id="matpool-query">查询资源</button>
+      </form>
+      <div id="matpool-output" hidden></div>
+      </details>
+    </section>
+    <footer>本地实验台 · 文档与调试入口见 API 文档</footer>
   </main>
+  </div>
 </body>
 </html>

@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import Field, StrictBool, StrictInt, model_validator
 
-from app.models.base import ExecutionConfig, FrozenConfig
+from app.models.base import ExecutionConfig, FrozenConfig, TaskType
 from app.runs import RunPlan
 
 
@@ -61,15 +61,22 @@ class ModelSpecInput(FrozenConfig):
     model_name: str = Field(min_length=1, max_length=100)
 
 
+class ModelConfigInput(ModelSpecInput):
+    task_type: TaskType
+    parameters: dict[str, Any] = Field(default_factory=dict)
+    metrics: tuple[str, ...] | None = None
+    execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
+
+
 class PlanDraft(FrozenConfig):
     dataset_id: str = Field(pattern=r"^dataset_[0-9a-f]{32}$")
     dataset_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    target_column: str = Field(min_length=1, max_length=256)
-    task_type: Literal["classification"]
-    models: list[str] = Field(min_length=1, max_length=2)
+    target_column: str | None = Field(default=None, min_length=1, max_length=256)
+    task_type: TaskType
+    models: list[str] = Field(min_length=1, max_length=4)
     total_trials: StrictInt = Field(default=10, ge=1, le=200)
-    metric: str = "accuracy"
-    direction: Literal["maximize"] = "maximize"
+    metric: str | None = None
+    direction: Literal["maximize", "minimize"] | None = None
     timeout_seconds: StrictInt = Field(default=600, ge=1, le=86400)
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     fixed_parameters: dict[str, dict[str, Any]] = Field(default_factory=dict)
@@ -81,7 +88,7 @@ class ValidatePlanInput(FrozenConfig):
 
 class PendingPlan(FrozenConfig):
     status: Literal["PENDING_APPROVAL"] = "PENDING_APPROVAL"
-    task_type: Literal["classification"] = "classification"
+    task_type: TaskType = TaskType.CLASSIFICATION
     plan_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     run_plan: RunPlan
 
@@ -89,6 +96,7 @@ class PendingPlan(FrozenConfig):
 class AgentRequest(FrozenConfig):
     dataset_id: str = Field(pattern=r"^dataset_[0-9a-f]{32}$")
     message: str = Field(min_length=1, max_length=8000)
+    task_type: TaskType | None = TaskType.CLASSIFICATION
 
 
 class FinalMessage(FrozenConfig):

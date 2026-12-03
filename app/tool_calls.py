@@ -2,7 +2,7 @@
 
 Two outputs, on purpose:
 
-* `tool_call_records` in the application SQLite database, so Run/Worker/Trial
+* `tool_call_records` in the application database, so Run/Worker/Trial
   evidence can be joined with `run_id` and `idempotency_key`;
 * an append-only `logs/tool_calls.jsonl`, so a measurement run survives even if
   the database is the thing being fault-injected.
@@ -12,9 +12,7 @@ carry user data and a result may carry model output.
 """
 
 import json
-import sqlite3
-from contextlib import contextmanager
-
+from app.db import connect
 from app.telemetry import utc_now
 
 
@@ -26,15 +24,8 @@ class ToolCallStore:
     def log_path(self):
         return self.settings.log_dir / "tool_calls.jsonl"
 
-    @contextmanager
     def connect(self):
-        connection = sqlite3.connect(self.settings.database_path, timeout=10)
-        connection.row_factory = sqlite3.Row
-        try:
-            with connection:
-                yield connection
-        finally:
-            connection.close()
+        return connect(self.settings)
 
     def initialize(self):
         with self.connect() as connection:
@@ -46,7 +37,7 @@ class ToolCallStore:
                   status TEXT NOT NULL,
                   request_id TEXT, run_id TEXT, worker_id TEXT, trial_number INTEGER,
                   idempotency_key TEXT, attempt_count INTEGER NOT NULL,
-                  duration_ms REAL NOT NULL, server_ms REAL,
+                  duration_ms DOUBLE PRECISION NOT NULL, server_ms DOUBLE PRECISION,
                   error_code TEXT, started_at TEXT NOT NULL, record_json TEXT NOT NULL);
                 CREATE INDEX IF NOT EXISTS tool_call_by_run ON tool_call_records(run_id);
                 CREATE INDEX IF NOT EXISTS tool_call_by_key ON tool_call_records(idempotency_key);
@@ -55,10 +46,15 @@ class ToolCallStore:
     def write(self, record):
         payload = record.to_dict()
         with self.connect() as connection:
-            connection.execute("""INSERT OR REPLACE INTO tool_call_records
+            connection.execute("""INSERT INTO tool_call_records
                 (tool_call_id,tool_name,transport,status,request_id,run_id,worker_id,trial_number,
                  idempotency_key,attempt_count,duration_ms,server_ms,error_code,started_at,record_json)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(tool_call_id) DO UPDATE SET tool_name=excluded.tool_name, transport=excluded.transport,
+                status=excluded.status,request_id=excluded.request_id,run_id=excluded.run_id,
+                worker_id=excluded.worker_id,trial_number=excluded.trial_number,idempotency_key=excluded.idempotency_key,
+                attempt_count=excluded.attempt_count,duration_ms=excluded.duration_ms,server_ms=excluded.server_ms,
+                error_code=excluded.error_code,started_at=excluded.started_at,record_json=excluded.record_json""",
                 (record.tool_call_id, record.tool_name, record.transport, record.status.value,
                  record.request_id, record.run_id, record.worker_id, record.trial_number,
                  record.idempotency_key, len(record.attempts), record.duration_ms, record.server_ms,

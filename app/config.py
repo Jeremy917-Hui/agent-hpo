@@ -21,6 +21,13 @@ class Settings:
     max_dataset_columns: int = 256
     operator_token: str = field(default="", repr=False)
     viewer_token: str = field(default="", repr=False)
+    mlflow_tracking_uri: str = ""
+    mlflow_ui_url: str = ""
+    matpool_enabled: bool = False
+    matpool_resource_tools: tuple[str, ...] = ()
+    app_database_url: str = field(default="", repr=False)
+    optuna_storage_url: str = field(default="", repr=False)
+    worker_count: int = 1
 
     @classmethod
     def load(cls):
@@ -41,11 +48,25 @@ class Settings:
             max_dataset_columns=int(values.get("MAX_DATASET_COLUMNS", 256)),
             operator_token=values.get("HPO_OPERATOR_TOKEN") or "",
             viewer_token=values.get("HPO_VIEWER_TOKEN") or "",
+            mlflow_tracking_uri=values.get("HPO_MLFLOW_TRACKING_URI") or "",
+            mlflow_ui_url=values.get("HPO_MLFLOW_UI_URL") or "",
+            matpool_enabled=values.get("HPO_MATPOOL_MCP_ENABLED") == "1",
+            matpool_resource_tools=tuple(name.strip() for name in
+                                         (values.get("HPO_MATPOOL_RESOURCE_TOOLS") or "").split(",") if name.strip()),
+            app_database_url=values.get("HPO_APP_DATABASE_URL") or "",
+            optuna_storage_url=values.get("HPO_OPTUNA_STORAGE_URL") or "",
+            worker_count=int(values.get("HPO_LOCAL_WORKERS") or 1),
         )
         if settings.min_free_disk_gib < 0 or min(
             settings.max_upload_mb, settings.max_dataset_rows, settings.max_dataset_columns
         ) <= 0:
             raise ValueError("Resource limits must be positive; disk reserve may be zero")
+        if not 1 <= settings.worker_count <= 8:
+            raise ValueError("HPO_LOCAL_WORKERS must be between 1 and 8")
+        if bool(settings.app_database_url) != bool(settings.optuna_storage_url):
+            raise ValueError("Configure both PostgreSQL URLs together")
+        if settings.worker_count > 1 and not settings.app_database_url:
+            raise ValueError("Parallel workers require PostgreSQL")
         return settings
 
     @property

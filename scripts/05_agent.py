@@ -16,6 +16,7 @@ from app.agent.demo import DEMO_MESSAGE, ScriptedIrisModel
 from app.agent.qwen import QwenClient
 from app.agent.react import run_agent
 from app.config import SOURCE_ROOT, Settings
+from app.models.base import TaskType
 
 
 async def plan(arguments, settings, agent_settings):
@@ -32,7 +33,9 @@ async def plan(arguments, settings, agent_settings):
         dataset_id = module.iris_demo(settings)
     else:
         dataset_id = arguments.dataset_id
-    request = AgentRequest(dataset_id=dataset_id, message=arguments.message or DEMO_MESSAGE)
+    task_type = TaskType.CLASSIFICATION if not arguments.message else (
+        None if arguments.task_type == "auto" else TaskType(arguments.task_type))
+    request = AgentRequest(dataset_id=dataset_id, message=arguments.message or DEMO_MESSAGE, task_type=task_type)
     folder = settings.log_dir / ("agent_" + uuid4().hex)
     folder.mkdir()
     (folder / "request.json").write_text(json_text({
@@ -67,6 +70,7 @@ def main():
     parser.add_argument("--mode", choices=["qwen", "scripted"], default="qwen",
                         help="qwen uses the real API; scripted is a fixed response fixture using real MCP.")
     parser.add_argument("--message", help="Natural-language task; qwen mode only.")
+    parser.add_argument("--task-type", choices=["auto", *(task.value for task in TaskType)], default="auto")
     args = parser.parse_args()
     try:
         return asyncio.run(plan(args, Settings.load(), AgentSettings.load()))

@@ -24,8 +24,9 @@ def iris_input():
 
 
 def test_registry_contract_deep_copy_and_optional_pytorch():
-    assert {spec.model_name for spec in list_models()} == {"LogisticRegression", "RandomForestClassifier"}
-    assert list_models(TaskType.REGRESSION) == []
+    assert {len(list_models(task)) for task in TaskType} == {4}
+    assert {spec.model_name for spec in list_models(TaskType.CLASSIFICATION)} == {
+        "LogisticRegression", "RandomForestClassifier", "SVC", "HistGradientBoostingClassifier"}
     spec = get_model_spec("LogisticRegression")
     spec.parameter_space.clear()
     assert get_model_spec("LogisticRegression").parameter_space["C"].log
@@ -113,7 +114,7 @@ def test_preprocessing_is_fit_on_train_only_and_unknown_categories_work():
     (DatasetInput(("x", "y"), (("1", ""),) * 10, "y", TaskType.CLASSIFICATION), "MISSING_TARGET"),
     (DatasetInput(("x", "y"), (("1", "a"),) * 10, "y", TaskType.CLASSIFICATION), "INVALID_CLASS_DISTRIBUTION"),
     (DatasetInput(("x", "y"), (("1", "a"),) * 10, None, TaskType.CLASSIFICATION), "TARGET_REQUIRED"),
-    (DatasetInput(("x", "y"), (("1", "a"),) * 10, "y", TaskType.REGRESSION), "TASK_NOT_IMPLEMENTED"),
+    (DatasetInput(("x", "y"), (("1", "a"),) * 10, "y", TaskType.REGRESSION), "NUMERIC_TARGET_REQUIRED"),
 ])
 def test_rejects_unusable_training_data(data, code):
     with pytest.raises(ModelError) as raised:
@@ -123,8 +124,8 @@ def test_rejects_unusable_training_data(data, code):
 
 def test_registry_http_contract_and_no_training_endpoint():
     with TestClient(create_app(isolated_settings())) as client:
-        assert len(client.get("/api/models").json()["models"]) == 2
-        assert client.get("/api/models?task_type=regression").json()["models"] == []
+        assert len(client.get("/api/models").json()["models"]) == 16
+        assert len(client.get("/api/models?task_type=regression").json()["models"]) == 4
         assert client.get("/api/models/unknown").json()["error"]["code"] == "MODEL_NOT_FOUND"
         valid = client.post("/api/models/LogisticRegression/validate", json={"task_type": "classification", "parameters": {"C": 2}})
         assert valid.status_code == 200 and valid.json()["parameters"]["C"] == 2

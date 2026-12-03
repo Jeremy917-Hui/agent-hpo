@@ -27,6 +27,8 @@ def server_parameters(settings, dataset_id):
             "LOG_DIR": str(settings.log_dir), "MIN_FREE_DISK_GIB": str(settings.min_free_disk_gib),
             "MAX_UPLOAD_MB": str(settings.max_upload_mb), "MAX_DATASET_ROWS": str(settings.max_dataset_rows),
             "MAX_DATASET_COLUMNS": str(settings.max_dataset_columns), "MCP_DATASET_ID": dataset_id,
+            "HPO_APP_DATABASE_URL": settings.app_database_url, "HPO_OPTUNA_STORAGE_URL": settings.optuna_storage_url,
+            "HPO_LOCAL_WORKERS": "1",
             "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1",
         },
     )

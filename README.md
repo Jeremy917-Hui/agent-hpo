@@ -2,13 +2,47 @@
 
 公开仓库：[Jeremy917-Hui/agent-hpo](https://github.com/Jeremy917-Hui/agent-hpo)。
 
-Windows Local Mode。采用 Python + FastAPI + Jinja2 + 原生 JavaScript，逐阶段实现 Qwen API、自定义 ReAct、MCP、Optuna 与独立 Worker。当前阶段进度以本文件和实际测试为准。
+Windows Local Mode。采用 Python、FastAPI、原生 Dashboard、可配置的阿里云商用模型、自定义 ReAct、MCP、Optuna 与独立 Worker。架构和正式实验设计见 [完整项目开发说明书 V2.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V2.0.md)。
 
 **课程选题 W14-A** 研究 Agent 跨进程调用工具时，如何发现接口、校验参数、验证身份和权限，并在响应超时后安全重试。机器学习调参提供一个会创建后台任务的真实场景。
 
-**当前进度** M0–M6 的本地闭环已接通。Windows 验收使用 Iris、固定演示回复、真实 MCP、显式审批和独立 Worker，成功完成 8 个 Trial。Qwen 规划和报告接口已接入，真实云端验收需要配置 API Key。四人分工见 [协作指南](CONTRIBUTING.md)。
+**当前进度（2026-12-03）** 本地可完成 CSV 检查、商用模型规划、MCP 调用、审批、多 Worker 调参和报告。Dashboard 支持从验证结果继续规划最多 10 轮，锁定最终配置后进行独立测试。正式性能对照数据见课程实验的后续交付。可下载 [HTML 项目演示](docs/project-tour.html) 后用浏览器打开。
 
-**首轮目标** 用 Iris 跑通上传、自然语言需求、MCP 查数据与模型、计划审批、异步返回 Run ID、后台训练和结果展示。模型沿用逻辑回归与随机森林。首轮同时保留一条多步 ReAct 调用轨迹，展示 MCP 工具发现、参数校验与结构化返回。更多模型、其他任务类型和多轮自动调参放在闭环验收之后。
+**当前执行基础** 本机使用 PostgreSQL 的 App 数据库和独立 Optuna 数据库。单个 Run 使用一个 Study 与全局 Trial 预算，多个本地 Trial Worker 并发领取。CSV、模型文件和报告仍保存在本机。启动、迁移和验收见 [PostgreSQL 与多 Worker](docs/postgresql.md)。
+
+## 用户入口
+
+- [Dashboard](http://127.0.0.1:8000/) 是主要用户入口，包含目标列反馈、审批与 Skill 选项、Study、Worker 心跳、工具记录和报告。模型目录默认按任务收起。矩池云算力支持 CPU/GPU、区域、型号和库存筛选。
+- MLflow UI 是可选的辅助实验管理界面，由 Dashboard 详情页跳转，查看指标、参数、Artifact 和实验对比。
+- [Swagger UI](http://127.0.0.1:8000/docs) 使用随项目分发的本地资源，可离线打开。需要调用受保护接口时，在 Authorize 中填本地操作令牌。
+
+MLflow 接入契约及实验指标见 [完整项目开发说明书 V2.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V2.0.md)。PostgreSQL 和 MatPool MCP 在后端运行。
+
+## Dashboard 追踪与审批
+
+- 保存分类目标列后，Dashboard、规划入口和 MCP 共用同一套就绪检查，反馈列名、问题和可供核实的候选标签列。已选目标缺失、只有一个类别、类别超过 50 或任一类别样本不足时，本次规划不调用商用模型。数字编码（例如 0/1）只要满足分类标签条件，仍可运行。若模型草案选错列，ReAct 可以按约定重试草案，或返回 `NEEDS_INPUT` 让用户确认目标。
+- 模型目录与 MCP 读取同一个注册表。任务筛选会显示实际可训练的条目数，参数可切换易读视图和原始 JSON。
+- 「运行前由我确认」默认开启。关闭后，方案只有满足本地 CPU 单线程、声明内存不超过 512 MiB、搜索时限不超过 600 秒、最多 12 个 Trial，才会由 Dashboard 自动提交。操作令牌、方案版本、幂等检查和用户已保存的目标列仍必需。
+- 「使用 Skill 指南」为商用模型开启四个版本化规划技能。固定回复的 Iris 演示继续使用同一组回复。实验详情展示审批方式、Skill 版本、工具调用摘要、Study、Worker 状态、更新时间和 Trial 分布。
+
+MLflow 是可选服务。可在现有环境安装追踪客户端，再在项目 `.env` 中开启本地追踪：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install mlflow-skinny==3.18.0
+```
+
+```dotenv
+HPO_MLFLOW_TRACKING_URI=local
+HPO_MLFLOW_UI_URL=http://127.0.0.1:5000
+```
+
+重启后端后，在已完成的实验中选择「同步到 MLflow」。父 Run、Trial 子 Run、参数、指标和模型文件分别通过标签关联；同一 Run 再次同步复用现有记录。实际存储位于 `data/tracking/`，与 App DB 和 Optuna DB 独立。需要 MLflow UI 时，用安装了完整 `mlflow==3.18.0` 的独立环境执行以下命令，路径按实际项目目录调整。团队也可把 `HPO_MLFLOW_TRACKING_URI` 和 `HPO_MLFLOW_UI_URL` 指向同一个受信任追踪服务。
+
+```powershell
+mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///E:/agent-hpo/data/tracking/mlflow.db --default-artifact-root file:///E:/agent-hpo/data/tracking/artifacts --no-serve-artifacts
+```
+
+矩池云使用 MatPool Desktop 的本机 MCP 服务。先登录客户端，在偏好设置开启 MCP 并保留只读模式。在项目 `.env` 加 `HPO_MATPOOL_MCP_ENABLED=1` 后重启，输入本地操作令牌，再到「外部服务」发现并调用资源查询。第一版固定连接 `127.0.0.1:9033/mcp`。没有只读标注时，可通过 `HPO_MATPOOL_RESOURCE_TOOLS` 填写人工核实的查询工具名，以逗号分隔。[矩池云客户端官方说明](https://www.matpool.com/supports/use-matpool-desktop)
 
 ## 环境与启动
 
@@ -48,13 +82,13 @@ $env:PIP_CACHE_DIR='E:\agent-hpo\.cache\pip'
 - `app/main.py`：应用工厂、生命周期、HTTP 路由、同源写入检查、JSON 日志。
 - `app/dataset_api.py`：数据集 HTTP 接口、流式接收及上传大小校验。
 - `app/datasets.py`：CSV 检查、不可变入库元信息、SQLite 索引与目标列持久化；HTTP 和 MCP 共用。
-- `app/agent/`、`app/mcp_server.py`：Qwen 配置与客户端、ReAct、工具契约和真实 MCP stdio 连接。
+- `app/agent/`、`app/mcp_server.py` 提供可配置的模型客户端、ReAct、工具契约和本机 MCP stdio。
 - `app/templates/`、`app/static/`：同源 Dashboard，无 Node 构建流程和外部 CDN。
 - `tests/`：里程碑验收；`scripts/01_start.ps1`、`scripts/02_test.ps1`：运行入口。
 - `data/datasets/`：原始数据及元信息；`data/db/app.db`：应用元数据库；`data/runs/`：后续实验结果。
 - `logs/backend.jsonl`：追加写入的结构化日志；`.cache/pip/`、`tmp/`：依赖缓存和项目临时文件。
 
-默认根目录由源码位置推导，可通过 `.env.example` 中的 `PROJECT_ROOT`、`DATA_DIR`、`LOG_DIR` 调整。没有 `.env` 也可运行；需要配置时自行从示例创建。Qwen key 只应保存在后端 `.env`，该文件和所有运行数据均被 Git 忽略。启动时检查至少 2 GiB 空间，不够则拒绝启动。
+默认根目录由源码位置推导，可通过 `.env.example` 中的 `PROJECT_ROOT`、`DATA_DIR`、`LOG_DIR` 调整。没有 `.env` 也可运行；需要配置时自行从示例创建。模型 API Key 保存在后端 `.env`，该文件和所有运行数据均被 Git 忽略。启动时检查至少 2 GiB 空间，不够则拒绝启动。
 
 ## M1 数据集使用与边界
 
@@ -79,9 +113,22 @@ curl.exe -X POST "http://127.0.0.1:8000/api/datasets?filename=demo.csv" -H "Cont
 
 验收：M0 独立运行 3 项测试通过；M1 合并后 20 项测试通过，覆盖正常上传、缺失值、目标列与重启持久化、GB18030、引号换行、空文件/表头、非法扩展名/路径、行列/字节限制（包括无 Content-Length）、安全预览与数值溢出。M1 时 HTTPX 0.28.1 在 Starlette TestClient 中产生迁移提示；M4 的 MCP 2.3.0 自身依赖 httpx2，与现有 Qwen/TestClient 使用的 httpx 0.28.1 共存。
 
-## M2 模型注册表与离线分类基线
+## M2 模型注册表与离线基线
 
-当前完成 M2 的分类核心：`LogisticRegression`、`RandomForestClassifier`，可从 Dashboard 查询模型，或用离线命令实际训练。回归、聚类、降维只定义任务类型和能力接口，尚未注册模型；后续逐步补充，优先衔接单 Worker 主流程及分布式/可靠性实验。
+Dashboard、MCP 和 Worker 共用 `app/models/registry.py` 的白名单。已保存的分类 Run 仍可查看和恢复原规格。
+
+| 任务 | 已注册模型 | 常用指标 |
+|---|---|---|
+| 分类 | LogisticRegression、RandomForestClassifier、SVC、HistGradientBoostingClassifier | Accuracy、宏 Precision/Recall/F1、ROC-AUC、Average Precision |
+| 回归 | LinearRegression、RandomForestRegressor、SVR、HistGradientBoostingRegressor | MAE、MSE、RMSE、R²、MAPE |
+| 聚类 | KMeans、DBSCAN、AgglomerativeClustering、GaussianMixture | Silhouette、Calinski–Harabasz、Davies–Bouldin；提供外部标签时可用 ARI、NMI |
+| 降维 | PCA、TruncatedSVD、NMF、KernelPCA | 邻域保持度、重建误差；PCA、TruncatedSVD 另提供解释方差比例 |
+
+分类与回归先在数据页保存目标列。预测 PM2.5 等连续数值时，在 Dashboard 选择「回归」，可以用 RMSE 最小化。目标含零或接近零时 MAPE 返回不可用。聚类和降维允许无目标列。已保存的标签从特征中排除，聚类可用于外部评价。聚类比较在训练分区拟合预处理，再让各模型使用同一无标签评价分区独立聚类，DBSCAN 内部指标排除噪声。降维只在训练分区拟合投影，再在验证或测试分区计算指标。选择 NMF 时，数值特征须非负。
+
+SVC 使用二分类决策分数或多分类 One-vs-Rest 分数计算排序指标。线性核的 `gamma` 不参与采样。计算量较高的模型会显示全数据行数上限。Worker 继续走统一适配器，全部使用 CPU；PyTorch 保留扩展接口。
+
+Swagger UI 版本为 5.35.0，许可证随静态资源提供。[FastAPI 离线文档说明](https://fastapi.tiangolo.com/how-to/custom-docs-ui-assets/)
 
 ```powershell
 cd E:\agent-hpo
@@ -179,6 +226,8 @@ Run 状态：QUEUED → RUNNING → COMPLETED/FAILED；取消为 CANCELLING → 
 
 幂等键与 Run ID、Study Name、Trial Number 分开管理：同键同配置返回原 Run 及真实状态；同键不同配置返回 `IDEMPOTENCY_CONFLICT`。每个项目最多排队/执行 20 个 Run。M3 没有基于用户身份的所有权模型，是仅监听回环地址的本地单用户开发模式。
 
+新实验编号为 `run_<序号>_<UTC 时间>_<随机后缀>`，旧编号继续可查；网页实验列表同时展示数据集、目标列、模型与指标。
+
 查询进度直接读取应用元数据。Run、Trial、结果及报告使用标准 HTTP 查询，详情见 M5–M6。
 
 新增模块：
@@ -202,7 +251,7 @@ Trial CSV/只读 API 提供状态、模型、参数、指标、Worker ID、开�
 
 ## M4 B：Qwen、ReAct 和 MCP 规划
 
-新增入口 `scripts/05_agent.py`。默认调用真实 Qwen API，启动一个独立 MCP stdio 子进程，通过 `initialize`、`tools/list` 发现工具，再把发现的 JSON Schema 转成 Qwen function calling 的参数规范。自定义 ReAct 保存 assistant/tool 历史，处理一轮中的全部工具调用，并把结构化错误交给下一轮模型处理。连接关闭时回收 MCP 子进程。
+规划 CLI 位于 `scripts/05_agent.py`，读取当前配置的模型 API，通过独立 MCP stdio 子进程初始化、发现和调用工具。自定义 ReAct 保存 assistant/tool 历史，处理多轮调用，并将结构化错误交给模型。
 
 四个工具是 `inspect_dataset`、`list_models`、`get_model_spec`、`validate_experiment_plan`。数据摘要包含列名、缺失情况、类别分布和 SHA256，不发送原始行或文件路径。校验结果复用 M3 的 RunPlan，冻结模型参数空间、预算、指标、种子和切分配置，返回 `PENDING_APPROVAL` 及与 RunStore 相同算法生成的 `plan_hash`。该入口不生成审批记录，不创建 Run，不启动 Worker。
 
@@ -224,7 +273,7 @@ Trial CSV/只读 API 提供状态、模型、参数、指标、Worker ID、开�
 
 规划 CLI 保留 request.json、trace.jsonl 和 result.json。MCP Runtime 另记录工具调用 ID、结构化结果状态、超时、重试与耗时。默认规划预算为 10 轮、24 次工具调用。
 
-Windows 验证涵盖真实 MCP stdio、固定模拟规划、Qwen HTTP 协议模拟、审批、工具失败和两个模型的后台 Trial。真实云端 Qwen 调用仍需 API Key。
+Windows 验证涵盖真实 MCP stdio、固定演示规划、模型 HTTP 协议模拟、审批、工具失败和后台 Trial。本机另完成了真实 DeepSeek + MCP 的 Iris 规划验收。
 
 详细模块说明、A/D 的调用样例、错误契约和时序图见 [docs/agent-mcp.md](docs/agent-mcp.md)。
 
@@ -232,10 +281,10 @@ Windows 验证涵盖真实 MCP stdio、固定模拟规划、Qwen HTTP 协议模�
 
 按启动章节安装锁定依赖并启动后端。打开 Dashboard，在「本地操作令牌」填入服务首次启动生成的 `data/db/operator.token`。若配置了 `HPO_OPERATOR_TOKEN`，填配置值。`HPO_VIEWER_TOKEN` 可用于权限不足的演示。
 
-1. 点击「导入 Iris 演示数据」，随后生成离线演示方案。它使用固定模拟回复和真实 MCP。处理自定义自然语言时，在后端配置 `QWEN_API_KEY` 并选择 Qwen 模式。
-2. 核对数据集、目标列、模型、搜索范围和总预算，再确认开始。审批绑定方案版本与 SHA256，有效期一小时。审批和 Run 在同一 SQLite 事务内写入，后端返回 Run ID，由独立 Worker 执行。
+1. 点击「导入 Iris 演示数据」，随后生成离线演示方案。它使用固定模拟回复和真实 MCP。处理自定义自然语言时，在本机后端 `.env` 设置 `LLM_API_KEY`、`LLM_BASE_URL` 和 `LLM_MODEL` 后，选择自然语言模式。
+2. 核对数据集、目标列、模型、搜索范围和总预算，再确认开始。审批绑定方案版本与 SHA256，有效期一小时。审批和 Run 在同一事务内写入，后端返回 Run ID，由独立 Worker 执行。
 3. 首次审批响应超时后，可在当前页面再次点击，沿用原幂等键取回同一 Run。页面可以轮询进度和请求协作式取消。
-4. 完成后查看 Trial、验证集模型比较、最优参数和独立测试集汇总。Qwen 解读由用户点击生成，结果本地缓存。
+4. 完成后查看 Trial、验证分数和最优参数。要调整时，选择最新一轮并点击「根据结果生成下一轮方案」。要提交最终配置时，点击「结束迭代并进行独立测试」。模型解读由用户点击生成，结果本地缓存。
 
 | 接口 | 用途 |
 |---|---|
@@ -243,7 +292,8 @@ Windows 验证涵盖真实 MCP stdio、固定模拟规划、Qwen HTTP 协议模�
 | `POST /api/experiments/plans/{plan_id}/approve` | 校验 Bearer 令牌、版本、指纹和 Idempotency-Key，返回 202 和 Run ID |
 | `POST /api/runs/{run_id}/cancel` | 申请协作式取消 |
 | `GET /api/runs/{run_id}/report` | 查看确定性汇总和已缓存的解读 |
-| `POST /api/runs/{run_id}/report` | 经鉴权生成 Qwen 解读 |
+| `POST /api/runs/{run_id}/report` | 经鉴权生成模型解读 |
+| `POST /api/runs/{run_id}/final-evaluation` | 锁定系列中验证表现最佳的配置，评估一次后复用已保存的独立测试结果 |
 
 在 Windows 上运行：
 
@@ -252,13 +302,21 @@ Windows 验证涵盖真实 MCP stdio、固定模拟规划、Qwen HTTP 协议模�
 .\.venv\Scripts\python.exe scripts/07_milestone_acceptance.py
 ```
 
-验收脚本启动隔离的 HTTP 后端、MCP 子进程和 Worker。它验证审批后的响应超时和同键重试，输出 Run、Trial 及调用轨迹的证据路径。
+验收脚本启动隔离的 HTTP 后端、MCP 子进程和 Worker。它验证审批后的响应超时和同键重试，输出 Run、Trial 及调用轨迹的证据路径。见 [本机功能验收](docs/acceptance.md)。
+
+### 多轮实验
+
+Dashboard 可将系列上限设为 2–10 轮，默认 10。每一轮对应一个 Run、一个独立 Study；继续时由后端将前面各轮的模型基线、最优验证分、成功 Trial 数和错误摘要交给 Agent。只有最近两轮通常附带最优参数。用户可调整候选模型、固定参数和预算，数据指纹、目标列、任务、指标、种子与划分沿用首轮。后续各轮仍须人工审批。
+
+例如，首轮选四个注册分类模型、总预算设为 4，让每个模型评估一次默认参数。第二轮可要求只保留验证表现领先的模型并分配更多 Trial，同一默认配置在同一划分上不必重复五次。五折交叉验证属于另一种评估方案，当前使用固定三划分。
+
+迭代期间仅发布验证表现。结束迭代会锁定跨轮最佳配置，评估该配置并保存结果。若历史数据的测试分区已用于选模型，正式实验请另用未参与决策的独立数据。原有 Run 与省略 `iteration_limit` 的直接 API 客户端沿用原流程，已有 Run 的结果可以继续查看。
 
 ## 框架扩展契约
 
 Registry 的模型规范包含 `model_name`、`framework`、`task_type`、`adapter`、`parameter_space`、`supported_metrics`、`execution_requirements`。框架适配器只由后端可信注册表选择，禁止接受用户或 LLM 提供的任意导入路径。
 
-配置验证和参数空间由 Registry/ParameterSpec 统一管理；ModelAdapter 负责框架相关的数据准备、模型创建、训练、评估及保存。`predict`、`predict_proba`、`fit_predict`、`transform` 是分别声明的能力。监督学习上下文包含训练/验证数据与目标列；聚类上下文允许没有 y，且可没有独立验证/测试分区；聚类评估要处理单簇/全噪声；降维使用解释方差、重建误差或已批准的下游评估，包含维度预算。这些无监督流程还未实现。
+配置验证和参数空间由 Registry/ParameterSpec 统一管理。ModelAdapter 负责数据准备、模型创建、训练、评估及保存，按任务与模型声明预测和变换能力。当前 sklearn 执行路径支持分类、回归、聚类和降维，统一使用固定验证划分进行比较。聚类使用外部指标时需真实标签，内部指标需有效簇分配。降维按模型能力使用解释方差等指标。
 
 Worker 只接收经验证的 Run 配置，解析 Registry，再调用适配器执行 Trial；Orchestrator 仅管理生命周期和全局预算，Optuna 负责采样和 Trial 状态。统一结果包含指标、产物相对路径和资源信息。预处理在训练分区上 fit，测试集不参与调参。
 
@@ -268,9 +326,9 @@ Worker 只接收经验证的 Run 配置，解析 Registry，再调用适配器�
 
 实施顺序为 M0 初始化 → M1 数据集 → M2 Registry → M3 Optuna/Worker → M4 Qwen/ReAct/MCP → M5 审批/Orchestrator → M6 结果 → M7 PostgreSQL/多 Worker → M8 MatPool。
 
-当前分类闭环运行在 SQLite 与单 Worker 上，两个模型共用一个 Study。每模型一个 Study、PostgreSQL 迁移和 Worker Pull 并发安排在 M7 之前及 M7。M8 首先接 MatPool MCP 只读资源查询，云资源写操作需要单独确认。回归、聚类、降维和 Skill Library 留待扩展。
+当前四类任务支持 PostgreSQL 下的本地多 Worker。单个 Run 最多选择同任务的四种模型，共用一个 Study 和 Trial 预算。SQLite 可作单 Worker 兼容方式。M8 已验证 MatPool MCP 本机市场查询，远程 Worker 另行验收。
 
-Qwen 通过阿里云商用 API Key 调用。后续性能实验可使用矩池云 CPU/GPU 资源。本地 sklearn 开发先用 CPU，资源租赁及收费前需展示具体配置和预计费用并取得明确确认；GPU 仅在任务确实需要时考虑。PyTorch、MatPool 写操作属于后续扩展，不为追求模型数量或界面效果延迟单 Worker 主流程、共享存储及可靠性实验。
+商用模型通过阿里云百炼 API 调用，模型与凭据由本机后端配置。后续性能实验优先使用 CPU Worker。MatPool 租赁、扣费和释放需要分别展示配置与影响并取得明确确认。
 
 版本核验来源：[FastAPI PyPI](https://pypi.org/project/fastapi/)、[MCP 官方 SDK](https://github.com/modelcontextprotocol/python-sdk)、[Optuna PyPI](https://pypi.org/project/optuna/)、[Scikit-learn 安装文档](https://scikit-learn.org/stable/install.html)。本地 M4 使用 Python 3.11、sklearn 1.9.1、Optuna 5.1.0、MCP 2.3.0；按 v2 SDK API 实现，不使用 v1 FastMCP 接口。
 
@@ -280,4 +338,4 @@ Qwen 通过阿里云商用 API Key 调用。后续性能实验可使用矩池云
 2. **故障与重试。** 在审批后的提交链路注入“Run 已写入、响应延迟到客户端超时”。同键同方案重试应取回原 Run ID，数据库和 Worker 事件应能核对创建数量及执行轨迹。同键改方案应返回冲突。报告注明故障发生在哪个接口，MCP 工具调用和提交链路各自的表现按实际测量记录。
 3. **性能。** 对同一只读工具比较直接调用与 MCP 调用，统计延迟和成功率，单独记录 Qwen 推理耗时。多 Worker 阶段用固定 Trial 配置和中等规模的公开分类数据测吞吐与加速比，计划规模为 1/2/4/8，实际范围和报告结论由预实验及资源决定。
 
-Iris 单 Worker 及审批重试已经完成本地功能验收。正式 Qwen/MCP 性能对照和多 Worker 性能实验仍待进行。
+Iris 单 Worker 和审批重试已作为功能验收运行。正式实验分为工具调用可靠性、故障恢复、多 Worker 性能、审批与权限四组，Skill ON/OFF 为扩展。详细对照、基线和指标见 [完整项目开发说明书 V2.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V2.0.md)。

@@ -87,15 +87,16 @@ CLI 退出码：`PLAN_READY` / `NEEDS_INPUT` 为 0；运行错误或调用上限
 | `inspect_dataset` | `dataset_id` | 行列数、列摘要、目标列及分布、数据 SHA256 |
 | `list_models` | 可选 `task_type` | 注册模型的名称、框架、任务和描述 |
 | `get_model_spec` | `model_name` | 参数空间、默认值、指标、资源与能力 |
+| `validate_model_config` | 模型、任务、参数、指标和资源 | 已校验参数及指标优化方向 |
 | `validate_experiment_plan` | `plan`，符合 PlanDraft | `PENDING_APPROVAL`、`run_plan`、`plan_hash` |
 
 `inspect_dataset` 只查询本次绑定的数据集，不返回原始行、文件路径或文件名。SHA256 来自入库记录；实际原始文件完整性仍由现有执行层在训练前验证。列名和类别值视为数据，不作为指令。
 
-`list_models` 沿用注册表；当前仅有两个 sklearn 分类模型。对回归、聚类或降维查询返回空列表。新增模型应扩展可信注册表，不能从模型输出动态导入 Python 类。
+`list_models` 和 `get_model_spec` 沿用同一注册表，共覆盖分类、回归、聚类和降维 16 个审核模型。`validate_model_config` 可查询优化方向并验证参数、指标、任务与资源。新增模型通过注册表和适配器的显式定义接入。
 
 `get_model_spec` 对未知模型返回 `MODEL_NOT_FOUND`。模型请求不能静默替换。参数空间来自注册表，模型可以选择固定参数，但不能扩大搜索范围或添加未知参数。
 
-`validate_experiment_plan` 检查草稿类型、数据范围、指纹、用户已保存目标列、基础分类目标条件、模型、指标、预算、固定参数和资源配置。预算至少覆盖每个模型一次，范围为 1–200，包含 baseline Trial；方向固定 maximize。输入 `task_type` 固定 classification，默认种子 2021、CPU 单线程、512 MiB、60%/20%/20% 切分。服务冻结现有 RunPlan 和模型规范。
+`validate_experiment_plan` 检查草稿类型、数据范围、指纹、对应任务的目标列条件、模型、指标、预算、固定参数和资源配置。预算至少覆盖每个模型一次，范围为 1–200，包含 baseline Trial；优化方向由评价指标决定。默认种子 2021、CPU 单线程、512 MiB、60%/20%/20% 切分。服务冻结现有 RunPlan 和模型规范。
 
 这是方案配置校验，不训练模型，不扫描全部数据来保证每种切分均可执行。现有 Adapter 对类别样本、分区覆盖、输入完整性和资源进行后续执行检查。测试集不参与调参；最终评估沿用现有 Worker。
 

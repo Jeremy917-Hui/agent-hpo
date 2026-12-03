@@ -89,7 +89,7 @@ def test_real_mcp_discovery_contracts_scope_and_server_validation():
     async def exercise():
         async with connect_mcp(settings, request.dataset_id) as runtime:
             assert set(runtime.definitions) == {
-                "inspect_dataset", "list_models", "get_model_spec", "validate_experiment_plan",
+                "inspect_dataset", "list_models", "get_model_spec", "validate_model_config", "validate_experiment_plan",
             }
             listed = await runtime.session.list_tools()
             assert all(tool.annotations.read_only_hint for tool in listed.tools)
@@ -107,9 +107,13 @@ def test_real_mcp_discovery_contracts_scope_and_server_validation():
             other = await runtime.invoke("inspect_dataset", {"dataset_id": "dataset_" + "0" * 32},
                                          request_id="request", tool_call_id="other")
             assert other.error.code == "DATASET_SCOPE_VIOLATION"
-            empty = await runtime.invoke("list_models", {"task_type": "regression"},
-                                         request_id="request", tool_call_id="empty")
-            assert empty.ok and empty.data["models"] == []
+            for task in ("classification", "regression", "clustering", "dimensionality_reduction"):
+                ranked = await runtime.invoke("list_models", {"task_type": task},
+                                              request_id="request", tool_call_id=task)
+                assert ranked.ok and len(ranked.data["models"]) == 4
+            configured = await runtime.invoke("validate_model_config", {"model_name": "SVR", "task_type": "regression"},
+                                               request_id="request", tool_call_id="model_config")
+            assert configured.ok and configured.data["metrics"]["rmse"] == "minimize"
     asyncio.run(exercise())
     no_runs(settings)
 
@@ -136,6 +140,7 @@ def test_missing_user_target_returns_needs_input_without_plan():
     settings, request = dataset_fixture(target=False)
     result = asyncio.run(run_agent(request, ScriptedIrisModel(), settings, AgentSettings()))
     assert result.status == "NEEDS_INPUT" and result.plan is None
+    assert result.error.code == "TARGET_CONFIRMATION_REQUIRED" and result.rounds == 1
     reply = ToolService(settings).invoke("validate_experiment_plan", {"plan": draft_for(settings, request)})
     assert reply.error.code == "TARGET_CONFIRMATION_REQUIRED"
     no_runs(settings)
@@ -150,9 +155,9 @@ def test_missing_user_target_returns_needs_input_without_plan():
     ({"total_trials": 201}, "INVALID_TOOL_ARGUMENTS"),
     ({"dataset_sha256": "0" * 64}, "DATASET_CHANGED"),
     ({"target_column": "x"}, "TARGET_MISMATCH"),
-    ({"task_type": "regression"}, "INVALID_TOOL_ARGUMENTS"),
+    ({"task_type": "regression"}, "TASK_MISMATCH"),
     ({"metric": "rmse"}, "UNSUPPORTED_METRIC"),
-    ({"direction": "minimize"}, "INVALID_TOOL_ARGUMENTS"),
+    ({"direction": "minimize"}, "METRIC_DIRECTION_MISMATCH"),
     ({"model_specs": {}}, "INVALID_TOOL_ARGUMENTS"),
     ({"execution": {"device": "cuda"}}, "UNSUPPORTED_RESOURCE"),
     ({"execution": {"cpu_threads": 2}}, "UNSUPPORTED_RESOURCE"),
@@ -201,6 +206,28 @@ def test_refuses_invented_final_plan_and_validation_without_discovery_evidence()
     assert result.status == "ERROR" and result.error.code == "PLAN_NOT_VALIDATED"
     observation = [item for item in result.trace if item["event"] == "tool_result"][0]
     assert observation["result"]["error"]["code"] == "PLAN_EVIDENCE_REQUIRED"
+    no_runs(settings)
+
+
+@pytest.mark.parametrize("corrected", [True, False])
+def test_agent_retries_the_draft_or_explains_which_target_to_confirm(corrected):
+    settings, request = dataset_fixture()
+    draft = draft_for(settings, request)
+    model = SequenceModel([
+        actions(("inspect_dataset", {"dataset_id": request.dataset_id}),
+                ("list_models", {"task_type": "classification"}),
+                ("get_model_spec", {"model_name": "LogisticRegression"}),
+                ("get_model_spec", {"model_name": "RandomForestClassifier"}), prefix="evidence"),
+        actions(("validate_experiment_plan", {"plan": {**draft, "target_column": "x"}}), prefix="wrong"),
+        *([actions(("validate_experiment_plan", {"plan": draft}), prefix="corrected")] if corrected else []),
+        final(),
+    ])
+    result = asyncio.run(run_agent(request, model, settings, AgentSettings()))
+    if corrected:
+        assert result.status == "PLAN_READY" and result.plan.run_plan.target_column == "target"
+    else:
+        assert result.status == "NEEDS_INPUT" and result.plan is None
+        assert result.error.code == "TARGET_MISMATCH" and "「x」" in result.message and "「target」" in result.message
     no_runs(settings)
 
 
@@ -399,18 +426,20 @@ def test_qwen_timeout_returns_unknown_without_exposing_request():
 
 
 def test_missing_key_and_invalid_settings_fail_early(monkeypatch):
-    with pytest.raises(AgentConfigurationError, match="QWEN_API_KEY"):
+    with pytest.raises(AgentConfigurationError, match="LLM_API_KEY"):
         QwenClient(AgentSettings())
     for kwargs in ({"base_url": "http://remote.example"}, {"max_rounds": 0}, {"tool_timeout_seconds": float("nan")}):
         with pytest.raises(AgentConfigurationError):
             AgentSettings(**kwargs)
-    monkeypatch.setenv("QWEN_API_KEY", "process-key")
+    monkeypatch.setattr("app.agent.config.dotenv_values", lambda path: {"LLM_API_KEY": "file-fixture"})
+    monkeypatch.setenv("LLM_API_KEY", "process-fixture")
+    monkeypatch.setenv("QWEN_API_KEY", "legacy-fixture")
     monkeypatch.setenv("AGENT_MAX_ROUNDS", "3")
     settings = AgentSettings.load()
-    assert settings.api_key == "process-key" and settings.max_rounds == 3
+    assert settings.api_key == "process-fixture" and settings.max_rounds == 3
     paths, request = dataset_fixture()
     child = server_parameters(paths, request.dataset_id)
-    assert not any(key.startswith("QWEN") for key in child.env)
+    assert not any(key.startswith(("QWEN", "LLM")) for key in child.env)
     assert child.env["MCP_DATASET_ID"] == request.dataset_id
 
 

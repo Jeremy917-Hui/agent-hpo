@@ -24,7 +24,13 @@ def test_dashboard_health_and_project_directory_log():
         assert "HPO Agent" in page.text
         assert client.get("/static/dashboard.js").status_code == 200
         assert client.get("/static/dashboard.css").status_code == 200
-        assert client.get("/docs").status_code == 200
+        docs = client.get("/docs")
+        assert docs.status_code == 200 and "https://" not in docs.text
+        assert "img-src 'self' data:" in docs.headers["Content-Security-Policy"]
+        assert "data:" not in page.headers["Content-Security-Policy"]
+        assert client.get("/static/swagger/swagger-ui-bundle.js").status_code == 200
+        assert client.get("/static/swagger/swagger-ui.css").status_code == 200
+        assert "LocalOperatorToken" in client.get("/openapi.json").json()["components"]["securitySchemes"]
     records = [json.loads(line) for line in (settings.log_dir / "backend.jsonl").read_text(encoding="utf-8").splitlines()]
     assert any("backend_started" in item["message"] for item in records)
     assert Path(settings.log_dir).resolve().is_relative_to(settings.project_root.resolve())

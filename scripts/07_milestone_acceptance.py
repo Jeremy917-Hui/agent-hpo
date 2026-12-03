@@ -48,6 +48,7 @@ def main():
     environment = {
         **os.environ, "PROJECT_ROOT": str(root), "DATA_DIR": str(settings.data_dir),
         "LOG_DIR": str(settings.log_dir), "HPO_OPERATOR_TOKEN": token,
+        "HPO_APP_DATABASE_URL": "", "HPO_OPTUNA_STORAGE_URL": "", "HPO_LOCAL_WORKERS": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
     port = available_port()

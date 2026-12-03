@@ -8,14 +8,13 @@ import hashlib
 import json
 import math
 import re
-import sqlite3
 from collections import Counter
-from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from app.config import Settings
+from app.db import connect, lock_metadata_writes
 
 MISSING = {"", "na", "n/a", "nan", "null", "none"}
 DATASET_ID = re.compile(r"dataset_[0-9a-f]{32}\Z")
@@ -162,18 +161,12 @@ class DatasetStore:
     def __init__(self, settings: Settings):
         self.settings = settings
 
-    @contextmanager
     def connect(self):
-        connection = sqlite3.connect(self.settings.database_path, timeout=10)
-        connection.row_factory = sqlite3.Row
-        try:
-            with connection:
-                yield connection
-        finally:
-            connection.close()
+        return connect(self.settings)
 
     def initialize(self):
         with self.connect() as connection:
+            lock_metadata_writes(connection)
             connection.execute("""CREATE TABLE IF NOT EXISTS datasets (
                 dataset_id TEXT PRIMARY KEY,
                 original_filename TEXT NOT NULL,
@@ -250,12 +243,13 @@ class DatasetStore:
             "row_count": summary["row_count"], "column_count": summary["column_count"],
             "sha256": sha256, "target_column": None,
         }
-        # Immutable ingestion metadata. Mutable target selection lives in SQLite.
+        # Immutable ingestion metadata. Mutable target selection lives in the application database.
         with (folder / "metadata.json").open("x", encoding="utf-8") as output:
             json.dump({**record, **summary}, output, ensure_ascii=False, allow_nan=False, indent=2)
         with self.connect() as connection:
             connection.execute(
-                "INSERT INTO datasets VALUES (:dataset_id,:original_filename,:created_at,:size_bytes,:row_count,:column_count,:sha256,:target_column)", record,
+                """INSERT INTO datasets (dataset_id,original_filename,created_at,size_bytes,row_count,column_count,sha256,target_column)
+                   VALUES (?,?,?,?,?,?,?,?)""", tuple(record.values()),
             )
         return self.detail(dataset_id)
 

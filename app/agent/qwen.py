@@ -1,4 +1,4 @@
-"""OpenAI-compatible Qwen function calling, using httpx without a framework."""
+"""OpenAI-compatible model client with function calling."""
 
 import json
 from typing import Literal
@@ -68,16 +68,16 @@ class QwenClient:
                 payload.update(tools=tools, tool_choice="auto")
             response = await self.http.post("chat/completions", json=payload)
         except httpx.TimeoutException as error:
-            raise AgentCallError("QWEN_TIMEOUT", "Qwen 请求超时。", retryable=True,
+            raise AgentCallError("QWEN_TIMEOUT", "模型请求超时。", retryable=True,
                                  execution_status="UNKNOWN") from error
         except httpx.RequestError as error:
-            raise AgentCallError("QWEN_CONNECTION_ERROR", "无法连接 Qwen 服务。", retryable=True,
+            raise AgentCallError("QWEN_CONNECTION_ERROR", "无法连接模型服务。", retryable=True,
                                  execution_status="UNKNOWN") from error
         if response.status_code != 200:
             # Provider bodies can contain credentials or echoed prompts; do not relay them.
             status = response.status_code
             code = "QWEN_AUTH_ERROR" if status in (401, 403) else "QWEN_HTTP_ERROR"
-            raise AgentCallError(code, "Qwen 服务返回错误。", details={"http_status": status},
+            raise AgentCallError(code, "模型服务返回错误。", details={"http_status": status},
                                  retryable=status == 429 or status >= 500,
                                  execution_status="FAILED")
         try:
@@ -92,7 +92,7 @@ class QwenClient:
                 raise ValueError("duplicate tool call IDs")
             return turn
         except (KeyError, IndexError, TypeError, ValueError, ValidationError) as error:
-            raise AgentCallError("QWEN_PROTOCOL_ERROR", "Qwen 响应缺失、截断或工具调用格式无效。",
+            raise AgentCallError("QWEN_PROTOCOL_ERROR", "模型响应缺失、截断或工具调用格式无效。",
                                  execution_status="FAILED") from error
 
 

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HPO Agent · 分布式计算课程项目</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101d1a;--panel:#152722;--ink:#f1f4e8;--muted:#afc3b4;--green:#bfea95;--gold:#ffce87;--line:#385448}
+    *{box-sizing:border-box}body{margin:0;background:#091310;color:var(--ink);font-family:system-ui,"Microsoft YaHei",sans-serif}
+    button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button:disabled{opacity:.38;cursor:default}
+    .screen{min-height:100svh;display:grid;grid-template-rows:1fr auto;max-width:1680px;margin:auto;padding:clamp(12px,2.6vw,42px)}
+    .stage{min-height:74svh;display:grid;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#213a2d 0%,var(--bg) 54%,#142822 100%)}
+    .slide{min-width:0;grid-area:1/1;display:flex;flex-direction:column;justify-content:center;gap:clamp(13px,2.2vh,26px);padding:clamp(24px,5.2vw,88px)}
+    .slide[hidden]{display:none}.slide:focus{outline:0}.kicker{font-size:.87rem;font-weight:700;color:var(--green);letter-spacing:.15em}
+    h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,"Songti SC","SimSun",serif;line-height:1.15;text-wrap:balance}
+    h1{font-size:clamp(2.6rem,6.5vw,7.3rem);letter-spacing:-.055em}h2{font-size:clamp(2rem,4.1vw,4.8rem);letter-spacing:-.045em}
+    h3{font-size:clamp(1rem,1.45vw,1.55rem);line-height:1.3}p{line-height:1.65;font-size:clamp(.95rem,1.3vw,1.4rem)}
+    .lead{font-size:clamp(1.1rem,2.1vw,2rem);max-width:62ch;color:var(--muted)}.accent{color:var(--green)}.gold{color:var(--gold)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr));gap:clamp(10px,1.2vw,22px)}
+    .tile{padding:clamp(13px,1.8vw,27px);border:1px solid var(--line);border-radius:14px;background:#132721}.tile p{color:var(--muted);margin-top:.55rem}
+    .cover{display:grid;align-items:center;grid-template-columns:1.3fr .85fr;gap:clamp(18px,5vw,80px)}.cover .lead{margin-top:1.2rem}
+    .diagram{display:grid;gap:12px}.layer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:#142922}
+    .layer strong{color:var(--green)}.layer small{color:var(--muted);text-align:right}.route{color:var(--green);opacity:.75;padding-left:1rem;font-size:1rem}
+    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;list-style:none;padding:0;margin:0;counter-reset:step}
+    .steps li{padding:1rem;border-top:2px solid var(--green);background:#142922;border-radius:0 0 12px 12px;counter-increment:step;min-height:125px}
+    .steps li::before{content:"0" counter(step);display:block;color:var(--green);font-size:.75rem;font-weight:800;margin-bottom:.6rem}
+    .steps span{display:block;margin-top:.45rem;color:var(--muted);font-size:.92rem;line-height:1.45}
+    .callout{border-left:3px solid var(--gold);padding:.6rem .95rem;background:#2d2d21;color:var(--gold);width:fit-content}
+    .tools{font:clamp(.8rem,1.2vw,1.1rem) ui-monospace,"Cascadia Mono",monospace;display:flex;flex-wrap:wrap;gap:.55rem;color:var(--green)}
+    .tools code{padding:.38rem .58rem;border-radius:6px;background:#0d201a;border:1px solid var(--line);overflow-wrap:anywhere}
+    footer{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:16px 2px 0;color:var(--muted)}
+    .meter{min-width:0;display:grid;gap:7px}.meter span{font-size:.8rem;font-variant-numeric:tabular-nums}.track{height:4px;background:var(--line);border-radius:4px;overflow:hidden}.bar{height:100%;width:12.5%;background:var(--green);transition:width 300ms ease}
+    .nav{display:flex;gap:8px}.nav button{border:1px solid var(--line);background:#132721;color:var(--ink);border-radius:9px;padding:.55rem .85rem;white-space:nowrap}.nav button:last-child{background:var(--green);color:#142417;font-weight:700}
+    .brand{font-size:.86rem;white-space:nowrap}.slide.active > *{animation:enter 510ms both cubic-bezier(.2,.7,.2,1)}.slide.active > :nth-child(2){animation-delay:55ms}.slide.active > :nth-child(3){animation-delay:115ms}.slide.active > :nth-child(4){animation-delay:175ms}.slide.active > :nth-child(5){animation-delay:220ms}
+    @keyframes enter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:720px){.screen{padding:9px}.cover{grid-template-columns:1fr}.stage{border-radius:16px}.slide{padding:22px}.brand{display:none}footer{grid-template-columns:1fr auto}.steps li{min-height:0}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @media print{body{background:white;color:black}.screen{display:block;max-width:none;padding:0}.stage{display:block;background:white;border:0}.slide,.slide[hidden]{display:flex;min-height:180mm;break-after:page}.tile,.layer,.steps li,.tools code,.callout{background:white;color:black;border-color:#999}.tile p,.layer small,.lead,.kicker,.accent,.gold,.route,.steps span,.steps li::before,.layer strong,.tools{color:#173629}footer{display:none}*{animation:none!important}}
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <div class="stage" aria-label="HPO Agent 项目演示">
+      <section class="slide active" tabindex="-1" data-title="项目概览" aria-labelledby="cover-title">
+        <p class="kicker">分布式计算课程项目 · ReAct、MCP 与 Tool Runtime</p>
+        <div class="cover"><div><h1 id="cover-title">HPO Agent</h1><p class="lead">用机器学习调参验证 Agent 工具调用、异步编排和分布式执行。</p></div>
+          <div class="diagram" aria-label="由需求到执行结果"><div class="layer"><strong>给出需求</strong><small>Dashboard</small></div><div class="route" aria-hidden="true">↓</div><div class="layer"><strong>发现工具并规划</strong><small>ReAct · MCP</small></div><div class="route" aria-hidden="true">↓</div><div class="layer"><strong>审批后执行</strong><small>Optuna · Worker</small></div></div>
+        </div>
+        <p class="callout">用 ←、→ 或空格键翻页，也可点击下方按钮。</p>
+      </section>
+      <section class="slide" tabindex="-1" data-title="课程问题" aria-labelledby="question-title" hidden>
+        <p class="kicker">课程问题</p><h2 id="question-title">工具调用成为服务后，会发生什么？</h2>
+        <p class="lead">一条请求可能参数有误、权限不足、超时，或者已经写入但回包丢失。</p>
+        <div class="grid">
+          <article class="tile"><h3>发现与契约</h3><p>MCP 握手后发现工具。Schema 描述参数，服务返回结构化结果或错误。</p></article>
+          <article class="tile"><h3>身份与权限</h3><p>本地操作令牌授权修改。训练使用已校验、已审批的方案。</p></article>
+          <article class="tile"><h3>失败与重试</h3><p>区分超时、未执行和结果未知。有限重试与幂等键限制重复副作用。</p></article>
+        </div>
+      </section>
+      <section class="slide" tabindex="-1" data-title="系统架构" aria-labelledby="arch-title" hidden>
+        <p class="kicker">系统架构</p><h2 id="arch-title">规划、审批、执行各有入口</h2>
+        <div class="diagram" aria-label="系统分层">
+          <div class="layer"><strong>交互层</strong><small>Dashboard · FastAPI · Swagger UI</small></div>
+          <div class="layer"><strong>规划层</strong><small>商用 LLM API → 自定义 ReAct → Tool Runtime → HPO MCP</small></div>
+          <div class="layer"><strong>编排层</strong><small>方案快照 → 操作权限 → 审批与幂等 → Run</small></div>
+          <div class="layer"><strong>执行层</strong><small>Worker 进程 → Optuna Study / Trial → sklearn ModelAdapter</small></div>
+          <div class="layer"><strong>数据与观测</strong><small>PostgreSQL 或 SQLite · 本地 CSV / 模型文件 · 可选 MLflow</small></div>
+        </div>
+      </section>
+      <section class="slide" tabindex="-1" data-title="一次运行" aria-labelledby="flow-title" hidden>
+        <p class="kicker">从需求到结果</p><h2 id="flow-title">一次实验怎么跑起来</h2>
+        <ol class="steps"><li><strong>上传 CSV</strong><span>检查数据，保存目标列。</span></li><li><strong>生成方案</strong><span>查询数据与模型，校验预算和指标。</span></li><li><strong>确认运行</strong><span>冻结方案，立即返回 Run ID。</span></li><li><strong>后台训练</strong><span>Optuna 分配 Trial，Worker 记录状态。</span></li><li><strong>查看结果</strong><span>读验证分数、模型对比、参数、日志。</span></li></ol>
+        <div class="tools"><code>inspect_dataset</code><code>list_models</code><code>get_model_spec</code><code>validate_experiment_plan</code></div>
+        <p class="callout">目标列与任务不匹配时，Dashboard 提示具体原因和可修改的位置。</p>
+      </section>
+      <section class="slide" tabindex="-1" data-title="多轮反馈" aria-labelledby="round-title" hidden>
+        <p class="kicker">多轮反馈与最终评估</p><h2 id="round-title">从验证结果继续，而后锁定配置</h2>
+        <div class="grid">
+          <article class="tile"><h3>第 1 轮 · 比较基线</h3><p>选 4 个分类模型，每个默认配置 1 个 Trial，形成统一口径的验证摘要。</p></article>
+          <article class="tile"><h3>第 2–10 轮 · 按证据调整</h3><p>Agent 读取此前各轮最佳分、基线和故障摘要，提出新方案。用户确认后执行。</p></article>
+          <article class="tile"><h3>结束 · 独立测试</h3><p>锁定跨轮验证表现最优的配置，仅发布该配置的独立测试结果。</p></article>
+        </div>
+        <p class="callout">固定数据指纹、目标列、指标、随机种子和数据划分。</p>
+      </section>
+      <section class="slide" tabindex="-1" data-title="可靠执行" aria-labelledby="reliable-title" hidden>
+        <p class="kicker">可靠执行</p><h2 id="reliable-title">回包丢了，Run 还在</h2>
+        <ol class="steps"><li><strong>第一次提交</strong><span>审批服务写入 Run。</span></li><li><strong>响应超时</strong><span>客户端不知道创建是否成功。</span></li><li><strong>原键重试</strong><span>使用相同审批内容和请求键。</span></li><li><strong>复用原 Run</strong><span>返回原 ID。改方案会冲突。</span></li></ol>
+        <div class="grid"><article class="tile"><h3>并发预算</h3><p>Worker 共享 Study。领取 Trial 时通过事务锁检查全局预算。</p></article><article class="tile"><h3>失联恢复</h3><p>记录心跳，对未知结果做核对。失败 Trial 保留记录并计入配额。</p></article></div>
+      </section>
+      <section class="slide" tabindex="-1" data-title="搭建路径" aria-labelledby="build-title" hidden>
+        <p class="kicker">搭建路径</p><h2 id="build-title">先跑通最短链路，再验证并发与故障</h2>
+        <div class="grid">
+          <article class="tile"><h3>M0–M3 · 训练基础</h3><p>Python 虚拟环境、FastAPI、CSV 管理、模型注册与 Adapter、Optuna 单 Worker。</p></article>
+          <article class="tile"><h3>M4–M6 · Agent 闭环</h3><p>云端模型 API、ReAct、HPO MCP、审批、进度、报告、可选 MLflow。</p></article>
+          <article class="tile"><h3>M7–M8 · 共享执行与资源</h3><p>PostgreSQL、1–8 个本地 Worker 进程、矩池云 MCP 只读查询。</p></article>
+        </div>
+        <p class="lead">Model Registry 覆盖分类、回归、聚类和降维。PyTorch 保留框架接入位置。</p>
+      </section>
+      <section class="slide" tabindex="-1" data-title="验收与报告" aria-labelledby="report-title" hidden>
+        <p class="kicker">验收与课程报告</p><h2 id="report-title">可运行、可追踪、可做对照</h2>
+        <div class="grid">
+          <article class="tile"><h3>功能验收</h3><p>Iris 端到端审批与运行。多轮验证、最终评估、MCP 工具轨迹可通过接口核对。</p></article>
+          <article class="tile"><h3>系统实验</h3><p>直接调用与 MCP 的 P50/P95、丢回包前后副作用、1 / 2 / 4 / 8 Worker 加速比、权限策略。</p></article>
+          <article class="tile"><h3>当前部署范围</h3><p>本机 Worker 并发和只读算力查询。跨主机训练与云端租赁仍在后续范围。</p></article>
+        </div>
+        <p class="callout">课程报告中的加速和可靠性结论，以固定条件下重复测量的记录为准。</p>
+      </section>
+    </div>
+    <footer aria-label="演示控制">
+      <span class="brand">HPO Agent</span>
+      <div class="meter"><span id="position" aria-live="polite">01 / 08 · 项目概览</span><div class="track" aria-hidden="true"><div class="bar" id="bar"></div></div></div>
+      <nav class="nav" aria-label="翻页"><button id="prev" type="button" disabled>上一页</button><button id="next" type="button">下一页 →</button></nav>
+    </footer>
+  </main>
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const previous = document.querySelector('#prev'), next = document.querySelector('#next');
+    const position = document.querySelector('#position'), bar = document.querySelector('#bar');
+    const pad = value => String(value).padStart(2, '0');
+    let current = 0;
+    function go(index, focus = true) {
+      if (index < 0 || index >= slides.length || index === current && focus) return;
+      slides[current].hidden = true;
+      slides[current].classList.remove('active');
+      current = index;
+      const slide = slides[current];
+      slide.hidden = false;
+      slide.classList.add('active');
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      position.textContent = `${pad(current + 1)} / ${pad(slides.length)} · ${slide.dataset.title}`;
+      bar.style.width = `${(current + 1) / slides.length * 100}%`;
+      if (focus) slide.focus({preventScroll: true});
+      window.scrollTo(0, 0);
+    }
+    previous.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+    document.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.code === 'Space' && event.target instanceof Element && event.target.closest('button')) return;
+      const target = {ArrowLeft: current - 1, PageUp: current - 1, ArrowRight: current + 1,
+        PageDown: current + 1, Space: current + 1, Home: 0, End: slides.length - 1}[event.code];
+      if (target === undefined) return;
+      event.preventDefault();
+      go(target);
+    });
+    go(0, false);
+  </script>
+</body>
+</html>
