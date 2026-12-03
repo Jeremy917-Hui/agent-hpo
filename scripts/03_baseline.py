@@ -18,7 +18,7 @@ from app.models.registry import list_models
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Offline classification baseline; not an asynchronous Run or HPO.")
+    parser = argparse.ArgumentParser(description="Offline model baseline with fixed parameters.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--dataset-id")
     source.add_argument("--demo", choices=["iris"])

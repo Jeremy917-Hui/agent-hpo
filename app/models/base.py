@@ -50,6 +50,8 @@ class ExecutionRequirements(FrozenConfig):
     cpu_threads: int = 1
     gpu_count: int = 0
     minimum_memory_mb: int = 64
+    maximum_rows: int | None = None
+    pairwise: bool = False
 
 
 class ParameterSpec(FrozenConfig):
@@ -59,6 +61,10 @@ class ParameterSpec(FrozenConfig):
     high: float | None = None
     log: bool = False
     choices: tuple[str | int | float | bool | None, ...] = ()
+    active_when: dict[str, tuple[str | int | float | bool | None, ...]] = Field(default_factory=dict)
+
+    def is_active(self, configuration):
+        return all(configuration.get(parent) in allowed for parent, allowed in self.active_when.items())
 
     def validate_value(self, name: str, value):
         valid = False
@@ -73,6 +79,12 @@ class ParameterSpec(FrozenConfig):
         return float(value) if self.kind == "float" else value
 
 
+class PreprocessingRequirements(FrozenConfig):
+    standardize: bool = False
+    sparse_encoding: bool = False
+    nonnegative: bool = False
+
+
 class ModelSpec(FrozenConfig):
     model_name: str
     framework: str
@@ -83,6 +95,9 @@ class ModelSpec(FrozenConfig):
     supported_metrics: tuple[str, ...]
     capabilities: tuple[str, ...]
     execution_requirements: ExecutionRequirements = Field(default_factory=ExecutionRequirements)
+    estimator_class: str = ""
+    preprocessing_requirements: PreprocessingRequirements = Field(default_factory=PreprocessingRequirements)
+    validation_rules: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

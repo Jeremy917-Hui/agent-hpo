@@ -12,6 +12,7 @@ import platform
 import time
 from dataclasses import asdict
 from importlib.metadata import version
+from itertools import repeat
 from uuid import uuid4
 
 from app.config import Settings
@@ -21,10 +22,12 @@ from app.models.registry import get_adapter, get_model_spec, validate_config
 from app.telemetry import EventLog, ResourceMonitor, utc_now
 
 
-def load_dataset(store: DatasetStore, dataset_id: str, target_column: str | None):
+def load_dataset(store: DatasetStore, dataset_id: str, target_column: str | None, task_type=TaskType.CLASSIFICATION):
     metadata = store.detail(dataset_id)
-    target = target_column if target_column is not None else metadata["target_column"]
-    if target is None:
+    target = target_column
+    if target is None and task_type in {TaskType.CLASSIFICATION, TaskType.REGRESSION}:
+        target = metadata["target_column"]
+    if target is None and task_type in {TaskType.CLASSIFICATION, TaskType.REGRESSION}:
         raise ModelError("TARGET_REQUIRED", "请在 Dashboard 保存目标列，或通过命令指定 --target。")
     path = store.settings.datasets_dir / dataset_id / "original.csv"
     digest = hashlib.sha256()
@@ -37,7 +40,7 @@ def load_dataset(store: DatasetStore, dataset_id: str, target_column: str | None
         reader = csv.reader(source, strict=True)
         columns = tuple(next(reader))
         rows = tuple(tuple(row) for row in reader if row)
-    return DatasetInput(columns, rows, target, TaskType.CLASSIFICATION), metadata
+    return DatasetInput(columns, rows, target, task_type), metadata
 
 
 def write_json(path, value):
@@ -57,7 +60,8 @@ def run_baseline(settings: Settings, dataset_id: str, target_column: str | None 
         raise ModelError("INVALID_MODEL_PARAMETERS", "参数映射包含本次未选择的模型。")
     # Reject all invalid model/task/parameter/resource configurations before training.
     specs = [get_model_spec(name) for name in model_names]
-    configs = {spec.model_name: validate_config(spec.model_name, TaskType.CLASSIFICATION,
+    task = specs[0].task_type
+    configs = {spec.model_name: validate_config(spec.model_name, task,
                parameters.get(spec.model_name), execution=execution) for spec in specs}
     if len({spec.framework for spec in specs}) != 1:
         raise ModelError("MIXED_FRAMEWORK_BASELINE", "当前离线基线一次只比较同一框架的模型。")
@@ -74,11 +78,12 @@ def run_baseline(settings: Settings, dataset_id: str, target_column: str | None 
     results = []
     try:
         with ResourceMonitor(folder / "resources.jsonl") as monitor:
-            data, metadata = load_dataset(store, dataset_id, target_column)
+            target = target_column if target_column is not None else store.record(dataset_id)["target_column"]
+            data, metadata = load_dataset(store, dataset_id, target, task)
             events.emit("dataset_loaded", {"rows": len(data.rows), "columns": len(data.columns)})
             prepared = adapter.prepare_data(data, execution)
             if prepared.validation is None or prepared.test is None:
-                raise ModelError("INVALID_BASELINE_SPLIT", "分类基线需要训练、验证、测试三个分区。")
+                raise ModelError("INVALID_BASELINE_SPLIT", "离线基线需要训练、验证、测试三个分区。")
             splits = {name: list(getattr(prepared, name).row_indices) for name in ("train", "validation", "test")}
             write_json(folder / "split_indices.json", splits)
             events.emit("split_created", {name: len(indices) for name, indices in splits.items()})
@@ -117,8 +122,8 @@ def run_baseline(settings: Settings, dataset_id: str, target_column: str | None 
                         evaluate_seconds[partition_name] = time.perf_counter() - evaluation_start
                         evaluations[partition_name] = asdict(result)
                         evaluations[partition_name].pop("predictions")
-                        writer.writerows(zip([partition_name] * len(partition.row_indices), partition.row_indices,
-                                             partition.targets, result.predictions))
+                        targets = partition.targets if partition.targets is not None else repeat(None)
+                        writer.writerows(zip(repeat(partition_name), partition.row_indices, targets, result.predictions))
                         events.emit("evaluation_completed", {"model_name": name, "partition": partition_name,
                                                               "duration_seconds": evaluate_seconds[partition_name]})
                 artifact = adapter.save_model(model, model_dir)

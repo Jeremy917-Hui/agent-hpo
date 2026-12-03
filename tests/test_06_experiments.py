@@ -81,7 +81,7 @@ def test_iris_approved_http_run_finishes_once_and_returns_report(monkeypatch):
                     "role": "assistant", "content": "结果基于验证集选择，独立测试用于检查泛化。",
                 }}]})
 
-            monkeypatch.setenv("QWEN_API_KEY", "mock-test-key")
+            monkeypatch.setenv("LLM_API_KEY", "mock-test-key")
             monkeypatch.setattr("app.run_api.QwenClient",
                                 lambda settings: QwenClient(settings, httpx.MockTransport(mock_model)))
             report_url = f"/api/runs/{run_id}/report"

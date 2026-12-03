@@ -8,6 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.datasets import DatasetError, validate_filename
+from app.classification import classification_readiness, regression_readiness
 
 router = APIRouter(prefix="/api/datasets", tags=["datasets"])
 
@@ -17,6 +18,10 @@ class TargetSelection(BaseModel):
     target_column: str | None = Field(max_length=256)
 
 
+def dashboard_dataset(data):
+    return {**data, "classification_issue": classification_readiness(data), "regression_issue": regression_readiness(data)}
+
+
 @router.get("")
 def list_datasets(request: Request):
     return {"datasets": request.app.state.datasets.list(), "limit": 100}
@@ -24,14 +29,14 @@ def list_datasets(request: Request):
 
 @router.get("/{dataset_id}")
 def dataset_detail(dataset_id: str, request: Request):
-    return request.app.state.datasets.detail(dataset_id)
+    return dashboard_dataset(request.app.state.datasets.detail(dataset_id))
 
 
 @router.patch("/{dataset_id}/target")
 def select_target(dataset_id: str, selection: TargetSelection, request: Request):
     result = request.app.state.datasets.select_target(dataset_id, selection.target_column)
     request.app.state.logger.info("dataset_target_selected dataset_id=%s", dataset_id)
-    return result
+    return dashboard_dataset(result)
 
 
 @router.post("", status_code=201, openapi_extra={"requestBody": {"required": True, "content": {"text/csv": {"schema": {"type": "string", "format": "binary"}}}}})
@@ -73,4 +78,4 @@ async def upload_dataset(request: Request, filename: str):
         request.app.state.logger.warning("dataset_upload_rejected staging_id=%s", staged.stem)
         raise
     request.app.state.logger.info("dataset_uploaded dataset_id=%s size_bytes=%s", result["dataset_id"], size)
-    return result
+    return dashboard_dataset(result)

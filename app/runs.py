@@ -7,25 +7,36 @@ M5 adds approval/version checks. Historical runs, workers and trial records stay
 import hashlib
 import json
 import re
+from datetime import datetime
 from uuid import uuid4
 
 import psutil
 from pydantic import Field, StrictInt
 
 from app.baseline import write_json
+from app.classification import require_task_target
 from app.datasets import DatasetStore
+from app.db import lock_metadata_writes
 from app.models.base import ExecutionConfig, FrozenConfig, ModelError, TaskType
-from app.models.registry import get_model_spec, validate_config
+from app.models.registry import DEFAULT_METRIC, get_model_spec, metric_direction, validate_config, validate_fixed_parameters
 from app.telemetry import utc_now
 
-RUN_ID = re.compile(r"run_[0-9a-f]{32}\Z")
+RUN_ID = re.compile(r"run_(?:[0-9a-f]{32}|[0-9]{6,19}_[0-9]{8}T[0-9]{6}Z_[0-9a-f]{8})\Z")
 TERMINAL = {"COMPLETED", "FAILED", "CANCELLED"}
+MAX_EXPERIMENT_ROUNDS = 10
+
+
+class ExperimentRound(FrozenConfig):
+    series_id: str = Field(pattern=r"^series_[0-9a-f]{32}$")
+    number: StrictInt = Field(ge=1, le=MAX_EXPERIMENT_ROUNDS)
+    limit: StrictInt = Field(ge=2, le=MAX_EXPERIMENT_ROUNDS)
+    parent_run_id: str | None = None
 
 
 class RunPlan(FrozenConfig):
     dataset_id: str
     dataset_sha256: str
-    target_column: str
+    target_column: str | None
     models: tuple[str, ...]
     total_trials: StrictInt = Field(default=10, ge=1, le=200)
     metric: str = "accuracy"
@@ -34,29 +45,48 @@ class RunPlan(FrozenConfig):
     fixed_parameters: dict[str, dict] = Field(default_factory=dict)
     model_specs: dict[str, dict]
     direction: str = "maximize"
+    iteration: ExperimentRound | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @property
+    def task_type(self):
+        return TaskType(self.model_specs[self.models[0]]["task_type"])
 
 
 def build_plan(settings, dataset_id, target_column=None, models=("LogisticRegression", "RandomForestClassifier"),
-               total_trials=10, metric="accuracy", timeout_seconds=600, execution=None, fixed_parameters=None):
+               total_trials=10, metric=None, timeout_seconds=600, execution=None, fixed_parameters=None, task_type=None, direction=None):
     metadata = DatasetStore(settings).detail(dataset_id)
     target = target_column if target_column is not None else metadata["target_column"]
-    if target not in {column["name"] for column in metadata["columns"]}:
-        raise ModelError("TARGET_REQUIRED", "请指定数据集中存在的分类目标列。")
     if not models or len(models) != len(set(models)) or total_trials < len(models):
         raise ModelError("INVALID_RUN_BUDGET", "模型不能重复，Trial 预算至少覆盖每个模型的一次基线。")
     fixed_parameters = fixed_parameters or {}
     if set(fixed_parameters) - set(models):
         raise ModelError("INVALID_MODEL_PARAMETERS", "固定参数包含未选择的模型。")
     execution = execution or ExecutionConfig()
+    task = TaskType(task_type) if task_type is not None else get_model_spec(models[0]).task_type
+    metric = metric or DEFAULT_METRIC[task]
     specs = {}
     for name in models:
-        validate_config(name, TaskType.CLASSIFICATION, fixed_parameters.get(name), (metric,), execution)
-        specs[name] = get_model_spec(name).model_dump(mode="json")
+        spec = get_model_spec(name)
+        validate_config(name, task, fixed_parameters.get(name), (metric,), execution)
+        validate_fixed_parameters(spec, fixed_parameters.get(name, {}))
+        limit = spec.execution_requirements.maximum_rows
+        if limit is not None and metadata["row_count"] > limit:
+            raise ModelError("MODEL_ROW_LIMIT", f"{name} 的全数据集上限为 {limit} 行，请选择其他模型或缩小数据集。",
+                             {"model_name": name, "maximum_rows": limit, "row_count": metadata["row_count"]})
+        specs[name] = spec.model_dump(mode="json")
+    if direction is not None and direction != metric_direction(metric):
+        raise ModelError("METRIC_DIRECTION_MISMATCH", f"{metric} 应使用 {metric_direction(metric)} 方向。")
+    if target == metadata["target_column"]:
+        require_task_target(metadata, task)
+    if target is not None and target not in {column["name"] for column in metadata["columns"]}:
+        raise ModelError("TARGET_REQUIRED", "请指定数据集中存在的目标列。")
+    if metric in {"ari", "nmi"} and (not metadata["target_summary"] or metadata["target_summary"]["missing_count"]):
+        raise ModelError("EXTERNAL_LABELS_REQUIRED", "ARI 和 NMI 需要已保存且完整的真实类别标签。")
     if len({spec["framework"] for spec in specs.values()}) != 1:
         raise ModelError("MIXED_FRAMEWORK_RUN", "当前单次 Run 只支持同一框架。")
     return RunPlan(dataset_id=dataset_id, dataset_sha256=metadata["sha256"], target_column=target,
                    models=tuple(models), total_trials=total_trials, metric=metric, timeout_seconds=timeout_seconds,
-                   execution=execution, fixed_parameters=fixed_parameters, model_specs=specs)
+                   execution=execution, fixed_parameters=fixed_parameters, model_specs=specs, direction=metric_direction(metric))
 
 
 def process_alive(pid, created):
@@ -80,17 +110,24 @@ class RunStore(DatasetStore):
                   created_at TEXT NOT NULL, started_at TEXT, finished_at TEXT,
                   worker_id TEXT, cancel_requested INTEGER NOT NULL DEFAULT 0,
                   completed_trials INTEGER NOT NULL DEFAULT 0, failed_trials INTEGER NOT NULL DEFAULT 0,
-                  pruned_trials INTEGER NOT NULL DEFAULT 0, best_score REAL, best_model TEXT,
+                  pruned_trials INTEGER NOT NULL DEFAULT 0, best_score DOUBLE PRECISION, best_model TEXT,
                   results_path TEXT, error_json TEXT);
                 CREATE TABLE IF NOT EXISTS hpo_trial_records (
                   run_id TEXT NOT NULL, number INTEGER NOT NULL, record_json TEXT NOT NULL,
                   PRIMARY KEY(run_id,number));
                 CREATE TABLE IF NOT EXISTS local_workers (
-                  worker_id TEXT PRIMARY KEY, pid INTEGER NOT NULL, process_created REAL NOT NULL,
+                  worker_id TEXT PRIMARY KEY, pid INTEGER NOT NULL, process_created DOUBLE PRECISION NOT NULL,
                   state TEXT NOT NULL, started_at TEXT NOT NULL, updated_at TEXT NOT NULL,
                   stop_requested INTEGER NOT NULL DEFAULT 0);
                 CREATE TABLE IF NOT EXISTS local_worker_slot (slot INTEGER PRIMARY KEY, worker_id TEXT);
-                INSERT OR IGNORE INTO local_worker_slot(slot,worker_id) VALUES(1,NULL);
+                INSERT INTO local_worker_slot(slot,worker_id) VALUES(1,NULL) ON CONFLICT(slot) DO NOTHING;
+                CREATE TABLE IF NOT EXISTS run_sequence (slot INTEGER PRIMARY KEY, value BIGINT NOT NULL);
+                INSERT INTO run_sequence(slot,value) SELECT 1,COUNT(*) FROM hpo_runs WHERE 1=1 ON CONFLICT(slot) DO NOTHING;
+                CREATE TABLE IF NOT EXISTS trial_workers (
+                  worker_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, pid INTEGER NOT NULL,
+                  coordinator_id TEXT NOT NULL, state TEXT NOT NULL,
+                  updated_at DOUBLE PRECISION NOT NULL, trial_number INTEGER);
+                CREATE INDEX IF NOT EXISTS trial_workers_run ON trial_workers(run_id,coordinator_id);
             """)
 
     def folder(self, run_id):
@@ -99,13 +136,15 @@ class RunStore(DatasetStore):
         return self.settings.data_dir / "runs" / run_id
 
     def submit(self, plan: RunPlan, idempotency_key=None):
+        if plan.iteration:
+            raise ModelError("APPROVAL_REQUIRED", "多轮实验必须通过方案审批提交。", status_code=409)
         key = idempotency_key or uuid4().hex
         if not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", key):
             raise ModelError("INVALID_IDEMPOTENCY_KEY", "幂等键限 1–128 位字母、数字、点、横线或下划线。")
         payload = json.dumps(plan.model_dump(mode="json"), sort_keys=True, ensure_ascii=False, allow_nan=False)
         digest = hashlib.sha256(payload.encode()).hexdigest()
         with self.connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            lock_metadata_writes(db)
             run_id = self._submit(db, plan, key, digest, payload)
         return self.get(run_id)
 
@@ -122,19 +161,26 @@ class RunStore(DatasetStore):
             if queued >= 20:
                 raise ModelError("LOCAL_QUEUE_FULL", "本地未完成 Run 已达到 20 个。", status_code=409)
             self.settings.check_disk()
-            run_id = "run_" + uuid4().hex
+            sequence = db.execute("UPDATE run_sequence SET value=value+1 WHERE slot=1 RETURNING value").fetchone()[0]
+            created_at = utc_now()
+            stamp = datetime.fromisoformat(created_at).strftime("%Y%m%dT%H%M%SZ")
+            run_id = f"run_{sequence:06d}_{stamp}_{uuid4().hex[:8]}"
             self.folder(run_id).mkdir(exist_ok=False)
             write_json(self.folder(run_id) / "plan.json", plan.model_dump(mode="json"))
             db.execute("""INSERT INTO hpo_runs(run_id,idempotency_key,plan_json,plan_hash,status,created_at)
-                          VALUES(?,?,?,?,'QUEUED',?)""", (run_id, key, payload, digest, utc_now()))
+                          VALUES(?,?,?,?,'QUEUED',?)""", (run_id, key, payload, digest, created_at))
         return run_id
 
     def _lost_worker(self, db, worker):
         if worker and not process_alive(worker["pid"], worker["process_created"]):
             db.execute("UPDATE local_workers SET state='FAILED',updated_at=? WHERE worker_id=?", (utc_now(), worker["worker_id"]))
-            error = json.dumps({"code": "WORKER_LOST", "message": "本地 Worker 已退出；当前版本不自动重放未确定结果的 Trial。"})
-            db.execute("""UPDATE hpo_runs SET status='FAILED',finished_at=?,error_json=?
-                          WHERE worker_id=? AND status IN ('RUNNING','CANCELLING')""", (utc_now(), error, worker["worker_id"]))
+            if self.settings.app_database_url:
+                db.execute("""UPDATE hpo_runs SET status='QUEUED',worker_id=NULL WHERE worker_id=?
+                              AND status IN ('RUNNING','CANCELLING')""", (worker["worker_id"],))
+            else:
+                error = json.dumps({"code": "WORKER_LOST", "message": "本地 Worker 已退出；当前版本不自动重放未确定结果的 Trial。"})
+                db.execute("""UPDATE hpo_runs SET status='FAILED',finished_at=?,error_json=?
+                              WHERE worker_id=? AND status IN ('RUNNING','CANCELLING')""", (utc_now(), error, worker["worker_id"]))
             db.execute("UPDATE local_worker_slot SET worker_id=NULL WHERE worker_id=?", (worker["worker_id"],))
             return True
         return False
@@ -149,8 +195,11 @@ class RunStore(DatasetStore):
                 worker = db.execute("SELECT * FROM local_workers WHERE worker_id=?", (row["worker_id"],)).fetchone()
                 if self._lost_worker(db, worker):
                     row = db.execute("SELECT * FROM hpo_runs WHERE run_id=?", (run_id,)).fetchone()
-        result = dict(row)
-        result["plan"] = json.loads(result.pop("plan_json"))
+            result = dict(row)
+            result["plan"] = json.loads(result.pop("plan_json"))
+            dataset = db.execute("SELECT original_filename FROM datasets WHERE dataset_id=?",
+                                 (result["plan"]["dataset_id"],)).fetchone()
+        result["dataset_name"] = dataset["original_filename"] if dataset is not None else None
         result["error"] = json.loads(result.pop("error_json") or "null")
         result["finished_trials"] = sum(result[key] for key in ("completed_trials", "failed_trials", "pruned_trials"))
         result["total_trials"] = result["plan"]["total_trials"]
@@ -159,8 +208,12 @@ class RunStore(DatasetStore):
 
     def list_runs(self):
         with self.connect() as db:
-            ids = [row[0] for row in db.execute("SELECT run_id FROM hpo_runs ORDER BY created_at DESC LIMIT 100")]
+            ids = [row[0] for row in db.execute("SELECT run_id FROM hpo_runs ORDER BY created_at DESC, run_id DESC LIMIT 100")]
         return [self.get(run_id) for run_id in ids]
+
+    def has_queued(self):
+        with self.connect() as db:
+            return db.execute("SELECT 1 FROM hpo_runs WHERE status='QUEUED' LIMIT 1").fetchone() is not None
 
     def active_worker(self):
         with self.connect() as db:
@@ -172,7 +225,7 @@ class RunStore(DatasetStore):
     def register_worker(self):
         process = psutil.Process()
         with self.connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            lock_metadata_writes(db)
             worker = db.execute("SELECT w.* FROM local_worker_slot s JOIN local_workers w ON w.worker_id=s.worker_id WHERE s.slot=1").fetchone()
             if worker and not self._lost_worker(db, worker):
                 return None
@@ -189,7 +242,7 @@ class RunStore(DatasetStore):
 
     def claim_next(self, worker_id):
         with self.connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            lock_metadata_writes(db)
             worker = db.execute("SELECT w.* FROM local_worker_slot s JOIN local_workers w ON w.worker_id=s.worker_id WHERE s.slot=1 AND w.worker_id=?", (worker_id,)).fetchone()
             if worker is None:
                 return None, True
@@ -219,6 +272,15 @@ class RunStore(DatasetStore):
         if run["status"] not in {"CANCELLED", "FAILED"}:
             raise ModelError("RUN_NOT_RESUMABLE", "仅允许显式恢复 CANCELLED 或 FAILED Run。", status_code=409)
         with self.connect() as db:
+            link = run["plan"].get("iteration")
+            if link:
+                lock_metadata_writes(db)
+                series = db.execute("SELECT final_run_id FROM experiment_series WHERE series_id=?",
+                                    (link["series_id"],)).fetchone()
+                latest = db.execute("SELECT MAX(number) AS number FROM experiment_rounds WHERE series_id=?",
+                                    (link["series_id"],)).fetchone()
+                if series["final_run_id"] or latest["number"] != link["number"]:
+                    raise ModelError("ROUND_NOT_CURRENT", "仅能恢复尚未锁定的最新轮次。", status_code=409)
             changed = db.execute("""UPDATE hpo_runs SET status='QUEUED',cancel_requested=0,finished_at=NULL,error_json=NULL
                                   WHERE run_id=? AND status IN ('CANCELLED','FAILED')""", (run_id,)).rowcount
             if not changed:
@@ -232,7 +294,7 @@ class RunStore(DatasetStore):
     def enable_worker(self):
         # Serialize against claim_next's stop/release so new submissions cannot get stranded.
         with self.connect() as db:
-            db.execute("BEGIN IMMEDIATE")
+            lock_metadata_writes(db)
             worker = db.execute("SELECT w.* FROM local_worker_slot s JOIN local_workers w ON w.worker_id=s.worker_id WHERE s.slot=1").fetchone()
             if worker and not self._lost_worker(db, worker):
                 db.execute("UPDATE local_workers SET stop_requested=0 WHERE worker_id=?", (worker["worker_id"],))
@@ -244,10 +306,19 @@ class RunStore(DatasetStore):
         with self.connect() as db:
             return [json.loads(row[0]) for row in db.execute("SELECT record_json FROM hpo_trial_records WHERE run_id=? ORDER BY number", (run_id,))]
 
+    def trial_workers(self, run_id=None):
+        where, parameters = ("WHERE run_id=?", (run_id,)) if run_id else ("WHERE state IN ('IDLE','BUSY')", ())
+        with self.connect() as db:
+            return [dict(row) for row in db.execute(f"""SELECT worker_id,run_id,state,updated_at,trial_number
+                FROM trial_workers {where} ORDER BY updated_at DESC LIMIT 50""", parameters)]
+
     def sync_trials(self, run_id, records):
         complete = [record for record in records if record["state"] == "COMPLETE"]
-        best = max(complete, key=lambda record: record["value"]) if complete else None
         with self.connect() as db:
+            row = db.execute("SELECT plan_json FROM hpo_runs WHERE run_id=?", (run_id,)).fetchone()
+            direction = json.loads(row["plan_json"]).get("direction", "maximize")
+            select_best = min if direction == "minimize" else max
+            best = select_best(complete, key=lambda record: record["value"]) if complete else None
             db.executemany("""INSERT INTO hpo_trial_records VALUES(?,?,?) ON CONFLICT(run_id,number)
                               DO UPDATE SET record_json=excluded.record_json""",
                            [(run_id, record["number"], json.dumps(record, ensure_ascii=False, allow_nan=False)) for record in records])

@@ -79,6 +79,15 @@ def test_idempotency_returns_original_run_and_rejects_changed_plan():
     store.cancel(first["run_id"])
     assert store.submit(plan, "same-request")["status"] == "CANCELLED"
 
+    newer = store.submit(plan, "second-request")
+    first_id, newer_id = first["run_id"].split("_"), newer["run_id"].split("_")
+    assert first_id[1] == "000001" and newer_id[1] == "000002"
+    assert first_id[2] == datetime.fromisoformat(first["created_at"]).strftime("%Y%m%dT%H%M%SZ")
+    assert len(first_id[3]) == 8
+    assert store.folder(first["run_id"]).is_dir()
+    assert store.folder("run_" + "a" * 32).name == "run_" + "a" * 32
+    assert newer["dataset_name"] == store.record(plan.dataset_id)["original_filename"]
+
 
 def test_cooperative_cancel_and_resume_preserve_history_and_total_budget():
     settings, store, plan = setup_run(5, ("LogisticRegression", "RandomForestClassifier"))

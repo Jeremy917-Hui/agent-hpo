@@ -51,7 +51,8 @@ def test_baseline_artifacts_reload_events_resources_and_reproducibility():
         assert len(predictions) == 60
         test_predictions = [row["prediction"] for row in predictions if row["partition"] == "test"]
         assert test_predictions == model.predict(prepared.test.features).tolist()
-    assert len(list(csv.DictReader((folder / "metrics.csv").open(encoding="utf-8")))) == 20
+    metric_rows = list(csv.DictReader((folder / "metrics.csv").open(encoding="utf-8")))
+    assert len(metric_rows) == 24 and any(row["metric"] == "average_precision" for row in metric_rows)
     events = [json.loads(line) for line in (folder / "events.jsonl").read_text(encoding="utf-8").splitlines()]
     assert events[0]["event"] == "baseline_created" and events[-1]["event"] == "baseline_completed"
     assert len([event for event in events if event["event"] == "fit_completed"]) == 2

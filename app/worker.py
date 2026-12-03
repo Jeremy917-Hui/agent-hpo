@@ -1,8 +1,4 @@
-"""One persistent local process pulls Runs and calls Study.optimize sequentially.
-
-SQLite app metadata arbitrates one local slot. This is not distributed leasing;
-PostgreSQL quotas/heartbeat/recovery are deferred to M7.
-"""
+"""One local coordinator pulls Runs and delegates PostgreSQL Trials to Worker processes."""
 
 import os
 import subprocess
@@ -12,6 +8,11 @@ from uuid import uuid4
 
 from app.config import SOURCE_ROOT, Settings
 from app.runs import RunStore
+
+
+def keep_queue_running(settings, store):
+    if store.active_worker() is None and store.has_queued():
+        ensure_worker(settings)
 
 
 def ensure_worker(settings):
@@ -24,8 +25,10 @@ def ensure_worker(settings):
     environment = {**os.environ, "PROJECT_ROOT": str(settings.project_root), "DATA_DIR": str(settings.data_dir),
                    "LOG_DIR": str(settings.log_dir), "TEMP": str(settings.tmp_dir), "TMP": str(settings.tmp_dir),
                    "PYTHONIOENCODING": "utf-8", "PYTHONPATH": str(SOURCE_ROOT) + os.pathsep + os.environ.get("PYTHONPATH", ""),
+                   "HPO_APP_DATABASE_URL": settings.app_database_url, "HPO_OPTUNA_STORAGE_URL": settings.optuna_storage_url,
+                   "HPO_LOCAL_WORKERS": str(settings.worker_count),
                    "MIN_FREE_DISK_GIB": str(settings.min_free_disk_gib)}
-    for secret in ("QWEN_API_KEY", "HPO_OPERATOR_TOKEN", "HPO_VIEWER_TOKEN"):
+    for secret in ("LLM_API_KEY", "QWEN_API_KEY", "HPO_OPERATOR_TOKEN", "HPO_VIEWER_TOKEN"):
         environment.pop(secret, None)
     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         environment[name] = "1"

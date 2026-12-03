@@ -8,9 +8,9 @@ W14-A 关注 Agent Loop、ReAct、MCP 和 Tool Runtime。首轮使用 Iris、逻
 
 ## 当前基线
 
-已接通 Iris 导入、Agent 规划、MCP、鉴权审批、异步 Worker、进度、结果和报告接口。Windows 用固定回复与真实 MCP 完成了验收。
+已接通 Iris 导入、Agent 规划、MCP、鉴权审批、异步 Worker、进度、结果和报告接口。Windows 用固定回复与真实 MCP 完成 8 Trial 全链路。另已用本机配置的真实 DeepSeek 完成 Iris MCP 规划。
 
-仍待完成：真实 Qwen API Key 云端验收、多 Worker、PostgreSQL 共享存储、跨节点心跳及完整故障恢复、正式性能/可靠性实验、另外三类机器学习任务。PyTorch 只有抽象扩展位置，没有训练能力。B 的实现与交接说明见 [docs/agent-mcp.md](docs/agent-mcp.md)；模拟模型轨迹不能写成真实 Qwen 调用证据。
+后续工作包括 MLflow Tracking、审批策略与 Skill 开关、多 Worker、PostgreSQL、跨节点心跳与故障恢复、正式性能/可靠性实验，以及回归、聚类、降维。PyTorch 保留适配器扩展位置。当前架构和实验指标见 [完整项目开发说明书 V2.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V2.0.md)。
 
 当前多个 Run 是由单 Worker 顺序处理，不是同一 Study 上多个 Worker 并行；请勿把开发验收结果写成分布式实验结论。
 
