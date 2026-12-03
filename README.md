@@ -44,6 +44,8 @@ mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///E:/agen
 
 矩池云使用 MatPool Desktop 的本机 MCP 服务。先登录客户端，在偏好设置开启 MCP 并保留只读模式。在项目 `.env` 加 `HPO_MATPOOL_MCP_ENABLED=1` 后重启，输入本地操作令牌，再到「外部服务」发现并调用资源查询。第一版固定连接 `127.0.0.1:9033/mcp`。没有只读标注时，可通过 `HPO_MATPOOL_RESOURCE_TOOLS` 填写人工核实的查询工具名，以逗号分隔。[矩池云客户端官方说明](https://www.matpool.com/supports/use-matpool-desktop)
 
+需要验证已租实例的 SSH 时，在「矩池云算力 → 已租实例的 SSH 连接」选择运行中的实例。该入口经操作令牌授权，使用客户端开放的终端工具完成认证和会话清理。实例密码仍由矩池云客户端保管。具体步骤见[矩池云实例的 SSH 验证](docs/postgresql.md#矩池云实例的-ssh-验证)。
+
 ## 环境与启动
 
 Python 3.11.4，虚拟环境位于 `E:\agent-hpo\.venv`。现有 Python 无需重装。Node.js、Docker、PostgreSQL 不是 M0/M1 的运行条件。

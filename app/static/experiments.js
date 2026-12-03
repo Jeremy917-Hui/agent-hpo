@@ -420,6 +420,7 @@ api("/api/experiments/capabilities").then(flags => {
   byId("approval-limit").textContent = `关闭后，至多 ${flags.automatic_max_trials} 个 Trial 的低风险本地 CPU 方案自动提交。`;
   if (!flags.matpool_enabled) {
     byId("matpool-discover").disabled = true;
+    byId("ssh-discover").disabled = true;
     byId("market-refresh").disabled = true;
     message("market-status", "尚未连接矩池云。请确认客户端的只读 MCP 已开启。");
     message("matpool-message", "尚未启用。可在矩池云客户端开启只读 MCP 后连接。");
@@ -599,3 +600,62 @@ byId("market-category").addEventListener("change", () => {
   if (byId("operator-token").value.trim()) loadMarket();
 });
 for (const id of ["market-region", "market-model", "market-in-stock"]) byId(id).addEventListener("change", renderMarket);
+
+let sshInstances = [];
+let expectedSshFingerprint = null;
+
+function showSshInstance() {
+  expectedSshFingerprint = null;
+  byId("ssh-trust").hidden = true;
+  byId("ssh-fingerprint").value = "";
+  const selected = sshInstances.find(item => String(item.instance_id) === byId("ssh-instance").value);
+  const ssh = selected?.ssh;
+  message("ssh-address", ssh ? `SSH · ${ssh.username ? ssh.username + "@" : ""}${ssh.host}:${ssh.port}` : "");
+}
+
+byId("ssh-instance").addEventListener("change", () => {
+  showSshInstance();
+  message("ssh-message", "");
+});
+
+byId("ssh-discover").addEventListener("click", event => perform(event.currentTarget, "ssh-message", async () => {
+  byId("ssh-instance").hidden = true;
+  byId("ssh-check").hidden = true;
+  sshInstances = [];
+  showSshInstance();
+  message("ssh-message", "正在查询已租实例…");
+  const result = await api("/api/matpool/ssh/instances", {headers: operatorHeaders()});
+  sshInstances = result.instances;
+  byId("ssh-instance").replaceChildren(...sshInstances.map(item =>
+    new Option(item.name ? `${item.name} · ${item.instance_id}` : `实例 ${item.instance_id}`, item.instance_id)));
+  byId("ssh-instance").hidden = !sshInstances.length;
+  byId("ssh-check").hidden = !sshInstances.length || !result.can_check;
+  showSshInstance();
+  message("ssh-message", !sshInstances.length ? "当前账号没有运行中的实例。"
+    : result.can_check ? "请选择实例并验证 SSH。" : "已读取实例。矩池云客户端尚未开放 SSH 终端工具。");
+}));
+
+byId("ssh-check").addEventListener("click", event => perform(event.currentTarget, "ssh-message", async () => {
+  const selected = byId("ssh-instance").value;
+  if (!selected) return;
+  const fingerprint = byId("ssh-fingerprint").value.trim();
+  if (expectedSshFingerprint && fingerprint !== expectedSshFingerprint) {
+    throw new Error("请先在矩池云客户端核对主机密钥，再输入与提示一致的指纹。");
+  }
+  message("ssh-message", "正在验证 SSH 登录…");
+  const result = await api("/api/matpool/ssh/check", {
+    method: "POST", headers: operatorHeaders(), body: JSON.stringify({
+      instance_id: Number(selected), ...(fingerprint ? {trusted_fingerprint: fingerprint} : {}),
+    }),
+  });
+  if (selected !== byId("ssh-instance").value) return;
+  if (result.status === "trust_required") {
+    expectedSshFingerprint = result.fingerprint;
+    byId("ssh-trust").hidden = false;
+    message("ssh-message", `首次连接，请在矩池云客户端核对指纹 ${result.fingerprint}。`);
+    byId("ssh-fingerprint").focus();
+    return;
+  }
+  showSshInstance();
+  message("ssh-message", "SSH 验证通过，测试会话已关闭。");
+}));
