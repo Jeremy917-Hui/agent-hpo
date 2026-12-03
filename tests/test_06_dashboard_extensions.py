@@ -129,3 +129,81 @@ def test_matpool_requires_operator_and_keeps_writes_out(monkeypatch):
         server.should_exit = True
         thread.join(10)
         listener.close()
+
+
+def test_matpool_ssh_uses_operator_selected_instance_and_hides_session_credentials(monkeypatch):
+    mock = MCPServer("Synthetic MatPool SSH bridge")
+    calls = []
+    fingerprint = "SHA256:" + "A" * 43
+
+    class Instances(BaseModel):
+        code: int = 0
+        userNodes: list[dict]
+
+    class Terminal(BaseModel):
+        sessionId: str = ""
+        fingerprint: str | None = None
+        password: str = "terminal-response-secret"
+
+    @mock.tool(annotations=ToolAnnotations(read_only_hint=True))
+    def instance_list(statuses: str, perPage: int) -> Instances:
+        assert statuses == "2" and perPage == 100
+        return Instances(userNodes=[{
+            "status": 2, "desc": {"name": "CPU benchmark"}, "password": "instance-password-secret",
+            "node": {"id": 57, "ports": [{"protocol": 1, "url": "ssh://root:uri-secret@ssh.example.test:4522"}]},
+        }, {"status": 4, "node": {"id": 81}}])
+
+    @mock.tool(annotations=ToolAnnotations(read_only_hint=False))
+    def terminal_open(id: int, trustedFingerprint: str | None = None) -> Terminal:
+        calls.append(("open", id, trustedFingerprint))
+        if trustedFingerprint is None:
+            return Terminal(fingerprint=fingerprint)
+        assert trustedFingerprint == fingerprint
+        return Terminal(sessionId="opaque-terminal-session")
+
+    @mock.tool(annotations=ToolAnnotations(read_only_hint=False))
+    def terminal_close(sessionId: str) -> bool:
+        calls.append(("close", sessionId))
+        return True
+
+    @mock.tool(annotations=ToolAnnotations(read_only_hint=False))
+    def terminal_write(sessionId: str, data: str) -> bool:
+        raise AssertionError("SSH status check must never send remote commands")
+
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    port = listener.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(mock.streamable_http_app(json_response=True, stateless_http=True), log_level="warning"))
+    thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+    thread.start()
+    try:
+        deadline = time.monotonic() + 8
+        while not server.started and time.monotonic() < deadline:
+            time.sleep(.05)
+        assert server.started
+        monkeypatch.setattr("app.matpool.MCP_URL", f"http://127.0.0.1:{port}/mcp")
+        settings = isolated_settings(operator_token="test-operator", matpool_enabled=True)
+        with TestClient(create_app(settings)) as client:
+            base = "/api/matpool/ssh"
+            assert client.get(base + "/instances").status_code == 401
+            assert client.post(base + "/check", json={"instance_id": 57}).status_code == 401
+            listed = client.get(base + "/instances", headers=HEADERS).raise_for_status().json()
+            assert listed == {"instances": [{"instance_id": 57, "name": "CPU benchmark",
+                                              "ssh": {"host": "ssh.example.test", "port": 4522, "username": "root"}}],
+                              "can_check": True}
+            denied = client.post(base + "/check", headers=HEADERS, json={"instance_id": 81})
+            assert denied.status_code == 404 and calls == []
+            readonly = client.post("/api/matpool/query", headers=HEADERS, json={"tool": "terminal_open", "arguments": {"id": 57}})
+            assert readonly.status_code == 403 and calls == []
+            challenge = client.post(base + "/check", headers=HEADERS, json={"instance_id": 57}).raise_for_status().json()
+            assert challenge["status"] == "trust_required" and challenge["fingerprint"] == fingerprint
+            assert calls == [("open", 57, None)]
+            verified = client.post(base + "/check", headers=HEADERS,
+                                   json={"instance_id": 57, "trusted_fingerprint": fingerprint}).raise_for_status()
+            assert verified.json() == {"status": "verified", "instance": listed["instances"][0]}
+            assert calls == [("open", 57, None), ("open", 57, fingerprint), ("close", "opaque-terminal-session")]
+            assert "secret" not in verified.text and "opaque-terminal-session" not in verified.text
+    finally:
+        server.should_exit = True
+        thread.join(10)
+        listener.close()

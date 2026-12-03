@@ -26,6 +26,18 @@ powershell -ExecutionPolicy Bypass -File .\scripts\01_start.ps1
 - 遇到 PostgreSQL 暂时断连时，协调进程退出并保留自己的数据库席位。后端恢复连接后核对退出的协调进程，将同一 Run 放回队列。新协调进程沿用原 Study，保留已入账结果，待核对的失败 Trial 仍占用原预算。实验使用两个独立测试数据库，并在它们的连接路径上注入故障。见[课程对照实验](course-experiments.md)。
 - 当前已支持单机上的独立进程并发。跨设备运行仍需远端 Worker 通道、认证和数据/产物路径映射。
 
+### 矩池云实例的 SSH 验证
+
+先在矩池云客户端租用实例并等到状态为运行中。打开 Dashboard，填入本地操作令牌，在「矩池云算力 → 已租实例的 SSH 连接」读取实例，选择实例后验证 SSH。后端通过 `instance_list` 核对实例属于当前账号且处于运行中，再调用矩池云的 `terminal_open`，成功后用 `terminal_close` 关闭本次验证会话。这个入口只操作自己创建的测试会话。
+
+当前客户端的实例查询会移除原始凭据。SSH 连接由矩池云客户端使用本地凭据完成，API 返回验证状态及实例基本信息。Dashboard 可以展示 MCP 返回且能解析的 SSH 地址和端口。客户端如要求人工确认主机密钥，请先在客户端核对指纹，再输入已确认的指纹。SSH 可用之后，云端部署与跨主机 Worker 仍是独立步骤。
+
+开发接口为 `GET /api/matpool/ssh/instances` 和 `POST /api/matpool/ssh/check`，均需操作令牌。复现测试使用模拟实例和会话，覆盖凭据不进入 HTTP 响应、停机实例拦截、指纹确认及会话关闭。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider tests/test_06_dashboard_extensions.py -k matpool
+```
+
 可使用独立的 PostgreSQL 测试数据库设置 `HPO_TEST_APP_DATABASE_URL` 和 `HPO_TEST_OPTUNA_STORAGE_URL`，运行 `pytest -q -s tests/test_08_postgres.py`。该组功能验收验证并发、预算和恢复。固定负载实验给出实际速度和内存观测，见[课程对照实验](course-experiments.md)。
 
 本机 PostgreSQL 17.12 验收通过 1、2、4、8 个 Worker 的 12-Trial 用例。2、4、8 个 Worker 的 Trial 时间区间实际重叠。4-Worker 用例强制结束一个进程后，Study 最终记录 11 个完成、1 个失败，预算保持 12。取消用例验证了取消后的 Trial 状态。历史数据迁移逐项核对 3 个数据集、2 个 Run、11 条 Trial 记录和 2 个 Optuna Study。

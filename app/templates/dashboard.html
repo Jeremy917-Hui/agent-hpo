@@ -5,7 +5,7 @@
   <title>HPO Agent · 本地实验台</title>
   <link rel="stylesheet" href="/static/dashboard.css?v=5">
   <script src="/static/dashboard.js?v=7" defer></script>
-  <script src="/static/experiments.js?v=9" defer></script>
+  <script src="/static/experiments.js?v=10" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -151,6 +151,19 @@
         <label class="toggle"><input type="checkbox" id="market-in-stock">仅显示有库存</label>
       </div>
       <p id="market-status" class="notice" role="status"></p><div id="market-results" class="market-list"></div>
+      <details class="market-advanced"><summary>已租实例的 SSH 连接</summary>
+        <p class="muted">通过矩池云客户端验证登录。客户端保管登录凭据，验证结束即关闭测试会话。</p>
+        <div class="stack">
+          <button type="button" class="secondary" id="ssh-discover">读取运行中的实例</button>
+          <select id="ssh-instance" aria-label="运行中的矩池云实例" hidden></select>
+          <button type="button" class="secondary" id="ssh-check" hidden>验证 SSH</button>
+        </div>
+        <p id="ssh-address" class="muted"></p>
+        <p id="ssh-message" class="notice" role="status" aria-live="polite"></p>
+        <label id="ssh-trust" hidden>在矩池云客户端核对后，输入你确认信任的指纹
+          <input id="ssh-fingerprint" type="text" autocomplete="off" spellcheck="false" placeholder="SHA256:…">
+        </label>
+      </details>
       <details class="market-advanced"><summary>其他只读查询</summary>
       <p><button type="button" class="secondary" id="matpool-discover">查找更多工具</button></p>
       <p id="matpool-message" class="notice" role="status"></p>
