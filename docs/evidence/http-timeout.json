@@ -1,0 +1,31 @@
+{
+  "dataset": "Iris",
+  "planning_mode": "scripted",
+  "mcp_transport": "stdio",
+  "tool_calls": 5,
+  "response_fault": "HTTP proxy withheld first response after backend commit",
+  "permissions": {
+    "missing_token": 401,
+    "viewer_token": 403,
+    "runs_before_approval": 0
+  },
+  "initial_committed_run": "run_000001_20261203T111657Z_3110a1b3",
+  "retry_run": "run_000001_20261203T111657Z_3110a1b3",
+  "changed_plan_status": 409,
+  "changed_plan_code": "IDEMPOTENCY_CONFLICT",
+  "run_id": "run_000001_20261203T111657Z_3110a1b3",
+  "runs_created": 1,
+  "state": "COMPLETED",
+  "trial_states": {
+    "COMPLETE": 8
+  },
+  "worker_events": {
+    "run_started": 1,
+    "data_prepared": 1,
+    "trial_started": 8,
+    "fit_started": 10,
+    "fit_completed": 10,
+    "trial_finished": 8,
+    "run_completed": 1
+  }
+}

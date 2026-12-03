@@ -338,4 +338,4 @@ Worker 只接收经验证的 Run 配置，解析 Registry，再调用适配器�
 2. **故障与重试。** 在审批后的提交链路注入“Run 已写入、响应延迟到客户端超时”。同键同方案重试应取回原 Run ID，数据库和 Worker 事件应能核对创建数量及执行轨迹。同键改方案应返回冲突。报告注明故障发生在哪个接口，MCP 工具调用和提交链路各自的表现按实际测量记录。
 3. **性能。** 对同一只读工具比较直接调用与 MCP 调用，统计延迟和成功率，单独记录 Qwen 推理耗时。多 Worker 阶段用固定 Trial 配置和中等规模的公开分类数据测吞吐与加速比，计划规模为 1/2/4/8，实际范围和报告结论由预实验及资源决定。
 
-Iris 单 Worker 和审批重试已作为功能验收运行。正式实验分为工具调用可靠性、故障恢复、多 Worker 性能、审批与权限四组，Skill ON/OFF 为扩展。详细对照、基线和指标见 [完整项目开发说明书 V2.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V2.0.md)。
+Iris 单 Worker 和审批重试的结果见[本机功能验收](docs/acceptance.md)。MCP 调用、权限、PostgreSQL 故障与 Worker 并行的测量记录、图表和复现命令见[课程对照实验](docs/course-experiments.md)。Skill ON/OFF 是扩展实验。完整设计见[说明书 V2.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V2.0.md)。
