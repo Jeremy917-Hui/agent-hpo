@@ -12,6 +12,15 @@ DATABASE_ERRORS = (sqlite3.Error,) + ((psycopg.Error,) if psycopg else ())
 APP_WRITE_LOCK = 718025731
 
 
+def postgres_disconnected(error):
+    # Optuna and SQLAlchemy wrap driver failures with explicit causes.
+    while error is not None:
+        if psycopg and isinstance(error, (psycopg.OperationalError, psycopg.InterfaceError)):
+            return error.sqlstate is None or error.sqlstate.startswith("08") or error.sqlstate in {"57P01", "57P02", "57P03"}
+        error = error.__cause__
+    return False
+
+
 class PostgresRow(dict):
     def __getitem__(self, key):
         if isinstance(key, int):

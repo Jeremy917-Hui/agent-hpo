@@ -7,6 +7,7 @@ import time
 from uuid import uuid4
 
 from app.config import SOURCE_ROOT, Settings
+from app.db import postgres_disconnected
 from app.runs import RunStore
 
 
@@ -46,6 +47,7 @@ def worker_loop(settings):
     worker_id = store.register_worker()
     if worker_id is None:
         return 0  # A concurrent launcher lost the single-slot race. It never trains.
+    interrupted = False
     try:
         # Import native numerical/Optuna libraries only after owning the local slot.
         import optuna
@@ -59,8 +61,15 @@ def worker_loop(settings):
                 execute_run(settings, run_id, worker_id)
             else:
                 time.sleep(0.5)
+    except Exception as error:
+        if settings.app_database_url and postgres_disconnected(error):
+            # Preserve the dead coordinator's slot for the supervisor to requeue its Run.
+            interrupted = True
+            return 1
+        raise
     finally:
-        store.release_worker(worker_id)
+        if not interrupted:
+            store.release_worker(worker_id)
 
 
 if __name__ == "__main__":

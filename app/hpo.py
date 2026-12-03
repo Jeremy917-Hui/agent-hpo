@@ -13,6 +13,7 @@ import optuna
 from optuna.trial import TrialState
 
 from app.baseline import load_dataset, write_json
+from app.db import postgres_disconnected
 from app.models.base import ModelError, TaskType
 from app.models.registry import get_adapter, get_model_spec, spec_snapshot_matches, validate_model_params
 from app.runs import RunPlan, RunStore
@@ -101,6 +102,8 @@ class Objective:
                 raise ModelError("UNDEFINED_OBJECTIVE", result.metric_notes.get(self.plan.metric, "当前验证分区的目标指标不可计算。"))
             return value
         except Exception as error:
+            if self.store.settings.app_database_url and postgres_disconnected(error):
+                raise
             public = {"code": getattr(error, "code", type(error).__name__),
                       "message": str(error) if isinstance(error, ModelError) else "模型训练或验证失败。"}
             trial.set_user_attr("error", public)
@@ -155,9 +158,12 @@ def execute_run(settings, run_id, worker_id, after_trial=None):
         parallel = bool(settings.app_database_url and after_trial is None)
         if not parallel and any(trial.state == TrialState.RUNNING for trial in trials):
             raise ModelError("TRIAL_RECOVERY_REQUIRED", "存在结果未确定的 RUNNING Trial，M3 不自动重放；保留现场供后续恢复。")
-        if not trials:
-            # Each selected model gets one project-default baseline within the same quota.
+        if all(trial.state == TrialState.WAITING for trial in trials):
+            # Reconcile a partially enqueued baseline batch before any worker claims it.
+            enqueued = {trial.user_attrs.get("model_name") for trial in trials if trial.user_attrs.get("is_baseline")}
             for name in plan.models:
+                if name in enqueued:
+                    continue
                 defaults = validate_model_params(name, plan.fixed_parameters.get(name, {}))
                 parameters = {"model_name": name, **{name + "." + key: value for key, value in defaults.items()
                                if key not in plan.fixed_parameters.get(name, {})}}
@@ -239,6 +245,9 @@ def execute_run(settings, run_id, worker_id, after_trial=None):
         events.emit("run_" + store.get(run_id)["status"].lower(),
                     {"best_trial": best.number, "sampled_peak_rss_bytes": monitor.peak_rss_bytes})
     except Exception as error:
+        if settings.app_database_url and postgres_disconnected(error):
+            events.emit("run_storage_interrupted", {"error_type": type(error).__name__})
+            raise
         public = {"code": getattr(error, "code", type(error).__name__),
                   "message": str(error) if isinstance(error, ModelError) else "Run 执行失败，详见 Worker 日志。"}
         events.emit("run_failed", public)

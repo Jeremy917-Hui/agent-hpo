@@ -45,9 +45,11 @@ def main():
     settings = Settings(root, root / "data", root / "logs")
     settings.prepare()
     token = uuid4().hex
+    viewer = uuid4().hex
     environment = {
         **os.environ, "PROJECT_ROOT": str(root), "DATA_DIR": str(settings.data_dir),
         "LOG_DIR": str(settings.log_dir), "HPO_OPERATOR_TOKEN": token,
+        "HPO_VIEWER_TOKEN": viewer,
         "HPO_APP_DATABASE_URL": "", "HPO_OPTUNA_STORAGE_URL": "", "HPO_LOCAL_WORKERS": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
@@ -63,7 +65,10 @@ def main():
         with httpx.Client(base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=30) as client:
             health = wait_for(lambda: client.get("/health"), lambda response: response.is_success, 25).json()
             assert health["milestone"] == 6
-            assert client.post("/api/experiments/demo-dataset").status_code == 401
+            permissions = {"missing_token": client.post("/api/experiments/demo-dataset").status_code,
+                           "viewer_token": client.post("/api/experiments/demo-dataset",
+                                                       headers={"Authorization": "Bearer " + viewer}).status_code}
+            assert permissions == {"missing_token": 401, "viewer_token": 403}
             headers = {"Authorization": "Bearer " + token}
             dataset_id = client.post("/api/experiments/demo-dataset", headers=headers).raise_for_status().json()["dataset_id"]
             planning = client.post("/api/experiments/plans", headers=headers, json={
@@ -71,6 +76,7 @@ def main():
             }).raise_for_status().json()
             assert planning["status"] == "PLAN_READY", planning
             assert client.get("/api/runs").json()["runs"] == []
+            permissions["runs_before_approval"] = 0
             draft = planning["approval"]
             url = "/api/experiments/plans/" + draft["plan_id"] + "/approve"
             key = {**headers, "Idempotency-Key": uuid4().hex}
@@ -114,6 +120,14 @@ def main():
                     proxy.shutdown()
                     serving.join(5)
 
+            changed = client.post("/api/experiments/plans", headers=headers, json={
+                "dataset_id": dataset_id, "message": DEMO_MESSAGE, "mode": "scripted", "iteration_limit": 2,
+            }).raise_for_status().json()["approval"]
+            conflict = client.post(f"/api/experiments/plans/{changed['plan_id']}/approve", headers=key,
+                                   json={"version": changed["version"], "plan_hash": changed["plan_hash"]})
+            assert conflict.status_code == 409 and conflict.json()["error"]["code"] == "IDEMPOTENCY_CONFLICT"
+            assert len(client.get("/api/runs").json()["runs"]) == 1
+
             run = wait_for(
                 lambda: client.get(f"/api/runs/{run_id}").raise_for_status().json(),
                 lambda record: record["status"] in {"COMPLETED", "FAILED", "CANCELLED"}, 45,
@@ -126,6 +140,10 @@ def main():
                 "dataset": "Iris", "dataset_id": dataset_id, "planning_mode": "scripted",
                 "mcp_transport": "stdio", "tool_calls": planning["tool_calls"], "trace": planning["trace"],
                 "response_fault": "HTTP proxy withheld first response after backend commit",
+                "permissions": permissions, "initial_committed_run": observed["run_id"],
+                "retry_run": retried["run_id"], "changed_plan_status": conflict.status_code,
+                "changed_plan_code": conflict.json()["error"]["code"],
+                "worker_events_file": "runs/" + run_id + "/events.jsonl",
                 "run_id": run_id, "runs_created": 1, "state": run["status"],
                 "trials": trials, "report": report,
             }

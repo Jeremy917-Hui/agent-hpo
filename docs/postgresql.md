@@ -20,11 +20,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\01_start.ps1
 
 ## 并发与恢复
 
-- 本地协调进程按 Run 顺序取出队列项，准备数据分区并创建或恢复 Optuna Study。各独立 Trial Worker 在同一 Study 拉取任务，每个 Worker 内部的模型计算线程为 1。
+- 本地协调进程按 Run 顺序取出队列项，准备数据分区并创建或恢复 Optuna Study。各独立 Trial Worker 在同一 Study 拉取任务，共用本机 CPU 和内存。每个进程同时执行一个 Trial，方案默认使用单线程模型计算。Dashboard 的 Worker 上限是实际可启动的并发额度，训练中的进程数会随状态变化。
 - 申领时持有按 Run 隔离的 PostgreSQL 事务锁。在同一持锁区核对已消耗的全局预算、取得唯一 Trial 并登记 Worker。Trial 的训练和评价在事务外并发运行。默认基线、失败和剪枝都占用 Run 提交的配额。
 - Worker 每两秒写心跳。协调进程发现进程退出或心跳过期后，将未确认结果的 Trial 标记为失败，再分配预算中剩余的 Trial。过期 Worker 的迟到结果无法提交。若协调进程退出，后端可让同一 Run 重新入队并核对已记账 Trial。
+- 遇到 PostgreSQL 暂时断连时，协调进程退出并保留自己的数据库席位。后端恢复连接后核对退出的协调进程，将同一 Run 放回队列。新协调进程沿用原 Study，保留已入账结果，待核对的失败 Trial 仍占用原预算。实验使用两个独立测试数据库，并在它们的连接路径上注入故障。见[课程对照实验](course-experiments.md)。
 - 当前已支持单机上的独立进程并发。跨设备运行仍需远端 Worker 通道、认证和数据/产物路径映射。
 
-可使用独立的 PostgreSQL 测试数据库设置 `HPO_TEST_APP_DATABASE_URL` 和 `HPO_TEST_OPTUNA_STORAGE_URL`，运行 `pytest -q -s tests/test_08_postgres.py`。功能验收验证预算、同时执行和 Worker 恢复，正式加速比需要另行固定数据规模和参数测量。
+可使用独立的 PostgreSQL 测试数据库设置 `HPO_TEST_APP_DATABASE_URL` 和 `HPO_TEST_OPTUNA_STORAGE_URL`，运行 `pytest -q -s tests/test_08_postgres.py`。该组功能验收验证并发、预算和恢复。固定负载实验给出实际速度和内存观测，见[课程对照实验](course-experiments.md)。
 
 本机 PostgreSQL 17.12 验收通过 1、2、4、8 个 Worker 的 12-Trial 用例。2、4、8 个 Worker 的 Trial 时间区间实际重叠。4-Worker 用例强制结束一个进程后，Study 最终记录 11 个完成、1 个失败，预算保持 12。取消用例验证了取消后的 Trial 状态。历史数据迁移逐项核对 3 个数据集、2 个 Run、11 条 Trial 记录和 2 个 Optuna Study。

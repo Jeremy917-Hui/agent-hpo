@@ -215,7 +215,8 @@ async function loadRuntime() {
   try {
     const state = await api("/api/experiments/runtime");
     const worker = state.active_worker;
-    message("runtime-status", `${state.storage} · ${state.worker_limit} 个 Worker ${worker ? "· " + (workerLabels[worker.state] || worker.state) : "· 等待实验"}`);
+    const trainers = state.storage === "PostgreSQL" ? state.trial_workers.filter(item => item.state === "BUSY").length : Number(worker?.state === "BUSY");
+    message("runtime-status", `${state.storage} · Worker 上限 ${state.worker_limit} · ${trainers} 正在训练${worker ? "" : " · 等待实验"}`);
   } catch (error) { message("runtime-status", error.message, true); }
 }
 

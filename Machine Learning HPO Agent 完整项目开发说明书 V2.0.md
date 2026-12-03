@@ -18,9 +18,9 @@
 |---|---|---|
 | M0–M2 | Windows venv、FastAPI、Dashboard、CSV 上传与预览、SQLite 数据集索引、四类任务共 16 个 sklearn 白名单模型 | PyTorch 保留适配器扩展位置 |
 | M3 | 独立本地 Worker、Optuna、异步 Run ID、状态、Trial、结果和协作式取消。当前每个 Run 关联一个 Study | 持久化 Run–Study 的一对多关联，每个模型独立参数空间 |
-| M4 | 自定义 ReAct、MCP stdio 的四个只读规划工具、schema 和工具日志、有界超时及重试。Windows 上已用真实 DeepSeek + MCP 生成 Iris 待审批方案 | 正式的 MCP 延迟比较和多场景工具可靠性实验 |
-| M5–M6 主流程 | 本地操作令牌、版本与指纹、同键提交、进度/Trial/结果汇总。已增加审批策略、版本化 Skill、Study/Worker 和审批视图、MLflow 手动同步 | 正式对照实验与模型解读的云端实调 |
-| M7–M8 | PostgreSQL App/Optuna 双库、本地多 Trial Worker、全局预算、心跳与故障后的配额核对、MatPool Desktop 只读主机市场 | 跨机器 Worker、分模型 Study 和正式扩展性实验 |
+| M4 | 自定义 ReAct、MCP stdio 的五个只读规划工具、schema 和工具日志、有界超时及重试。真实 DeepSeek + MCP 规划、直接与 MCP 热调用、冷启动和参数错误已测量 | 扩大任务和故障情景 |
+| M5–M6 主流程 | 本地操作令牌、版本与指纹、同键提交、进度和报告、Skill、MLflow 导出。已验证未审批、权限不足、回包超时及同键改方案冲突 | 审批策略的用户干预成本和模型解读实调 |
+| M7–M8 | PostgreSQL App/Optuna 双库、本地多 Trial Worker、全局预算、心跳恢复、矩池云只读市场。本机 1/2/4/8 Worker 性能和训练进程退出、短时断连已验收 | 跨机器 Worker、分模型 Study 和远端执行 |
 
 项目提供可读 Run 编号和实验列表摘要。商用模型由部署环境配置，本机默认使用阿里云百炼 `deepseek-v4.1-flash-1017`。系统架构、模块职责和部署范围配有 [HTML 项目演示](docs/project-tour.html)。
 
@@ -134,7 +134,7 @@ MLflow Backend Store 可使用独立的 PostgreSQL 数据库。App、Optuna 与 
 
 ## 8. 课程实验与评价指标
 
-以下是待运行的正式实验。功能验收、受控故障注入、真实性能测量分别标注。每组先保存配置与预实验结果，再锁定重复次数、数据、种子、工作量、硬件/线程、版本、采样器和预算。安全策略减配仅在隔离环境或可替换的模拟工具中实施。
+下面保留课程实验设计。[课程对照实验](docs/course-experiments.md)汇总已执行的功能验收、受控故障注入和性能测量，包含复现命令和逐次记录。后续扩大实验时继续锁定数据、种子、工作量、线程数、版本、采样器和预算。安全策略减配实验使用隔离环境或可替换的模拟工具。
 
 | 正式实验 | 设计与对照 | 主要指标与证据 |
 |---|---|---|
