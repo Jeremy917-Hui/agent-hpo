@@ -106,7 +106,8 @@ async def create_plan(request: Request, data: PlanningInput, actor: Operator):
             raise ModelError("INVALID_FOLLOWUP", "请使用商用模型 API 继续既有实验轮次。")
         link, feedback = await run_in_threadpool(store.followup, data.parent_run_id, actor)
         constraints = feedback["constraints"]
-        if data.dataset_id != constraints["dataset_id"] or (task and task.value != constraints["task_type"]):
+        explicit_task = data.task_type if "task_type" in data.model_fields_set else None
+        if data.dataset_id != constraints["dataset_id"] or (explicit_task and explicit_task.value != constraints["task_type"]):
             raise ModelError("ROUND_COMPARISON_MISMATCH", "下一轮需要沿用原数据集和任务类型。")
         if dataset["target_column"] != constraints["target_column"]:
             raise ModelError("ROUND_COMPARISON_MISMATCH", "下一轮需要沿用原目标列。请恢复该目标列或开始新实验。")
