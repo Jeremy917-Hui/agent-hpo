@@ -16,7 +16,7 @@ from itertools import repeat
 from uuid import uuid4
 
 from app.config import Settings
-from app.datasets import DatasetStore
+from app.datasets import DatasetStore, read_header
 from app.models.base import DatasetInput, ExecutionConfig, ModelError, TaskType
 from app.models.registry import get_adapter, get_model_spec, validate_config
 from app.telemetry import EventLog, ResourceMonitor, utc_now
@@ -37,8 +37,8 @@ def load_dataset(store: DatasetStore, dataset_id: str, target_column: str | None
     if digest.hexdigest() != metadata["sha256"]:
         raise ModelError("DATASET_INTEGRITY_ERROR", "原始 CSV 已变化，与登记的 SHA256 不一致。")
     with path.open(encoding=metadata["encoding"], newline="") as source:
-        reader = csv.reader(source, strict=True)
-        columns = tuple(next(reader))
+        reader = csv.reader(source, delimiter=metadata.get("delimiter", ","), strict=True)
+        columns = tuple(read_header(reader))
         rows = tuple(tuple(row) for row in reader if row)
     return DatasetInput(columns, rows, target, task_type), metadata
 
@@ -63,8 +63,8 @@ def run_baseline(settings: Settings, dataset_id: str, target_column: str | None 
     task = specs[0].task_type
     configs = {spec.model_name: validate_config(spec.model_name, task,
                parameters.get(spec.model_name), execution=execution) for spec in specs}
-    if len({spec.framework for spec in specs}) != 1:
-        raise ModelError("MIXED_FRAMEWORK_BASELINE", "当前离线基线一次只比较同一框架的模型。")
+    if len({spec.adapter for spec in specs}) != 1:
+        raise ModelError("MIXED_FRAMEWORK_BASELINE", "当前离线基线一次只比较使用同一数据适配器的模型。")
     adapter = get_adapter(specs[0].framework)
     store = DatasetStore(settings)
     store.initialize()

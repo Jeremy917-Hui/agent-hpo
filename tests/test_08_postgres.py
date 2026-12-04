@@ -1,8 +1,10 @@
 """Real PostgreSQL checks, enabled only with explicitly configured test databases."""
 
 import hashlib
+import json
 import os
 import time
+from collections import Counter
 from datetime import datetime
 
 import optuna
@@ -10,9 +12,11 @@ import psutil
 import pytest
 from sklearn.datasets import make_classification
 
+from app.models.registry import validate_model_params
 from app.runs import RunStore, build_plan
 from app.worker import ensure_worker
 from test_00_foundation import isolated_settings
+from test_03_baseline import ingest
 
 APP_URL = os.environ.get("HPO_TEST_APP_DATABASE_URL")
 OPTUNA_URL = os.environ.get("HPO_TEST_OPTUNA_STORAGE_URL")
@@ -44,7 +48,7 @@ def selected_plan(count):
     store.select_target(dataset, "target")
     plan = build_plan(settings, dataset, models=("RandomForestClassifier",), total_trials=12, metric="f1_macro",
                       fixed_parameters={"RandomForestClassifier": {"n_estimators": 150, "max_depth": 10,
-                                                                    "class_weight": None}})
+                                                                    "class_weight": None}}, early_stopping_patience=None)
     return settings, store, plan
 
 
@@ -87,6 +91,31 @@ def test_parallel_worker_allocation_and_recovery(count, fault):
         if fault:
             assert any(row["state"] == "LOST" for row in store.trial_workers(run_id))
         print(f"workers={count} trials={len(records)} failed={run['failed_trials']} pid_fault={fault} run={run_id}")
+    finally:
+        store.stop_worker()
+        wait_for(lambda: store.active_worker() is None, timeout=15)
+
+
+def test_parallel_early_stopping_is_per_model():
+    settings = isolated_settings(app_database_url=APP_URL, optuna_storage_url=OPTUNA_URL, worker_count=2)
+    dataset_id = ingest(settings)
+    store = RunStore(settings)
+    store.initialize()
+    models = ("LogisticRegression", "RandomForestClassifier")
+    fixed = {name: validate_model_params(name) for name in models}
+    plan = build_plan(settings, dataset_id, models=models, trials_per_model=6, early_stopping_patience=2,
+                      fixed_parameters=fixed)
+    run_id = store.submit(plan)["run_id"]
+    ensure_worker(settings)
+    try:
+        run = wait_for(lambda: row if (row := store.get(run_id))["status"] in {"COMPLETED", "FAILED"} else None)
+        assert run["status"] == "COMPLETED", run["error"]
+        records = store.trial_records(run_id)
+        assert all(row["state"] == "COMPLETE" for row in records)
+        counts = Counter(row["model_name"] for row in records)
+        assert set(counts) == set(models) and all(3 <= count <= 4 for count in counts.values())
+        result = json.loads((store.folder(run_id) / run["results_path"]).read_text(encoding="utf-8"))
+        assert result["completion_reason"] == "EARLY_STOPPING" and set(result["early_stopped_models"]) == set(models)
     finally:
         store.stop_worker()
         wait_for(lambda: store.active_worker() is None, timeout=15)

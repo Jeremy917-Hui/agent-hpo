@@ -1,0 +1,705 @@
+{
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "physical_cores": 8,
+    "logical_cpus": 16,
+    "memory_gib": 15.31,
+    "python": "3.11.4",
+    "optuna": "5.1.0"
+  },
+  "mode": "bank",
+  "results": {
+    "source_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+    "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+    "rows": 45211,
+    "columns": 16,
+    "excluded_features": [
+      "duration"
+    ],
+    "metric": "average_precision",
+    "seed": 2021,
+    "fixed_parameters": {
+      "XGBClassifier": {
+        "n_estimators": 320,
+        "learning_rate": 0.08,
+        "max_depth": 9,
+        "colsample_bytree": 1.0,
+        "min_child_weight": 1.0,
+        "reg_lambda": 1.0
+      }
+    },
+    "trials": 16,
+    "cloud": null,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "xgboost-cpu": "3.2.0",
+      "lightgbm": "4.6.0"
+    },
+    "runs": [
+      {
+        "run_id": "run_000075_20261203T162331Z_91594e0b",
+        "study_name": "study_run_000075_20261203T162331Z_91594e0b",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:23:41.449432+00:00",
+            "finished_at": "2026-12-03T16:23:44.884582+00:00",
+            "fit_seconds": 2.338881599949673
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:23:44.953487+00:00",
+            "finished_at": "2026-12-03T16:23:47.782497+00:00",
+            "fit_seconds": 1.866802200092934
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:23:47.851627+00:00",
+            "finished_at": "2026-12-03T16:23:50.746475+00:00",
+            "fit_seconds": 1.8386646999279037
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:23:50.809034+00:00",
+            "finished_at": "2026-12-03T16:23:53.801055+00:00",
+            "fit_seconds": 1.9430426999460906
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:23:53.864742+00:00",
+            "finished_at": "2026-12-03T16:23:57.156550+00:00",
+            "fit_seconds": 2.2218449999345466
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:23:57.230251+00:00",
+            "finished_at": "2026-12-03T16:24:00.419263+00:00",
+            "fit_seconds": 2.0557021000422537
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:00.492040+00:00",
+            "finished_at": "2026-12-03T16:24:03.432462+00:00",
+            "fit_seconds": 1.9456925999838859
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:03.499006+00:00",
+            "finished_at": "2026-12-03T16:24:06.442241+00:00",
+            "fit_seconds": 1.9390916000120342
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:06.528470+00:00",
+            "finished_at": "2026-12-03T16:24:09.898221+00:00",
+            "fit_seconds": 2.2741314999293536
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:09.968915+00:00",
+            "finished_at": "2026-12-03T16:24:13.031134+00:00",
+            "fit_seconds": 2.042601600056514
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:13.102813+00:00",
+            "finished_at": "2026-12-03T16:24:16.255651+00:00",
+            "fit_seconds": 2.0637107000220567
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:16.328053+00:00",
+            "finished_at": "2026-12-03T16:24:19.413325+00:00",
+            "fit_seconds": 2.065915200044401
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:19.484301+00:00",
+            "finished_at": "2026-12-03T16:24:22.473162+00:00",
+            "fit_seconds": 1.8900647000409663
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:22.542074+00:00",
+            "finished_at": "2026-12-03T16:24:25.343932+00:00",
+            "fit_seconds": 1.8443051000358537
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:25.407177+00:00",
+            "finished_at": "2026-12-03T16:24:28.398840+00:00",
+            "fit_seconds": 2.011176399886608
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4b6d4365c2544b86be0d27720b878be5",
+            "started_at": "2026-12-03T16:24:28.530730+00:00",
+            "finished_at": "2026-12-03T16:24:31.359550+00:00",
+            "fit_seconds": 1.9251159999985248
+          }
+        ],
+        "block": 1,
+        "workers": 1,
+        "wall_seconds": 66.896,
+        "trial_span_seconds": 49.91,
+        "throughput": 0.2392,
+        "trial_count_by_worker": {
+          "trial_worker_4b6d4365c2544b86be0d27720b878be5": 16
+        },
+        "remote_worker_pids": [],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "test_ap": 0.4247638624228639,
+        "best_model": "XGBClassifier",
+        "study_sampler": {
+          "name": "TPESampler",
+          "seed": 2021,
+          "n_startup_trials": 5
+        }
+      },
+      {
+        "run_id": "run_000076_20261203T162440Z_f52b4382",
+        "study_name": "study_run_000076_20261203T162440Z_f52b4382",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7578fd1d18944d71821fa007aa340a01",
+            "started_at": "2026-12-03T16:24:51.035175+00:00",
+            "finished_at": "2026-12-03T16:24:54.794353+00:00",
+            "fit_seconds": 2.5575948000187054
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_780ab6b8799248bc9366a531a627f181",
+            "started_at": "2026-12-03T16:24:51.121739+00:00",
+            "finished_at": "2026-12-03T16:24:54.843753+00:00",
+            "fit_seconds": 2.5409984999569133
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7578fd1d18944d71821fa007aa340a01",
+            "started_at": "2026-12-03T16:24:54.877777+00:00",
+            "finished_at": "2026-12-03T16:24:58.629810+00:00",
+            "fit_seconds": 2.386722799972631
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_780ab6b8799248bc9366a531a627f181",
+            "started_at": "2026-12-03T16:24:54.926561+00:00",
+            "finished_at": "2026-12-03T16:24:58.659236+00:00",
+            "fit_seconds": 2.3529812999768183
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7578fd1d18944d71821fa007aa340a01",
+            "started_at": "2026-12-03T16:24:58.713523+00:00",
+            "finished_at": "2026-12-03T16:25:02.584653+00:00",
+            "fit_seconds": 2.647541300044395
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_780ab6b8799248bc9366a531a627f181",
+            "started_at": "2026-12-03T16:24:58.760554+00:00",
+            "finished_at": "2026-12-03T16:25:02.718331+00:00",
+            "fit_seconds": 2.6093807000434026
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7578fd1d18944d71821fa007aa340a01",
+            "started_at": "2026-12-03T16:25:02.673379+00:00",
+            "finished_at": "2026-12-03T16:25:06.442039+00:00",
+            "fit_seconds": 2.610432200017385
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_780ab6b8799248bc9366a531a627f181",
+            "started_at": "2026-12-03T16:25:02.815165+00:00",
+            "finished_at": "2026-12-03T16:25:06.608581+00:00",
+            "fit_seconds": 2.6828133000526577
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7578fd1d18944d71821fa007aa340a01",
+            "started_at": "2026-12-03T16:25:06.511655+00:00",
+            "finished_at": "2026-12-03T16:25:09.914860+00:00",
+            "fit_seconds": 2.237266100011766
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_780ab6b8799248bc9366a531a627f181",
+            "started_at": "2026-12-03T16:25:06.686655+00:00",
+            "finished_at": "2026-12-03T16:25:10.151517+00:00",
+            "fit_seconds": 2.3265041999984533
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7578fd1d18944d71821fa007aa340a01",
+            "started_at": "2026-12-03T16:25:09.995329+00:00",
+            "finished_at": "2026-12-03T16:25:13.436168+00:00",
+            "fit_seconds": 2.2869486999697983
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_780ab6b8799248bc9366a531a627f181",
+            "started_at": "2026-12-03T16:25:10.340055+00:00",
+            "finished_at": "2026-12-03T16:25:13.811059+00:00",
+            "fit_seconds": 2.303495900006965
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7578fd1d18944d71821fa007aa340a01",
+            "started_at": "2026-12-03T16:25:13.516435+00:00",
+            "finished_at": "2026-12-03T16:25:17.214121+00:00",
+            "fit_seconds": 2.4819645000388846
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_780ab6b8799248bc9366a531a627f181",
+            "started_at": "2026-12-03T16:25:13.897408+00:00",
+            "finished_at": "2026-12-03T16:25:17.593324+00:00",
+            "fit_seconds": 2.503688200027682
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7578fd1d18944d71821fa007aa340a01",
+            "started_at": "2026-12-03T16:25:17.297069+00:00",
+            "finished_at": "2026-12-03T16:25:20.618545+00:00",
+            "fit_seconds": 2.191829500021413
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_780ab6b8799248bc9366a531a627f181",
+            "started_at": "2026-12-03T16:25:17.667857+00:00",
+            "finished_at": "2026-12-03T16:25:20.950628+00:00",
+            "fit_seconds": 2.24616129999049
+          }
+        ],
+        "block": 1,
+        "workers": 2,
+        "wall_seconds": 47.712,
+        "trial_span_seconds": 29.915,
+        "throughput": 0.3353,
+        "trial_count_by_worker": {
+          "trial_worker_7578fd1d18944d71821fa007aa340a01": 8,
+          "trial_worker_780ab6b8799248bc9366a531a627f181": 8
+        },
+        "remote_worker_pids": [],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "test_ap": 0.4247638624228639,
+        "best_model": "XGBClassifier",
+        "study_sampler": {
+          "name": "TPESampler",
+          "seed": 2021,
+          "n_startup_trials": 5
+        }
+      },
+      {
+        "run_id": "run_000077_20261203T162529Z_e77b3809",
+        "study_name": "study_run_000077_20261203T162529Z_e77b3809",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9dda7bf5718f4808aef770f3013dedf4",
+            "started_at": "2026-12-03T16:25:43.829456+00:00",
+            "finished_at": "2026-12-03T16:25:48.644763+00:00",
+            "fit_seconds": 3.2923922999762
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8e7e246fc6e143709624e4a40d1e857c",
+            "started_at": "2026-12-03T16:25:43.936966+00:00",
+            "finished_at": "2026-12-03T16:25:48.791496+00:00",
+            "fit_seconds": 3.3119969998952
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_fe8c898a67914238820ffae456aaee60",
+            "started_at": "2026-12-03T16:25:44.046901+00:00",
+            "finished_at": "2026-12-03T16:25:48.881167+00:00",
+            "fit_seconds": 3.302186999935657
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e10b2c22dd774925918d3cb9fde977a8",
+            "started_at": "2026-12-03T16:25:44.158467+00:00",
+            "finished_at": "2026-12-03T16:25:49.082663+00:00",
+            "fit_seconds": 3.2692885000724345
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9dda7bf5718f4808aef770f3013dedf4",
+            "started_at": "2026-12-03T16:25:48.749736+00:00",
+            "finished_at": "2026-12-03T16:25:53.318040+00:00",
+            "fit_seconds": 3.0630934999790043
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_fe8c898a67914238820ffae456aaee60",
+            "started_at": "2026-12-03T16:25:48.998406+00:00",
+            "finished_at": "2026-12-03T16:25:53.452134+00:00",
+            "fit_seconds": 3.111197800026275
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8e7e246fc6e143709624e4a40d1e857c",
+            "started_at": "2026-12-03T16:25:49.047303+00:00",
+            "finished_at": "2026-12-03T16:25:53.481823+00:00",
+            "fit_seconds": 3.080744400038384
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e10b2c22dd774925918d3cb9fde977a8",
+            "started_at": "2026-12-03T16:25:49.174171+00:00",
+            "finished_at": "2026-12-03T16:25:53.593263+00:00",
+            "fit_seconds": 3.037976499996148
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9dda7bf5718f4808aef770f3013dedf4",
+            "started_at": "2026-12-03T16:25:53.415001+00:00",
+            "finished_at": "2026-12-03T16:25:58.179281+00:00",
+            "fit_seconds": 3.2237857000436634
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_fe8c898a67914238820ffae456aaee60",
+            "started_at": "2026-12-03T16:25:53.542309+00:00",
+            "finished_at": "2026-12-03T16:25:58.352119+00:00",
+            "fit_seconds": 3.2548625000054017
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8e7e246fc6e143709624e4a40d1e857c",
+            "started_at": "2026-12-03T16:25:53.682752+00:00",
+            "finished_at": "2026-12-03T16:25:58.524247+00:00",
+            "fit_seconds": 3.2428601999999955
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e10b2c22dd774925918d3cb9fde977a8",
+            "started_at": "2026-12-03T16:25:53.734165+00:00",
+            "finished_at": "2026-12-03T16:25:58.750792+00:00",
+            "fit_seconds": 3.3100346999708563
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9dda7bf5718f4808aef770f3013dedf4",
+            "started_at": "2026-12-03T16:25:58.412793+00:00",
+            "finished_at": "2026-12-03T16:26:02.731427+00:00",
+            "fit_seconds": 2.91232159989886
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_fe8c898a67914238820ffae456aaee60",
+            "started_at": "2026-12-03T16:25:58.479832+00:00",
+            "finished_at": "2026-12-03T16:26:02.782582+00:00",
+            "fit_seconds": 2.924059299984947
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8e7e246fc6e143709624e4a40d1e857c",
+            "started_at": "2026-12-03T16:25:58.662508+00:00",
+            "finished_at": "2026-12-03T16:26:02.902379+00:00",
+            "fit_seconds": 2.9169465000741184
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e10b2c22dd774925918d3cb9fde977a8",
+            "started_at": "2026-12-03T16:25:58.863466+00:00",
+            "finished_at": "2026-12-03T16:26:03.092072+00:00",
+            "fit_seconds": 2.8898014000151306
+          }
+        ],
+        "block": 1,
+        "workers": 4,
+        "wall_seconds": 41.134,
+        "trial_span_seconds": 19.263,
+        "throughput": 0.389,
+        "trial_count_by_worker": {
+          "trial_worker_9dda7bf5718f4808aef770f3013dedf4": 4,
+          "trial_worker_8e7e246fc6e143709624e4a40d1e857c": 4,
+          "trial_worker_fe8c898a67914238820ffae456aaee60": 4,
+          "trial_worker_e10b2c22dd774925918d3cb9fde977a8": 4
+        },
+        "remote_worker_pids": [],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "test_ap": 0.4247638624228639,
+        "best_model": "XGBClassifier",
+        "study_sampler": {
+          "name": "TPESampler",
+          "seed": 2021,
+          "n_startup_trials": 5
+        }
+      },
+      {
+        "run_id": "run_000078_20261203T162611Z_8aea3c8f",
+        "study_name": "study_run_000078_20261203T162611Z_8aea3c8f",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a3353ae9f46a4ddeb8257d4edb88f7b8",
+            "started_at": "2026-12-03T16:26:31.354045+00:00",
+            "finished_at": "2026-12-03T16:26:37.379544+00:00",
+            "fit_seconds": 4.095333500066772
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_5d891136f7c440d1820de1ef1608309d",
+            "started_at": "2026-12-03T16:26:31.442182+00:00",
+            "finished_at": "2026-12-03T16:26:37.498248+00:00",
+            "fit_seconds": 4.136393199907616
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_174adfcf023b43ffbec0fbfafa1e4821",
+            "started_at": "2026-12-03T16:26:31.548019+00:00",
+            "finished_at": "2026-12-03T16:26:37.661181+00:00",
+            "fit_seconds": 4.148502100026235
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8213bfc8edd346b09814ffebe70a0c08",
+            "started_at": "2026-12-03T16:26:31.677951+00:00",
+            "finished_at": "2026-12-03T16:26:37.890025+00:00",
+            "fit_seconds": 4.20243780000601
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_03e1026042c24a78bfd0d41231b77ad4",
+            "started_at": "2026-12-03T16:26:31.827561+00:00",
+            "finished_at": "2026-12-03T16:26:38.149282+00:00",
+            "fit_seconds": 4.216477600042708
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_b8f6e5da3b9749dcad88dee7e4dd404f",
+            "started_at": "2026-12-03T16:26:31.970294+00:00",
+            "finished_at": "2026-12-03T16:26:38.401103+00:00",
+            "fit_seconds": 4.246454900014214
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_5cdc001087ac45bd80bff73218e670e3",
+            "started_at": "2026-12-03T16:26:32.128918+00:00",
+            "finished_at": "2026-12-03T16:26:38.463752+00:00",
+            "fit_seconds": 4.162622399977408
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_b9379e262e04499e856a3f256dcb83ff",
+            "started_at": "2026-12-03T16:26:32.293792+00:00",
+            "finished_at": "2026-12-03T16:26:38.651653+00:00",
+            "fit_seconds": 4.144751899992116
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a3353ae9f46a4ddeb8257d4edb88f7b8",
+            "started_at": "2026-12-03T16:26:37.598318+00:00",
+            "finished_at": "2026-12-03T16:26:43.805779+00:00",
+            "fit_seconds": 4.2489585999865085
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_5d891136f7c440d1820de1ef1608309d",
+            "started_at": "2026-12-03T16:26:37.735836+00:00",
+            "finished_at": "2026-12-03T16:26:44.003255+00:00",
+            "fit_seconds": 4.325695000006817
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_174adfcf023b43ffbec0fbfafa1e4821",
+            "started_at": "2026-12-03T16:26:37.826512+00:00",
+            "finished_at": "2026-12-03T16:26:44.097123+00:00",
+            "fit_seconds": 4.3432631000177935
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8213bfc8edd346b09814ffebe70a0c08",
+            "started_at": "2026-12-03T16:26:38.053320+00:00",
+            "finished_at": "2026-12-03T16:26:44.271133+00:00",
+            "fit_seconds": 4.28519339999184
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_03e1026042c24a78bfd0d41231b77ad4",
+            "started_at": "2026-12-03T16:26:38.330161+00:00",
+            "finished_at": "2026-12-03T16:26:44.492186+00:00",
+            "fit_seconds": 4.197520399931818
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_b8f6e5da3b9749dcad88dee7e4dd404f",
+            "started_at": "2026-12-03T16:26:38.579752+00:00",
+            "finished_at": "2026-12-03T16:26:44.746517+00:00",
+            "fit_seconds": 4.163500200025737
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_5cdc001087ac45bd80bff73218e670e3",
+            "started_at": "2026-12-03T16:26:38.745592+00:00",
+            "finished_at": "2026-12-03T16:26:44.849756+00:00",
+            "fit_seconds": 4.184319899999537
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_b9379e262e04499e856a3f256dcb83ff",
+            "started_at": "2026-12-03T16:26:38.844689+00:00",
+            "finished_at": "2026-12-03T16:26:45.016482+00:00",
+            "fit_seconds": 4.182026199996471
+          }
+        ],
+        "block": 1,
+        "workers": 8,
+        "wall_seconds": 40.666,
+        "trial_span_seconds": 13.662,
+        "throughput": 0.3934,
+        "trial_count_by_worker": {
+          "trial_worker_a3353ae9f46a4ddeb8257d4edb88f7b8": 2,
+          "trial_worker_5d891136f7c440d1820de1ef1608309d": 2,
+          "trial_worker_174adfcf023b43ffbec0fbfafa1e4821": 2,
+          "trial_worker_8213bfc8edd346b09814ffebe70a0c08": 2,
+          "trial_worker_03e1026042c24a78bfd0d41231b77ad4": 2,
+          "trial_worker_b8f6e5da3b9749dcad88dee7e4dd404f": 2,
+          "trial_worker_5cdc001087ac45bd80bff73218e670e3": 2,
+          "trial_worker_b9379e262e04499e856a3f256dcb83ff": 2
+        },
+        "remote_worker_pids": [],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "test_ap": 0.4247638624228639,
+        "best_model": "XGBClassifier",
+        "study_sampler": {
+          "name": "TPESampler",
+          "seed": 2021,
+          "n_startup_trials": 5
+        }
+      }
+    ]
+  }
+}

@@ -4,6 +4,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from app.baseline import load_dataset
 from app.main import create_app
 from test_00_foundation import isolated_settings
 
@@ -84,6 +85,34 @@ def test_row_and_column_limits():
         assert upload(client).status_code == 413
     with TestClient(create_app(isolated_settings(max_dataset_columns=2))) as client:
         assert upload(client).status_code == 413
+
+
+@pytest.mark.parametrize("separator,encoding", [(";", "utf-8-sig"), ("\t", "utf-16"), ("|", "gb18030")])
+def test_csv_dialect_is_used_for_preview_target_counts_and_training(separator, encoding):
+    content = (f'\n\n"备注"{separator}"target"\n"含有,逗号\n与换行"{separator}"yes"\n\n空白{separator}"no"\n').encode(encoding)
+    with TestClient(create_app(isolated_settings())) as client:
+        response = upload(client, content)
+        assert response.status_code == 201, response.text
+        data = response.json()
+        assert data["delimiter"] == separator
+        assert data["preview"][0] == ["含有,逗号\n与换行", "yes"]
+        dataset_id = data["dataset_id"]
+        detail = client.patch(f"/api/datasets/{dataset_id}/target", json={"target_column": "target"}).json()
+        assert detail["target_summary"]["minimum_class_count"] == 1
+        parsed, _ = load_dataset(client.app.state.datasets, dataset_id, None)
+        assert parsed.columns == ("备注", "target") and parsed.rows[0][1] == "yes"
+
+
+def test_default_upload_limits_use_file_size_and_manual_delimiter():
+    with TestClient(create_app(isolated_settings())) as client:
+        tall = b"x\n" + b"1\n" * 100_001
+        assert upload(client, tall).json()["row_count"] == 100_001
+        wide = (",".join(f"col_{index}" for index in range(257)) + "\n" + ",".join(["1"] * 257)).encode()
+        assert upload(client, wide).json()["column_count"] == 257
+        assert upload(client, b"x\n" + b"a" * (1024**2 + 1)).status_code == 201
+        response = client.post("/api/datasets?filename=literal.csv&delimiter=semicolon",
+                               content=b"a,b\nx,y\n", headers={"content-type": "text/csv"})
+        assert response.json()["preview"] == [["x,y"]]
 
 
 def test_gb18030_quoted_fields_and_html_treated_as_data():

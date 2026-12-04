@@ -4,8 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HPO Agent · 本地实验台</title>
   <link rel="stylesheet" href="/static/dashboard.css?v=5">
-  <script src="/static/dashboard.js?v=7" defer></script>
-  <script src="/static/experiments.js?v=10" defer></script>
+  <script src="/static/dashboard.js?v=9" defer></script>
+  <script src="/static/experiments.js?v=17" defer></script>
 </head>
 <body>
   <div class="layout">
@@ -23,10 +23,11 @@
     <div class="grid" id="data-workspace">
       <aside>
         <section class="card"><h2>导入数据集</h2>
-          <p class="muted">CSV · UTF-8 / GB18030<br>最多 {{ max_upload_mb }} MiB、{{ max_dataset_rows }} 行</p>
+          <p class="muted">CSV · 最多 {{ max_upload_mb }} MiB{% if max_dataset_rows %} · {{ max_dataset_rows }} 行{% endif %}{% if max_dataset_columns %} · {{ max_dataset_columns }} 列{% endif %}</p>
           <form id="upload-form">
             <label for="csv-file">选择本地 CSV 文件</label>
             <input id="csv-file" type="file" accept=".csv,text/csv" required>
+            <p class="muted">自动识别分隔符并预览表格。</p>
             <p><button id="upload-button" type="submit">上传并检查</button></p>
           </form>
           <p id="upload-message" class="notice" role="status" aria-live="polite"></p>
@@ -67,6 +68,18 @@
           <option value="clustering">聚类 · 发现数据分组</option><option value="dimensionality_reduction">降维 · 压缩特征</option>
           <option value="">由需求自动识别</option>
         </select>
+        <label for="execution-location">训练位置</label>
+        <select id="execution-location">
+          <option value="local">本机 Worker</option>
+          <option value="cloud" disabled>矩池云 Worker · 未连接</option>
+        </select>
+        <div id="cloud-worker-count-option" hidden>
+          <label for="cloud-worker-count">云端并发 Worker</label>
+          <select id="cloud-worker-count" aria-describedby="cloud-worker-help">
+            {% for n in (1, 2, 4, 8) %}<option value="{{ n }}"{% if n != 1 %} disabled{% endif %}>{{ n }} 个</option>{% endfor %}
+          </select>
+          <p id="cloud-worker-help" class="muted">同一台实例上，每个 Worker 同时跑 1 个 Trial。</p>
+        </div>
         <label for="task-message">描述实验需求</label>
         <textarea id="task-message" maxlength="8000" rows="3" required placeholder="例如：比较两种分类模型，用 Macro F1，最多跑 8 次。"></textarea>
         <div id="followup-context" class="approval-panel" hidden>
@@ -74,11 +87,18 @@
           <button type="button" class="secondary" id="clear-followup">开始另一组实验</button>
         </div>
         <fieldset class="preferences"><legend>规划选项</legend>
-          <label for="iteration-limit" id="iteration-option">实验轮数上限
+          <div id="iteration-option">
+            <label for="iteration-limit">实验迭代轮数上限</label>
             <select id="iteration-limit" aria-describedby="iteration-help">
               {% for n in range(2, 11) %}<option value="{{ n }}"{% if n == 10 %} selected{% endif %}>{{ n }} 轮</option>{% endfor %}
-            </select><small id="iteration-help">每次根据验证结果继续一轮，也可以提前结束并评估最终配置。</small>
-          </label>
+            </select>
+            <p id="iteration-help" class="muted">一轮是一次完整实验。看完验证结果，可以手动生成下一轮，也可以提前结束。</p>
+          </div>
+          <div id="feature-selection-option">
+            <label for="feature-selection-k">最多保留的特征数</label>
+            <input id="feature-selection-k" type="number" min="1" step="1" placeholder="留空则使用全部特征" aria-describedby="feature-selection-help">
+            <p id="feature-selection-help" class="muted">用于分类和回归，数量按编码后的特征计算。</p>
+          </div>
           <label class="toggle"><input id="skills-enabled" type="checkbox"><span><strong>使用 Skill 指南</strong><small>为模型补充数据检查、实验设计和评估规则。</small></span></label>
           <label class="toggle"><input id="manual-approval" type="checkbox" checked><span><strong>运行前由我确认</strong><small id="approval-limit">关闭后，仅限低风险本地实验自动提交。</small></span></label>
         </fieldset>
@@ -87,12 +107,12 @@
         <button id="plan-button" type="submit">生成方案</button>
       </form>
       <p id="plan-message" class="notice" role="status" aria-live="polite"></p>
-      <details id="trace-panel" hidden><summary>工具调用记录</summary><div class="table-wrap"><table id="trace-table"></table></div></details>
+      <details id="trace-panel" hidden><summary>规划工具调用记录</summary><div class="table-wrap"><table id="trace-table"></table></div></details>
       <div id="approval-panel" class="approval-panel" hidden>
         <h3>待确认方案</h3>
         <p id="approval-policy" class="muted"></p>
         <div class="table-wrap"><table id="plan-table"></table><table id="fixed-table"></table></div>
-        <details><summary>搜索范围</summary><div class="table-wrap"><table id="space-table"></table></div></details>
+        <details id="plan-space-panel"><summary>搜索范围</summary><div class="table-wrap"><table id="space-table"></table></div></details>
         <p><button type="button" id="approve-button">确认并开始实验</button></p>
       </div>
     </section>
@@ -119,6 +139,7 @@
         </section>
         <details id="trial-worker-panel" hidden><summary>Trial Worker 状态与心跳</summary><div class="table-wrap"><table id="trial-workers-table"></table></div></details>
         <details id="audit-panel" hidden><summary>审批与工具调用记录</summary><p id="audit-summary"></p><div class="table-wrap"><table id="run-trace-table"></table></div></details>
+        <details id="run-space-panel" hidden><summary>本轮调整的搜索范围</summary><div class="table-wrap"><table id="run-space-table"></table></div></details>
         <h3>Trial 记录</h3><div class="table-wrap"><table id="trials-table"></table></div>
       </div>
       <div id="result-panel" hidden>
@@ -126,6 +147,7 @@
         <div class="table-wrap"><table id="results-table"></table></div>
         <h3>候选模型对比</h3><div class="table-wrap"><table id="compare-table"></table></div>
         <details><summary>最优参数</summary><div class="table-wrap"><table id="params-table"></table></div></details>
+        <details id="selected-features-panel" hidden><summary id="selected-features-title">保留的特征</summary><p id="selected-features"></p></details>
         <p><button type="button" class="secondary" id="analyze-button">生成模型解读</button></p>
         <p id="report-message" class="notice" role="status"></p><p id="agent-analysis" class="notice"></p>
         <div class="tracking" id="tracking-panel"><h3>MLflow Tracking</h3><p class="muted" id="tracking-help">从已完成的实验同步指标和模型文件。</p>

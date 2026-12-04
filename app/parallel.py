@@ -4,14 +4,16 @@ import hashlib
 import multiprocessing
 import os
 import time
+from contextlib import ExitStack
 from threading import Event, Thread
 from uuid import uuid4
 
 import optuna
 from optuna.trial import TrialState
 
+from app.cloud_worker import CloudAdapter, CloudConnectionError, write_cloud_receipt
 from app.db import DATABASE_ERRORS
-from app.hpo import Objective, TrialExecutionError, storage_url, trial_record
+from app.hpo import Objective, TrialExecutionError, next_budget_model, storage_url, trial_record, trial_work_available
 from app.models.base import ModelError
 from app.models.registry import get_adapter
 from app.runs import RunStore
@@ -32,7 +34,7 @@ def owns_run(db, run_id, coordinator, allow_cancelled=False):
             and (allow_cancelled or not row["cancel_requested"]))
 
 
-def claim_trial(store, study, run_id, coordinator, worker_id, budget, deadline):
+def claim_trial(store, study, run_id, coordinator, worker_id, plan, deadline):
     with store.connect() as db:
         lock_run(db, run_id)
         if time.time() >= deadline or not owns_run(db, run_id, coordinator):
@@ -40,10 +42,15 @@ def claim_trial(store, study, run_id, coordinator, worker_id, budget, deadline):
         worker = db.execute("SELECT state FROM trial_workers WHERE worker_id=?", (worker_id,)).fetchone()
         if not worker or worker["state"] != "IDLE":
             return None
-        used = sum(trial.state != TrialState.WAITING for trial in study.get_trials(deepcopy=False))
-        if used >= budget:
+        trials = study.get_trials(deepcopy=False)
+        if sum(trial.state != TrialState.WAITING for trial in trials) >= plan.total_trials:
+            return None
+        model = next_budget_model(plan, trials) if plan.trial_budget else None
+        if plan.trial_budget and model is None:
             return None
         trial = study.ask()
+        if model is not None:
+            trial.set_user_attr("model_name", model)
         trial.set_user_attr("worker_id", worker_id)
         db.execute("UPDATE trial_workers SET state='BUSY',trial_number=?,updated_at=? WHERE worker_id=?",
                    (trial.number, time.time(), worker_id))
@@ -74,27 +81,36 @@ def worker_heartbeat(store, worker_id, stopped):
             continue
 
 
-def trial_worker(settings, plan, prepared, run_id, coordinator, study_name, worker_id, seed, gate, deadline):
+def trial_worker(settings, plan, prepared, run_id, coordinator, study_name, worker_id, seed, gate, deadline,
+                 cloud_data=None):
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     store = RunStore(settings)
     storage = optuna.storages.RDBStorage(storage_url(settings), skip_table_creation=True,
                                         engine_kwargs={"connect_args": {"connect_timeout": 5}})
     heartbeat_stop = Event()
     heartbeat = Thread(target=worker_heartbeat, args=(store, worker_id, heartbeat_stop), daemon=True)
+    services = ExitStack()
+    events = EventLog(store.folder(run_id) / f"{worker_id}.events.jsonl", {"run_id": run_id, "worker_id": worker_id})
     try:
         sampler = optuna.samplers.TPESampler(seed=seed, constant_liar=True)
         study = optuna.load_study(study_name=study_name, storage=storage, sampler=sampler)
+        cloud_receipt = None
+        if cloud_data is not None:
+            adapter = services.enter_context(CloudAdapter(settings, plan, prepared))
+            cloud_receipt = adapter.prepare(cloud_data)
+            write_cloud_receipt(store, run_id, cloud_receipt, worker_id)
+            events.emit("cloud_trial_worker_ready", cloud_receipt)
+        else:
+            adapter = get_adapter(plan.model_specs[plan.models[0]]["framework"])
         with store.connect() as db:
             db.execute("INSERT INTO trial_workers VALUES(?,?,?,?,?,?,NULL)",
                        (worker_id, run_id, os.getpid(), coordinator, "IDLE", time.time()))
         heartbeat.start()
-        if not gate.wait(30):
+        if not gate.wait(135 if cloud_data is not None else 30):
             return
-        events = EventLog(store.folder(run_id) / f"{worker_id}.events.jsonl", {"run_id": run_id, "worker_id": worker_id})
-        adapter = get_adapter(plan.model_specs[plan.models[0]]["framework"])
         objective = Objective(plan, adapter, prepared.schema, prepared.train, prepared.validation,
-                              worker_id, events, store, run_id, sync_progress=False)
-        while (trial := claim_trial(store, study, run_id, coordinator, worker_id, plan.total_trials, deadline.value)) is not None:
+                              worker_id, events, store, run_id, sync_progress=False, cloud_receipt=cloud_receipt)
+        while (trial := claim_trial(store, study, run_id, coordinator, worker_id, plan, deadline.value)) is not None:
             value = None
             try:
                 value = objective(trial)
@@ -103,8 +119,14 @@ def trial_worker(settings, plan, prepared, run_id, coordinator, study_name, work
                 state = TrialState.PRUNED
             except TrialExecutionError:
                 state = TrialState.FAIL
+            except CloudConnectionError:
+                settle_trial(store, study, run_id, coordinator, worker_id, trial.number, TrialState.FAIL, None)
+                raise
             settle_trial(store, study, run_id, coordinator, worker_id, trial.number, state, value)
+    except CloudConnectionError as error:
+        events.emit("cloud_trial_worker_failed", {"code": error.code, "message": str(error)})
     finally:
+        services.close()
         heartbeat_stop.set()
         if heartbeat.is_alive():
             heartbeat.join(6)
@@ -136,12 +158,12 @@ def reconcile_workers(store, study, run_id, coordinator, departed, events):
         return fenced
 
 
-def optimize_parallel(settings, plan, prepared, run_id, coordinator, study, events):
+def optimize_parallel(settings, plan, prepared, run_id, coordinator, study, events, *, cloud_data=None):
     store = RunStore(settings)
     context = multiprocessing.get_context("spawn")
     gate, deadline = context.Event(), context.Value("d", 0)
     processes = {}
-    limit = min(settings.worker_count, plan.total_trials)
+    limit = min(plan.cloud_workers if cloud_data is not None else settings.worker_count, plan.total_trials)
     spawned = 0
 
     def start_worker():
@@ -149,19 +171,18 @@ def optimize_parallel(settings, plan, prepared, run_id, coordinator, study, even
         worker_id = "trial_worker_" + uuid4().hex
         seed = (plan.execution.random_seed + spawned) % (2**32)
         process = context.Process(target=trial_worker, args=(settings, plan, prepared, run_id, coordinator,
-                                  study.study_name, worker_id, seed, gate, deadline), name=worker_id, daemon=True)
+                                  study.study_name, worker_id, seed, gate, deadline, cloud_data), name=worker_id, daemon=True)
         process.start()
         processes[worker_id] = process
         spawned += 1
 
     reconcile_workers(store, study, run_id, coordinator, set(), events)
-    consumed = sum(trial.state != TrialState.WAITING for trial in study.get_trials(deepcopy=False))
-    if consumed >= plan.total_trials or store.get(run_id)["cancel_requested"]:
+    if not trial_work_available(plan, study.get_trials(deepcopy=False)) or store.get(run_id)["cancel_requested"]:
         return
     try:
         for _ in range(limit):
             start_worker()
-        boot_deadline = time.monotonic() + 20
+        boot_deadline = time.monotonic() + (125 if cloud_data is not None else 20)
         while time.monotonic() < boot_deadline:
             ready = {row["worker_id"] for row in store.trial_workers(run_id) if row["state"] == "IDLE"}
             if all(key in ready or not process.is_alive() for key, process in processes.items()):
@@ -184,7 +205,7 @@ def optimize_parallel(settings, plan, prepared, run_id, coordinator, study, even
                 store.sync_trials(run_id, records)
                 last_records = records
             used = sum(trial.state != TrialState.WAITING for trial in trials)
-            open_for_work = (used < plan.total_trials and time.time() < deadline.value
+            open_for_work = (trial_work_available(plan, trials) and time.time() < deadline.value
                              and not store.get(run_id)["cancel_requested"])
             if open_for_work:
                 for _ in range(min(limit - len(processes), plan.total_trials - used, 2 * limit + 2 - spawned)):

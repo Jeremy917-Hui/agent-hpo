@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.config import Settings
 from app.datasets import DatasetError
 from app.models.base import ExecutionConfig, ModelError
-from app.runs import RunStore, build_plan
+from app.runs import DEFAULT_EARLY_STOPPING_PATIENCE, MAX_TRIALS_PER_MODEL, RunStore, build_plan
 from app.worker import ensure_worker
 
 
@@ -21,7 +21,9 @@ def main():
     submit.add_argument("--dataset-id", required=True)
     submit.add_argument("--target")
     submit.add_argument("--models", nargs="+", default=["LogisticRegression", "RandomForestClassifier"])
-    submit.add_argument("--trials", type=int, default=10)
+    submit.add_argument("--trials", type=int, help="Optional total budget across all selected models")
+    submit.add_argument("--trials-per-model", type=int, default=MAX_TRIALS_PER_MODEL)
+    submit.add_argument("--no-early-stopping", action="store_true", help="Use the fixed budget for benchmark runs")
     submit.add_argument("--metric", help="Defaults to the selected task's primary metric")
     submit.add_argument("--seed", type=int, default=2021)
     submit.add_argument("--timeout", type=int, default=600)
@@ -42,7 +44,9 @@ def main():
             if not isinstance(fixed, dict) or any(not isinstance(value, dict) for value in fixed.values()):
                 raise ValueError("--fixed-params-json must map model names to parameter objects")
             plan = build_plan(settings, args.dataset_id, args.target, tuple(args.models), args.trials,
-                              args.metric, args.timeout, ExecutionConfig(random_seed=args.seed), fixed)
+                              args.metric, args.timeout, ExecutionConfig(random_seed=args.seed), fixed,
+                              trials_per_model=args.trials_per_model,
+                              early_stopping_patience=None if args.no_early_stopping else DEFAULT_EARLY_STOPPING_PATIENCE)
             run = store.submit(plan, args.idempotency_key)
             worker = ensure_worker(settings) if run["status"] == "QUEUED" else None
             result = {"run_id": run["run_id"], "status": run["status"], "idempotency_key": run["idempotency_key"],

@@ -69,7 +69,8 @@ function renderDetail(data) {
   byId("detail-content").hidden = false;
   byId("dataset-name").textContent = data.original_filename;
   byId("dataset-id").textContent = data.dataset_id;
-  byId("dataset-stats").textContent = `${data.row_count} 行 · ${data.column_count} 列 · ${data.duplicate_rows} 条重复记录 · ${(data.size_bytes / 1024).toFixed(1)} KiB`;
+  const delimiter = {",": "逗号", ";": "分号", "\t": "制表符", "|": "竖线"}[data.delimiter || ","];
+  byId("dataset-stats").textContent = `${data.row_count} 行 · ${data.column_count} 列 · ${delimiter}分隔 · ${data.duplicate_rows} 条重复记录 · ${(data.size_bytes / 1024).toFixed(1)} KiB`;
   byId("task-hint").textContent = data.task_hint;
   const select = byId("target-column");
   select.replaceChildren(new Option("不选择目标列", ""));
@@ -117,7 +118,8 @@ byId("upload-form").addEventListener("submit", async (event) => {
   byId("upload-button").disabled = true;
   message("upload-message", "正在上传并检查，请稍候…");
   try {
-    const data = await api(`/api/datasets?filename=${encodeURIComponent(file.name)}`, {method: "POST", headers: {"Content-Type": "text/csv"}, body: file});
+    const query = new URLSearchParams({filename: file.name});
+    const data = await api(`/api/datasets?${query}`, {method: "POST", headers: {"Content-Type": "text/csv"}, body: file});
     ++loadingDetail;
     renderDetail(data); await loadDatasets();
     message("upload-message", "上传成功。原始 CSV 和检查结果已保存在本机。");

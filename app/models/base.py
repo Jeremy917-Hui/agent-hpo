@@ -8,9 +8,9 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Callable, Protocol, runtime_checkable
+from typing import Annotated, Any, Callable, Protocol, runtime_checkable
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, model_validator
 
 
 class TaskType(StrEnum):
@@ -37,6 +37,7 @@ class ExecutionConfig(FrozenConfig):
     random_seed: StrictInt = Field(default=2021, ge=0, le=2**32 - 1)
     test_fraction: float = Field(default=0.2, gt=0, lt=0.5)
     validation_fraction: float = Field(default=0.2, gt=0, lt=0.5)
+    feature_selection_k: StrictInt | None = Field(default=None, ge=1, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def split_budget(self):
@@ -79,6 +80,17 @@ class ParameterSpec(FrozenConfig):
         return float(value) if self.kind == "float" else value
 
 
+class NumericSearchRange(FrozenConfig):
+    low: StrictInt | Annotated[StrictFloat, Field(allow_inf_nan=False)]
+    high: StrictInt | Annotated[StrictFloat, Field(allow_inf_nan=False)]
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.low > self.high:
+            raise ValueError("Search range low must not exceed high")
+        return self
+
+
 class PreprocessingRequirements(FrozenConfig):
     standardize: bool = False
     sparse_encoding: bool = False
@@ -98,6 +110,7 @@ class ModelSpec(FrozenConfig):
     estimator_class: str = ""
     preprocessing_requirements: PreprocessingRequirements = Field(default_factory=PreprocessingRequirements)
     validation_rules: tuple[str, ...] = ()
+    search_limits: dict[str, NumericSearchRange] = Field(default_factory=dict, exclude_if=lambda value: not value)
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,3105 @@
+{
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "physical_cores": 8,
+    "logical_cpus": 16,
+    "memory_gib": 15.31,
+    "python": "3.11.4",
+    "optuna": "5.1.0"
+  },
+  "mode": "bank",
+  "results": {
+    "source_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+    "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+    "rows": 45211,
+    "columns": 16,
+    "excluded_features": [
+      "duration"
+    ],
+    "metric": "average_precision",
+    "seed": 2021,
+    "fixed_parameters": {
+      "XGBClassifier": {
+        "n_estimators": 320,
+        "learning_rate": 0.08,
+        "max_depth": 9,
+        "colsample_bytree": 1.0,
+        "min_child_weight": 1.0,
+        "reg_lambda": 1.0
+      }
+    },
+    "trials": 16,
+    "cloud": {
+      "instance_id": 2155530,
+      "cpu_slots": 8,
+      "memory_mib": 40960
+    },
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "xgboost-cpu": "3.2.0",
+      "lightgbm": "4.6.0"
+    },
+    "runs": [
+      {
+        "run_id": "run_000095_20261204T032139Z_e70a82f5",
+        "study_name": "study_run_000095_20261204T032139Z_e70a82f5",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:10.095212+00:00",
+            "finished_at": "2026-12-04T03:22:13.849965+00:00",
+            "fit_seconds": 2.47584068775177
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:13.934488+00:00",
+            "finished_at": "2026-12-04T03:22:16.889856+00:00",
+            "fit_seconds": 2.1069851219654083
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:16.977243+00:00",
+            "finished_at": "2026-12-04T03:22:19.933740+00:00",
+            "fit_seconds": 2.110086128115654
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:20.012762+00:00",
+            "finished_at": "2026-12-04T03:22:23.054867+00:00",
+            "fit_seconds": 2.1800440698862076
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:23.134590+00:00",
+            "finished_at": "2026-12-04T03:22:26.126319+00:00",
+            "fit_seconds": 2.1494582891464233
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:26.253167+00:00",
+            "finished_at": "2026-12-04T03:22:29.221194+00:00",
+            "fit_seconds": 2.084149494767189
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:29.314534+00:00",
+            "finished_at": "2026-12-04T03:22:32.252513+00:00",
+            "fit_seconds": 2.0931816697120667
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:32.342430+00:00",
+            "finished_at": "2026-12-04T03:22:35.267578+00:00",
+            "fit_seconds": 2.085377663373947
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:35.357534+00:00",
+            "finished_at": "2026-12-04T03:22:38.262698+00:00",
+            "fit_seconds": 2.075741723179817
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:38.353391+00:00",
+            "finished_at": "2026-12-04T03:22:41.280487+00:00",
+            "fit_seconds": 2.08945694565773
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:41.365926+00:00",
+            "finished_at": "2026-12-04T03:22:44.335337+00:00",
+            "fit_seconds": 2.1256942451000214
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:44.520682+00:00",
+            "finished_at": "2026-12-04T03:22:47.762313+00:00",
+            "fit_seconds": 2.3004075437784195
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:47.848502+00:00",
+            "finished_at": "2026-12-04T03:22:50.938996+00:00",
+            "fit_seconds": 2.2389676719903946
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:51.114828+00:00",
+            "finished_at": "2026-12-04T03:22:54.027557+00:00",
+            "fit_seconds": 2.080661028623581
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:54.090274+00:00",
+            "finished_at": "2026-12-04T03:22:57.005994+00:00",
+            "fit_seconds": 2.0986867398023605
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7",
+            "started_at": "2026-12-04T03:22:57.075450+00:00",
+            "finished_at": "2026-12-04T03:22:59.977155+00:00",
+            "fit_seconds": 2.0776046216487885
+          }
+        ],
+        "block": 1,
+        "workers": 1,
+        "wall_seconds": 97.53,
+        "trial_span_seconds": 49.882,
+        "throughput": 0.1641,
+        "trial_count_by_worker": {
+          "trial_worker_39a88a21a821415bb2e3bcc2da3e37d7": 16
+        },
+        "remote_worker_pids": [
+          124
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 29.44,
+          "last_trial_to_remote_refit_ready": 9.439,
+          "remote_refit_ready_to_complete": 7.209
+        },
+        "max_simultaneous_remote_fits": 1,
+        "remote_fits": [
+          {
+            "worker_pid": 124,
+            "started_at": 1796354529.4956157,
+            "finished_at": 1796354531.971456
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354532.930029,
+            "finished_at": 1796354535.0370145
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354535.9770386,
+            "finished_at": 1796354538.087125
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354539.0110397,
+            "finished_at": 1796354541.1910844
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354542.1264598,
+            "finished_at": 1796354544.275918
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354545.2773728,
+            "finished_at": 1796354547.3615222
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354548.3213172,
+            "finished_at": 1796354550.414498
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354551.347876,
+            "finished_at": 1796354553.433254
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354554.357263,
+            "finished_at": 1796354556.4330049
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354557.3397954,
+            "finished_at": 1796354559.429252
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354560.3649778,
+            "finished_at": 1796354562.4906719
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354563.5190172,
+            "finished_at": 1796354565.819425
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354566.8427482,
+            "finished_at": 1796354569.0817149
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354570.118333,
+            "finished_at": 1796354572.198994
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354573.071379,
+            "finished_at": 1796354575.1700652
+          },
+          {
+            "worker_pid": 124,
+            "started_at": 1796354576.0613706,
+            "finished_at": 1796354578.138975
+          }
+        ]
+      },
+      {
+        "run_id": "run_000096_20261204T032318Z_8054821f",
+        "study_name": "study_run_000096_20261204T032318Z_8054821f",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c0fd9f57d5ba464da6f684691c999c7f",
+            "started_at": "2026-12-04T03:23:50.205224+00:00",
+            "finished_at": "2026-12-04T03:23:53.370427+00:00",
+            "fit_seconds": 2.208052009344101
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_898bf417c2d946558e3cafdcfc35ed10",
+            "started_at": "2026-12-04T03:23:50.288989+00:00",
+            "finished_at": "2026-12-04T03:23:53.694426+00:00",
+            "fit_seconds": 2.192829802632332
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c0fd9f57d5ba464da6f684691c999c7f",
+            "started_at": "2026-12-04T03:23:53.465471+00:00",
+            "finished_at": "2026-12-04T03:23:56.333900+00:00",
+            "fit_seconds": 2.043879047036171
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_898bf417c2d946558e3cafdcfc35ed10",
+            "started_at": "2026-12-04T03:23:53.790318+00:00",
+            "finished_at": "2026-12-04T03:23:56.688524+00:00",
+            "fit_seconds": 2.0484583526849747
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c0fd9f57d5ba464da6f684691c999c7f",
+            "started_at": "2026-12-04T03:23:56.528519+00:00",
+            "finished_at": "2026-12-04T03:23:59.372646+00:00",
+            "fit_seconds": 2.0349677354097366
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_898bf417c2d946558e3cafdcfc35ed10",
+            "started_at": "2026-12-04T03:23:56.781026+00:00",
+            "finished_at": "2026-12-04T03:23:59.671746+00:00",
+            "fit_seconds": 2.037056177854538
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c0fd9f57d5ba464da6f684691c999c7f",
+            "started_at": "2026-12-04T03:23:59.468266+00:00",
+            "finished_at": "2026-12-04T03:24:02.380674+00:00",
+            "fit_seconds": 2.0657107830047607
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_898bf417c2d946558e3cafdcfc35ed10",
+            "started_at": "2026-12-04T03:23:59.768304+00:00",
+            "finished_at": "2026-12-04T03:24:03.001707+00:00",
+            "fit_seconds": 2.1056864261627197
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c0fd9f57d5ba464da6f684691c999c7f",
+            "started_at": "2026-12-04T03:24:02.494143+00:00",
+            "finished_at": "2026-12-04T03:24:05.483602+00:00",
+            "fit_seconds": 2.0472492575645447
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_898bf417c2d946558e3cafdcfc35ed10",
+            "started_at": "2026-12-04T03:24:03.107164+00:00",
+            "finished_at": "2026-12-04T03:24:05.983306+00:00",
+            "fit_seconds": 2.0432067811489105
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c0fd9f57d5ba464da6f684691c999c7f",
+            "started_at": "2026-12-04T03:24:05.553397+00:00",
+            "finished_at": "2026-12-04T03:24:08.408753+00:00",
+            "fit_seconds": 2.042400822043419
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_898bf417c2d946558e3cafdcfc35ed10",
+            "started_at": "2026-12-04T03:24:06.068993+00:00",
+            "finished_at": "2026-12-04T03:24:08.925529+00:00",
+            "fit_seconds": 2.038057953119278
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c0fd9f57d5ba464da6f684691c999c7f",
+            "started_at": "2026-12-04T03:24:08.496171+00:00",
+            "finished_at": "2026-12-04T03:24:11.358384+00:00",
+            "fit_seconds": 2.0402832329273224
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_898bf417c2d946558e3cafdcfc35ed10",
+            "started_at": "2026-12-04T03:24:09.014017+00:00",
+            "finished_at": "2026-12-04T03:24:12.178779+00:00",
+            "fit_seconds": 2.04593263566494
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c0fd9f57d5ba464da6f684691c999c7f",
+            "started_at": "2026-12-04T03:24:11.443871+00:00",
+            "finished_at": "2026-12-04T03:24:14.341452+00:00",
+            "fit_seconds": 2.068577468395233
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_898bf417c2d946558e3cafdcfc35ed10",
+            "started_at": "2026-12-04T03:24:12.264492+00:00",
+            "finished_at": "2026-12-04T03:24:15.101022+00:00",
+            "fit_seconds": 2.012814924120903
+          }
+        ],
+        "block": 1,
+        "workers": 2,
+        "wall_seconds": 92.813,
+        "trial_span_seconds": 24.896,
+        "throughput": 0.1724,
+        "trial_count_by_worker": {
+          "trial_worker_c0fd9f57d5ba464da6f684691c999c7f": 8,
+          "trial_worker_898bf417c2d946558e3cafdcfc35ed10": 8
+        },
+        "remote_worker_pids": [
+          132,
+          136
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 29.758,
+          "last_trial_to_remote_refit_ready": 15.738,
+          "remote_refit_ready_to_complete": 20.879
+        },
+        "max_simultaneous_remote_fits": 2,
+        "remote_fits": [
+          {
+            "worker_pid": 132,
+            "started_at": 1796354629.3071828,
+            "finished_at": 1796354631.515234
+          },
+          {
+            "worker_pid": 136,
+            "started_at": 1796354629.4169724,
+            "finished_at": 1796354631.6098013
+          },
+          {
+            "worker_pid": 132,
+            "started_at": 1796354632.4659522,
+            "finished_at": 1796354634.5098317
+          },
+          {
+            "worker_pid": 136,
+            "started_at": 1796354632.798482,
+            "finished_at": 1796354634.846941
+          },
+          {
+            "worker_pid": 132,
+            "started_at": 1796354635.5104163,
+            "finished_at": 1796354637.545385
+          },
+          {
+            "worker_pid": 136,
+            "started_at": 1796354635.7811751,
+            "finished_at": 1796354637.8182309
+          },
+          {
+            "worker_pid": 132,
+            "started_at": 1796354638.4705937,
+            "finished_at": 1796354640.5363057
+          },
+          {
+            "worker_pid": 136,
+            "started_at": 1796354639.04534,
+            "finished_at": 1796354641.1510262
+          },
+          {
+            "worker_pid": 132,
+            "started_at": 1796354641.6128027,
+            "finished_at": 1796354643.660052
+          },
+          {
+            "worker_pid": 136,
+            "started_at": 1796354642.1104934,
+            "finished_at": 1796354644.1537004
+          },
+          {
+            "worker_pid": 132,
+            "started_at": 1796354644.5377507,
+            "finished_at": 1796354646.5801516
+          },
+          {
+            "worker_pid": 136,
+            "started_at": 1796354645.0450935,
+            "finished_at": 1796354647.083151
+          },
+          {
+            "worker_pid": 132,
+            "started_at": 1796354647.4751754,
+            "finished_at": 1796354649.515459
+          },
+          {
+            "worker_pid": 136,
+            "started_at": 1796354648.0168936,
+            "finished_at": 1796354650.0628252
+          },
+          {
+            "worker_pid": 132,
+            "started_at": 1796354650.4432962,
+            "finished_at": 1796354652.5118737
+          },
+          {
+            "worker_pid": 136,
+            "started_at": 1796354651.2592635,
+            "finished_at": 1796354653.2720783
+          }
+        ]
+      },
+      {
+        "run_id": "run_000097_20261204T032453Z_42e1a180",
+        "study_name": "study_run_000097_20261204T032453Z_42e1a180",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f7e7e3c8cb624cb1824f645c417bea10",
+            "started_at": "2026-12-04T03:25:20.588777+00:00",
+            "finished_at": "2026-12-04T03:25:23.776346+00:00",
+            "fit_seconds": 2.191039875149727
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f252cfcc089b408bbbfa7e4886688bb7",
+            "started_at": "2026-12-04T03:25:20.681334+00:00",
+            "finished_at": "2026-12-04T03:25:23.860130+00:00",
+            "fit_seconds": 2.1433310508728027
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3e15c004003747cf9ec8f1560831a69f",
+            "started_at": "2026-12-04T03:25:20.824579+00:00",
+            "finished_at": "2026-12-04T03:25:23.938837+00:00",
+            "fit_seconds": 2.1206729263067245
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a693715a8c7f4790acfab1a681cdc031",
+            "started_at": "2026-12-04T03:25:20.920394+00:00",
+            "finished_at": "2026-12-04T03:25:24.154541+00:00",
+            "fit_seconds": 2.1274700611829758
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f7e7e3c8cb624cb1824f645c417bea10",
+            "started_at": "2026-12-04T03:25:23.901465+00:00",
+            "finished_at": "2026-12-04T03:25:26.812473+00:00",
+            "fit_seconds": 2.0856927633285522
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f252cfcc089b408bbbfa7e4886688bb7",
+            "started_at": "2026-12-04T03:25:23.986451+00:00",
+            "finished_at": "2026-12-04T03:25:27.053250+00:00",
+            "fit_seconds": 2.1146096736192703
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3e15c004003747cf9ec8f1560831a69f",
+            "started_at": "2026-12-04T03:25:24.046898+00:00",
+            "finished_at": "2026-12-04T03:25:27.012778+00:00",
+            "fit_seconds": 2.085125431418419
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a693715a8c7f4790acfab1a681cdc031",
+            "started_at": "2026-12-04T03:25:24.261376+00:00",
+            "finished_at": "2026-12-04T03:25:27.214745+00:00",
+            "fit_seconds": 2.1015059798955917
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f7e7e3c8cb624cb1824f645c417bea10",
+            "started_at": "2026-12-04T03:25:26.891607+00:00",
+            "finished_at": "2026-12-04T03:25:29.920046+00:00",
+            "fit_seconds": 2.078815311193466
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3e15c004003747cf9ec8f1560831a69f",
+            "started_at": "2026-12-04T03:25:27.099826+00:00",
+            "finished_at": "2026-12-04T03:25:30.032814+00:00",
+            "fit_seconds": 2.071459636092186
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f252cfcc089b408bbbfa7e4886688bb7",
+            "started_at": "2026-12-04T03:25:27.160985+00:00",
+            "finished_at": "2026-12-04T03:25:30.102619+00:00",
+            "fit_seconds": 2.107062876224518
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a693715a8c7f4790acfab1a681cdc031",
+            "started_at": "2026-12-04T03:25:27.298177+00:00",
+            "finished_at": "2026-12-04T03:25:30.229498+00:00",
+            "fit_seconds": 2.0908332765102386
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f7e7e3c8cb624cb1824f645c417bea10",
+            "started_at": "2026-12-04T03:25:30.004703+00:00",
+            "finished_at": "2026-12-04T03:25:32.921330+00:00",
+            "fit_seconds": 2.0934816151857376
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3e15c004003747cf9ec8f1560831a69f",
+            "started_at": "2026-12-04T03:25:30.136559+00:00",
+            "finished_at": "2026-12-04T03:25:33.046647+00:00",
+            "fit_seconds": 2.0939096063375473
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f252cfcc089b408bbbfa7e4886688bb7",
+            "started_at": "2026-12-04T03:25:30.198934+00:00",
+            "finished_at": "2026-12-04T03:25:33.144431+00:00",
+            "fit_seconds": 2.107994794845581
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a693715a8c7f4790acfab1a681cdc031",
+            "started_at": "2026-12-04T03:25:30.322011+00:00",
+            "finished_at": "2026-12-04T03:25:33.241440+00:00",
+            "fit_seconds": 2.092732533812523
+          }
+        ],
+        "block": 1,
+        "workers": 4,
+        "wall_seconds": 61.685,
+        "trial_span_seconds": 12.653,
+        "throughput": 0.2594,
+        "trial_count_by_worker": {
+          "trial_worker_f7e7e3c8cb624cb1824f645c417bea10": 4,
+          "trial_worker_f252cfcc089b408bbbfa7e4886688bb7": 4,
+          "trial_worker_3e15c004003747cf9ec8f1560831a69f": 4,
+          "trial_worker_a693715a8c7f4790acfab1a681cdc031": 4
+        },
+        "remote_worker_pids": [
+          148,
+          152,
+          156,
+          144
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 25.908,
+          "last_trial_to_remote_refit_ready": 9.218,
+          "remote_refit_ready_to_complete": 12.309
+        },
+        "max_simultaneous_remote_fits": 4,
+        "remote_fits": [
+          {
+            "worker_pid": 148,
+            "started_at": 1796354719.716296,
+            "finished_at": 1796354721.9073355
+          },
+          {
+            "worker_pid": 152,
+            "started_at": 1796354719.8652751,
+            "finished_at": 1796354722.0086052
+          },
+          {
+            "worker_pid": 156,
+            "started_at": 1796354719.9220865,
+            "finished_at": 1796354722.0427587
+          },
+          {
+            "worker_pid": 144,
+            "started_at": 1796354720.1397877,
+            "finished_at": 1796354722.2672567
+          },
+          {
+            "worker_pid": 148,
+            "started_at": 1796354722.8996153,
+            "finished_at": 1796354724.985308
+          },
+          {
+            "worker_pid": 152,
+            "started_at": 1796354723.007708,
+            "finished_at": 1796354725.122318
+          },
+          {
+            "worker_pid": 156,
+            "started_at": 1796354723.087873,
+            "finished_at": 1796354725.1729982
+          },
+          {
+            "worker_pid": 144,
+            "started_at": 1796354723.2564123,
+            "finished_at": 1796354725.3579183
+          },
+          {
+            "worker_pid": 148,
+            "started_at": 1796354725.9022615,
+            "finished_at": 1796354727.981076
+          },
+          {
+            "worker_pid": 156,
+            "started_at": 1796354726.1078758,
+            "finished_at": 1796354728.179335
+          },
+          {
+            "worker_pid": 152,
+            "started_at": 1796354726.1623974,
+            "finished_at": 1796354728.26946
+          },
+          {
+            "worker_pid": 144,
+            "started_at": 1796354726.2825568,
+            "finished_at": 1796354728.3733904
+          },
+          {
+            "worker_pid": 148,
+            "started_at": 1796354728.9912019,
+            "finished_at": 1796354731.0846825
+          },
+          {
+            "worker_pid": 156,
+            "started_at": 1796354729.1222587,
+            "finished_at": 1796354731.2161677
+          },
+          {
+            "worker_pid": 152,
+            "started_at": 1796354729.186395,
+            "finished_at": 1796354731.2943892
+          },
+          {
+            "worker_pid": 144,
+            "started_at": 1796354729.303318,
+            "finished_at": 1796354731.396052
+          }
+        ]
+      },
+      {
+        "run_id": "run_000098_20261204T032556Z_06173f61",
+        "study_name": "study_run_000098_20261204T032556Z_06173f61",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_52b457a2a2424c64a104483c02ca79b0",
+            "started_at": "2026-12-04T03:26:34.512408+00:00",
+            "finished_at": "2026-12-04T03:26:37.942981+00:00",
+            "fit_seconds": 2.312498599290848
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c38e3c1d331d4880b796b1c6977e3d87",
+            "started_at": "2026-12-04T03:26:34.666969+00:00",
+            "finished_at": "2026-12-04T03:26:38.023622+00:00",
+            "fit_seconds": 2.250486046075821
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_0c24ef149aa5439faca4b8b01975b557",
+            "started_at": "2026-12-04T03:26:34.797795+00:00",
+            "finished_at": "2026-12-04T03:26:38.160395+00:00",
+            "fit_seconds": 2.251730889081955
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3e1f3ac739ed42878ba910630f994d72",
+            "started_at": "2026-12-04T03:26:34.917405+00:00",
+            "finished_at": "2026-12-04T03:26:38.655000+00:00",
+            "fit_seconds": 2.2696558386087418
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_dfb0c2df748e4b2fa762358cdcbe2b77",
+            "started_at": "2026-12-04T03:26:35.056860+00:00",
+            "finished_at": "2026-12-04T03:26:38.720161+00:00",
+            "fit_seconds": 2.265187978744507
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_d55a561b610d432599609d40c188476d",
+            "started_at": "2026-12-04T03:26:35.246554+00:00",
+            "finished_at": "2026-12-04T03:26:38.795362+00:00",
+            "fit_seconds": 2.267275795340538
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9201755c12a249b69bb6221c4f78445d",
+            "started_at": "2026-12-04T03:26:35.417634+00:00",
+            "finished_at": "2026-12-04T03:26:38.959720+00:00",
+            "fit_seconds": 2.283855378627777
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_84e48ee1b3a1440a8c0a068d51dfbf6a",
+            "started_at": "2026-12-04T03:26:35.567165+00:00",
+            "finished_at": "2026-12-04T03:26:39.362763+00:00",
+            "fit_seconds": 2.3394642919301987
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_c38e3c1d331d4880b796b1c6977e3d87",
+            "started_at": "2026-12-04T03:26:38.328318+00:00",
+            "finished_at": "2026-12-04T03:26:41.482072+00:00",
+            "fit_seconds": 2.1411756426095963
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_52b457a2a2424c64a104483c02ca79b0",
+            "started_at": "2026-12-04T03:26:38.479094+00:00",
+            "finished_at": "2026-12-04T03:26:41.595646+00:00",
+            "fit_seconds": 2.152496352791786
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_0c24ef149aa5439faca4b8b01975b557",
+            "started_at": "2026-12-04T03:26:38.579966+00:00",
+            "finished_at": "2026-12-04T03:26:41.773146+00:00",
+            "fit_seconds": 2.1765251755714417
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3e1f3ac739ed42878ba910630f994d72",
+            "started_at": "2026-12-04T03:26:38.880126+00:00",
+            "finished_at": "2026-12-04T03:26:42.100550+00:00",
+            "fit_seconds": 2.2012403905391693
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_dfb0c2df748e4b2fa762358cdcbe2b77",
+            "started_at": "2026-12-04T03:26:39.071726+00:00",
+            "finished_at": "2026-12-04T03:26:42.297762+00:00",
+            "fit_seconds": 2.19472137093544
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_d55a561b610d432599609d40c188476d",
+            "started_at": "2026-12-04T03:26:39.258413+00:00",
+            "finished_at": "2026-12-04T03:26:42.537507+00:00",
+            "fit_seconds": 2.2054353803396225
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9201755c12a249b69bb6221c4f78445d",
+            "started_at": "2026-12-04T03:26:39.516055+00:00",
+            "finished_at": "2026-12-04T03:26:42.762055+00:00",
+            "fit_seconds": 2.2040815204381943
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_84e48ee1b3a1440a8c0a068d51dfbf6a",
+            "started_at": "2026-12-04T03:26:39.662916+00:00",
+            "finished_at": "2026-12-04T03:26:43.019634+00:00",
+            "fit_seconds": 2.24232317507267
+          }
+        ],
+        "block": 1,
+        "workers": 8,
+        "wall_seconds": 74.229,
+        "trial_span_seconds": 8.507,
+        "throughput": 0.2155,
+        "trial_count_by_worker": {
+          "trial_worker_52b457a2a2424c64a104483c02ca79b0": 2,
+          "trial_worker_c38e3c1d331d4880b796b1c6977e3d87": 2,
+          "trial_worker_0c24ef149aa5439faca4b8b01975b557": 2,
+          "trial_worker_3e1f3ac739ed42878ba910630f994d72": 2,
+          "trial_worker_dfb0c2df748e4b2fa762358cdcbe2b77": 2,
+          "trial_worker_d55a561b610d432599609d40c188476d": 2,
+          "trial_worker_9201755c12a249b69bb6221c4f78445d": 2,
+          "trial_worker_84e48ee1b3a1440a8c0a068d51dfbf6a": 2
+        },
+        "remote_worker_pids": [
+          221,
+          213,
+          233,
+          205,
+          217,
+          209,
+          225,
+          229
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 36.877,
+          "last_trial_to_remote_refit_ready": 9.933,
+          "remote_refit_ready_to_complete": 17.308
+        },
+        "max_simultaneous_remote_fits": 8,
+        "remote_fits": [
+          {
+            "worker_pid": 221,
+            "started_at": 1796354793.69459,
+            "finished_at": 1796354796.0070877
+          },
+          {
+            "worker_pid": 213,
+            "started_at": 1796354793.8153694,
+            "finished_at": 1796354796.0658553
+          },
+          {
+            "worker_pid": 233,
+            "started_at": 1796354793.909744,
+            "finished_at": 1796354796.1614745
+          },
+          {
+            "worker_pid": 205,
+            "started_at": 1796354794.087332,
+            "finished_at": 1796354796.3569872
+          },
+          {
+            "worker_pid": 217,
+            "started_at": 1796354794.2557309,
+            "finished_at": 1796354796.5209181
+          },
+          {
+            "worker_pid": 209,
+            "started_at": 1796354794.4345055,
+            "finished_at": 1796354796.701781
+          },
+          {
+            "worker_pid": 225,
+            "started_at": 1796354794.5924714,
+            "finished_at": 1796354796.876326
+          },
+          {
+            "worker_pid": 229,
+            "started_at": 1796354794.7467856,
+            "finished_at": 1796354797.0862496
+          },
+          {
+            "worker_pid": 213,
+            "started_at": 1796354797.4362931,
+            "finished_at": 1796354799.5774693
+          },
+          {
+            "worker_pid": 221,
+            "started_at": 1796354797.5333216,
+            "finished_at": 1796354799.685817
+          },
+          {
+            "worker_pid": 233,
+            "started_at": 1796354797.651415,
+            "finished_at": 1796354799.8279405
+          },
+          {
+            "worker_pid": 205,
+            "started_at": 1796354797.9586596,
+            "finished_at": 1796354800.1599
+          },
+          {
+            "worker_pid": 217,
+            "started_at": 1796354798.1654458,
+            "finished_at": 1796354800.360166
+          },
+          {
+            "worker_pid": 209,
+            "started_at": 1796354798.403525,
+            "finished_at": 1796354800.6089606
+          },
+          {
+            "worker_pid": 225,
+            "started_at": 1796354798.6208513,
+            "finished_at": 1796354800.8249326
+          },
+          {
+            "worker_pid": 229,
+            "started_at": 1796354798.8308535,
+            "finished_at": 1796354801.0731778
+          }
+        ]
+      },
+      {
+        "run_id": "run_000099_20261204T032758Z_051b81d3",
+        "study_name": "study_run_000099_20261204T032758Z_051b81d3",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8ab712356ee34398bbef9a73eacac86b",
+            "started_at": "2026-12-04T03:28:19.730063+00:00",
+            "finished_at": "2026-12-04T03:28:23.148031+00:00",
+            "fit_seconds": 2.128544867038727
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ffeaf98d3c8b48629cb2956168826857",
+            "started_at": "2026-12-04T03:28:19.835203+00:00",
+            "finished_at": "2026-12-04T03:28:23.027325+00:00",
+            "fit_seconds": 2.1242536455392838
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ffeaf98d3c8b48629cb2956168826857",
+            "started_at": "2026-12-04T03:28:23.110179+00:00",
+            "finished_at": "2026-12-04T03:28:25.981864+00:00",
+            "fit_seconds": 2.041770726442337
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8ab712356ee34398bbef9a73eacac86b",
+            "started_at": "2026-12-04T03:28:23.244087+00:00",
+            "finished_at": "2026-12-04T03:28:26.240291+00:00",
+            "fit_seconds": 2.0295318961143494
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ffeaf98d3c8b48629cb2956168826857",
+            "started_at": "2026-12-04T03:28:26.065899+00:00",
+            "finished_at": "2026-12-04T03:28:28.946083+00:00",
+            "fit_seconds": 2.049277678132057
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8ab712356ee34398bbef9a73eacac86b",
+            "started_at": "2026-12-04T03:28:26.338817+00:00",
+            "finished_at": "2026-12-04T03:28:29.189584+00:00",
+            "fit_seconds": 2.029638111591339
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ffeaf98d3c8b48629cb2956168826857",
+            "started_at": "2026-12-04T03:28:29.019648+00:00",
+            "finished_at": "2026-12-04T03:28:31.874456+00:00",
+            "fit_seconds": 2.0273087471723557
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8ab712356ee34398bbef9a73eacac86b",
+            "started_at": "2026-12-04T03:28:29.269522+00:00",
+            "finished_at": "2026-12-04T03:28:32.098749+00:00",
+            "fit_seconds": 2.017133578658104
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ffeaf98d3c8b48629cb2956168826857",
+            "started_at": "2026-12-04T03:28:31.955201+00:00",
+            "finished_at": "2026-12-04T03:28:34.922738+00:00",
+            "fit_seconds": 2.0394520610570908
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8ab712356ee34398bbef9a73eacac86b",
+            "started_at": "2026-12-04T03:28:32.185125+00:00",
+            "finished_at": "2026-12-04T03:28:35.160032+00:00",
+            "fit_seconds": 2.026902750134468
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ffeaf98d3c8b48629cb2956168826857",
+            "started_at": "2026-12-04T03:28:35.024058+00:00",
+            "finished_at": "2026-12-04T03:28:37.929108+00:00",
+            "fit_seconds": 2.0576679706573486
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8ab712356ee34398bbef9a73eacac86b",
+            "started_at": "2026-12-04T03:28:35.367517+00:00",
+            "finished_at": "2026-12-04T03:28:38.240137+00:00",
+            "fit_seconds": 2.0384902954101562
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ffeaf98d3c8b48629cb2956168826857",
+            "started_at": "2026-12-04T03:28:38.008107+00:00",
+            "finished_at": "2026-12-04T03:28:40.881077+00:00",
+            "fit_seconds": 2.0702067017555237
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8ab712356ee34398bbef9a73eacac86b",
+            "started_at": "2026-12-04T03:28:38.319009+00:00",
+            "finished_at": "2026-12-04T03:28:41.209370+00:00",
+            "fit_seconds": 2.0760565400123596
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ffeaf98d3c8b48629cb2956168826857",
+            "started_at": "2026-12-04T03:28:40.959369+00:00",
+            "finished_at": "2026-12-04T03:28:43.848339+00:00",
+            "fit_seconds": 2.0575454235076904
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_8ab712356ee34398bbef9a73eacac86b",
+            "started_at": "2026-12-04T03:28:41.302487+00:00",
+            "finished_at": "2026-12-04T03:28:44.203823+00:00",
+            "fit_seconds": 2.0398087203502655
+          }
+        ],
+        "block": 2,
+        "workers": 2,
+        "wall_seconds": 69.092,
+        "trial_span_seconds": 24.474,
+        "throughput": 0.2316,
+        "trial_count_by_worker": {
+          "trial_worker_8ab712356ee34398bbef9a73eacac86b": 8,
+          "trial_worker_ffeaf98d3c8b48629cb2956168826857": 8
+        },
+        "remote_worker_pids": [
+          245,
+          241
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 19.696,
+          "last_trial_to_remote_refit_ready": 9.591,
+          "remote_refit_ready_to_complete": 13.661
+        },
+        "max_simultaneous_remote_fits": 2,
+        "remote_fits": [
+          {
+            "worker_pid": 245,
+            "started_at": 1796354898.8917816,
+            "finished_at": 1796354901.0203261
+          },
+          {
+            "worker_pid": 241,
+            "started_at": 1796354898.9515357,
+            "finished_at": 1796354901.0757883
+          },
+          {
+            "worker_pid": 241,
+            "started_at": 1796354902.0983284,
+            "finished_at": 1796354904.1400988
+          },
+          {
+            "worker_pid": 245,
+            "started_at": 1796354902.3432736,
+            "finished_at": 1796354904.372805
+          },
+          {
+            "worker_pid": 241,
+            "started_at": 1796354905.061501,
+            "finished_at": 1796354907.1107786
+          },
+          {
+            "worker_pid": 245,
+            "started_at": 1796354905.322635,
+            "finished_at": 1796354907.3522727
+          },
+          {
+            "worker_pid": 241,
+            "started_at": 1796354908.0006223,
+            "finished_at": 1796354910.0279307
+          },
+          {
+            "worker_pid": 245,
+            "started_at": 1796354908.2489018,
+            "finished_at": 1796354910.2660356
+          },
+          {
+            "worker_pid": 241,
+            "started_at": 1796354911.0385315,
+            "finished_at": 1796354913.0779831
+          },
+          {
+            "worker_pid": 245,
+            "started_at": 1796354911.1708446,
+            "finished_at": 1796354913.1977475
+          },
+          {
+            "worker_pid": 241,
+            "started_at": 1796354914.0448382,
+            "finished_at": 1796354916.102506
+          },
+          {
+            "worker_pid": 245,
+            "started_at": 1796354914.3749218,
+            "finished_at": 1796354916.4134119
+          },
+          {
+            "worker_pid": 241,
+            "started_at": 1796354916.9790232,
+            "finished_at": 1796354919.0492299
+          },
+          {
+            "worker_pid": 245,
+            "started_at": 1796354917.2962978,
+            "finished_at": 1796354919.3723545
+          },
+          {
+            "worker_pid": 241,
+            "started_at": 1796354919.9448237,
+            "finished_at": 1796354922.0023692
+          },
+          {
+            "worker_pid": 245,
+            "started_at": 1796354920.2981665,
+            "finished_at": 1796354922.337975
+          }
+        ]
+      },
+      {
+        "run_id": "run_000100_20261204T032909Z_3954a017",
+        "study_name": "study_run_000100_20261204T032909Z_3954a017",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9509204b357745ee98deebc686a262a2",
+            "started_at": "2026-12-04T03:29:32.045410+00:00",
+            "finished_at": "2026-12-04T03:29:35.283189+00:00",
+            "fit_seconds": 2.1667544543743134
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_d58576b91b2545e2a7fbba730ec55d71",
+            "started_at": "2026-12-04T03:29:32.139032+00:00",
+            "finished_at": "2026-12-04T03:29:35.466493+00:00",
+            "fit_seconds": 2.1842506676912308
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_45cbdf3dd387460abc415e1e7dc55025",
+            "started_at": "2026-12-04T03:29:32.225267+00:00",
+            "finished_at": "2026-12-04T03:29:35.430374+00:00",
+            "fit_seconds": 2.162881448864937
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a96b07dae83d45be803ca1bd2ee15828",
+            "started_at": "2026-12-04T03:29:32.314960+00:00",
+            "finished_at": "2026-12-04T03:29:35.500646+00:00",
+            "fit_seconds": 2.1778603941202164
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9509204b357745ee98deebc686a262a2",
+            "started_at": "2026-12-04T03:29:35.381338+00:00",
+            "finished_at": "2026-12-04T03:29:38.296698+00:00",
+            "fit_seconds": 2.0846676230430603
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_45cbdf3dd387460abc415e1e7dc55025",
+            "started_at": "2026-12-04T03:29:35.559534+00:00",
+            "finished_at": "2026-12-04T03:29:38.589221+00:00",
+            "fit_seconds": 2.0753185749053955
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_d58576b91b2545e2a7fbba730ec55d71",
+            "started_at": "2026-12-04T03:29:35.622332+00:00",
+            "finished_at": "2026-12-04T03:29:38.551414+00:00",
+            "fit_seconds": 2.078535035252571
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a96b07dae83d45be803ca1bd2ee15828",
+            "started_at": "2026-12-04T03:29:35.679618+00:00",
+            "finished_at": "2026-12-04T03:29:38.730411+00:00",
+            "fit_seconds": 2.0894130021333694
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9509204b357745ee98deebc686a262a2",
+            "started_at": "2026-12-04T03:29:38.382206+00:00",
+            "finished_at": "2026-12-04T03:29:41.272791+00:00",
+            "fit_seconds": 2.0693521797657013
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_d58576b91b2545e2a7fbba730ec55d71",
+            "started_at": "2026-12-04T03:29:38.645705+00:00",
+            "finished_at": "2026-12-04T03:29:41.583966+00:00",
+            "fit_seconds": 2.0952823758125305
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_45cbdf3dd387460abc415e1e7dc55025",
+            "started_at": "2026-12-04T03:29:38.696749+00:00",
+            "finished_at": "2026-12-04T03:29:41.629535+00:00",
+            "fit_seconds": 2.094536915421486
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a96b07dae83d45be803ca1bd2ee15828",
+            "started_at": "2026-12-04T03:29:38.819289+00:00",
+            "finished_at": "2026-12-04T03:29:41.766782+00:00",
+            "fit_seconds": 2.106356993317604
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_9509204b357745ee98deebc686a262a2",
+            "started_at": "2026-12-04T03:29:41.350593+00:00",
+            "finished_at": "2026-12-04T03:29:44.343252+00:00",
+            "fit_seconds": 2.0783185362815857
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_d58576b91b2545e2a7fbba730ec55d71",
+            "started_at": "2026-12-04T03:29:41.670226+00:00",
+            "finished_at": "2026-12-04T03:29:44.663572+00:00",
+            "fit_seconds": 2.089863821864128
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_45cbdf3dd387460abc415e1e7dc55025",
+            "started_at": "2026-12-04T03:29:41.728927+00:00",
+            "finished_at": "2026-12-04T03:29:44.686898+00:00",
+            "fit_seconds": 2.097151964902878
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_a96b07dae83d45be803ca1bd2ee15828",
+            "started_at": "2026-12-04T03:29:41.854480+00:00",
+            "finished_at": "2026-12-04T03:29:44.791707+00:00",
+            "fit_seconds": 2.093393325805664
+          }
+        ],
+        "block": 2,
+        "workers": 4,
+        "wall_seconds": 61.701,
+        "trial_span_seconds": 12.746,
+        "throughput": 0.2593,
+        "trial_count_by_worker": {
+          "trial_worker_9509204b357745ee98deebc686a262a2": 4,
+          "trial_worker_d58576b91b2545e2a7fbba730ec55d71": 4,
+          "trial_worker_45cbdf3dd387460abc415e1e7dc55025": 4,
+          "trial_worker_a96b07dae83d45be803ca1bd2ee15828": 4
+        },
+        "remote_worker_pids": [
+          253,
+          261,
+          257,
+          265
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 20.373,
+          "last_trial_to_remote_refit_ready": 10.898,
+          "remote_refit_ready_to_complete": 15.986
+        },
+        "max_simultaneous_remote_fits": 4,
+        "remote_fits": [
+          {
+            "worker_pid": 253,
+            "started_at": 1796354971.2741737,
+            "finished_at": 1796354973.4409282
+          },
+          {
+            "worker_pid": 261,
+            "started_at": 1796354971.2620592,
+            "finished_at": 1796354973.4463093
+          },
+          {
+            "worker_pid": 257,
+            "started_at": 1796354971.3435097,
+            "finished_at": 1796354973.5063913
+          },
+          {
+            "worker_pid": 265,
+            "started_at": 1796354971.4209456,
+            "finished_at": 1796354973.5988054
+          },
+          {
+            "worker_pid": 253,
+            "started_at": 1796354974.3794868,
+            "finished_at": 1796354976.464154
+          },
+          {
+            "worker_pid": 257,
+            "started_at": 1796354974.661578,
+            "finished_at": 1796354976.7368963
+          },
+          {
+            "worker_pid": 261,
+            "started_at": 1796354974.6228135,
+            "finished_at": 1796354976.7013488
+          },
+          {
+            "worker_pid": 265,
+            "started_at": 1796354974.7706158,
+            "finished_at": 1796354976.8600297
+          },
+          {
+            "worker_pid": 253,
+            "started_at": 1796354977.3585682,
+            "finished_at": 1796354979.42792
+          },
+          {
+            "worker_pid": 261,
+            "started_at": 1796354977.628535,
+            "finished_at": 1796354979.723817
+          },
+          {
+            "worker_pid": 257,
+            "started_at": 1796354977.6837425,
+            "finished_at": 1796354979.7782786
+          },
+          {
+            "worker_pid": 265,
+            "started_at": 1796354977.7933848,
+            "finished_at": 1796354979.8997421
+          },
+          {
+            "worker_pid": 253,
+            "started_at": 1796354980.4375715,
+            "finished_at": 1796354982.5158916
+          },
+          {
+            "worker_pid": 261,
+            "started_at": 1796354980.6914136,
+            "finished_at": 1796354982.781277
+          },
+          {
+            "worker_pid": 257,
+            "started_at": 1796354980.7182448,
+            "finished_at": 1796354982.815397
+          },
+          {
+            "worker_pid": 265,
+            "started_at": 1796354980.8344762,
+            "finished_at": 1796354982.927869
+          }
+        ]
+      },
+      {
+        "run_id": "run_000101_20261204T033013Z_4e1a2e98",
+        "study_name": "study_run_000101_20261204T033013Z_4e1a2e98",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e2d697f9690445618e562cbca41f5275",
+            "started_at": "2026-12-04T03:30:44.526629+00:00",
+            "finished_at": "2026-12-04T03:30:48.326037+00:00",
+            "fit_seconds": 2.4739727526903152
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4ccb76ee448f40ea953e480b172de830",
+            "started_at": "2026-12-04T03:30:44.613999+00:00",
+            "finished_at": "2026-12-04T03:30:48.246160+00:00",
+            "fit_seconds": 2.439052999019623
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3642215fc5784ebc9673fb603928369b",
+            "started_at": "2026-12-04T03:30:44.727325+00:00",
+            "finished_at": "2026-12-04T03:30:48.410552+00:00",
+            "fit_seconds": 2.4592710435390472
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3cf3860eccba448c9b3929cdce6f5655",
+            "started_at": "2026-12-04T03:30:44.830257+00:00",
+            "finished_at": "2026-12-04T03:30:48.469590+00:00",
+            "fit_seconds": 2.466198429465294
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_bf5bd9a27da94f748700d8d0824498b0",
+            "started_at": "2026-12-04T03:30:44.944248+00:00",
+            "finished_at": "2026-12-04T03:30:48.703483+00:00",
+            "fit_seconds": 2.4304132163524628
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7157909af84e470ea2a504b0d3484788",
+            "started_at": "2026-12-04T03:30:45.063979+00:00",
+            "finished_at": "2026-12-04T03:30:48.902209+00:00",
+            "fit_seconds": 2.4239019006490707
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_6e8f1d6faaca4338b1ef26c64b1cf080",
+            "started_at": "2026-12-04T03:30:45.189607+00:00",
+            "finished_at": "2026-12-04T03:30:48.946952+00:00",
+            "fit_seconds": 2.4875871688127518
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_253748e573944268836c70083d6141dc",
+            "started_at": "2026-12-04T03:30:45.322314+00:00",
+            "finished_at": "2026-12-04T03:30:49.086968+00:00",
+            "fit_seconds": 2.5222873091697693
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e2d697f9690445618e562cbca41f5275",
+            "started_at": "2026-12-04T03:30:48.556404+00:00",
+            "finished_at": "2026-12-04T03:30:51.723388+00:00",
+            "fit_seconds": 2.2832989543676376
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_4ccb76ee448f40ea953e480b172de830",
+            "started_at": "2026-12-04T03:30:48.645234+00:00",
+            "finished_at": "2026-12-04T03:30:51.759795+00:00",
+            "fit_seconds": 2.225991278886795
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3cf3860eccba448c9b3929cdce6f5655",
+            "started_at": "2026-12-04T03:30:48.774404+00:00",
+            "finished_at": "2026-12-04T03:30:52.152222+00:00",
+            "fit_seconds": 2.246133327484131
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_3642215fc5784ebc9673fb603928369b",
+            "started_at": "2026-12-04T03:30:48.841696+00:00",
+            "finished_at": "2026-12-04T03:30:51.972612+00:00",
+            "fit_seconds": 2.2359032034873962
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_bf5bd9a27da94f748700d8d0824498b0",
+            "started_at": "2026-12-04T03:30:49.014985+00:00",
+            "finished_at": "2026-12-04T03:30:52.102330+00:00",
+            "fit_seconds": 2.2241770327091217
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_7157909af84e470ea2a504b0d3484788",
+            "started_at": "2026-12-04T03:30:49.155649+00:00",
+            "finished_at": "2026-12-04T03:30:52.274237+00:00",
+            "fit_seconds": 2.2472070902585983
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_6e8f1d6faaca4338b1ef26c64b1cf080",
+            "started_at": "2026-12-04T03:30:49.229569+00:00",
+            "finished_at": "2026-12-04T03:30:52.405284+00:00",
+            "fit_seconds": 2.270325943827629
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_253748e573944268836c70083d6141dc",
+            "started_at": "2026-12-04T03:30:49.294966+00:00",
+            "finished_at": "2026-12-04T03:30:52.444828+00:00",
+            "fit_seconds": 2.231784075498581
+          }
+        ],
+        "block": 2,
+        "workers": 8,
+        "wall_seconds": 67.004,
+        "trial_span_seconds": 7.918,
+        "throughput": 0.2388,
+        "trial_count_by_worker": {
+          "trial_worker_e2d697f9690445618e562cbca41f5275": 2,
+          "trial_worker_4ccb76ee448f40ea953e480b172de830": 2,
+          "trial_worker_3642215fc5784ebc9673fb603928369b": 2,
+          "trial_worker_3cf3860eccba448c9b3929cdce6f5655": 2,
+          "trial_worker_bf5bd9a27da94f748700d8d0824498b0": 2,
+          "trial_worker_7157909af84e470ea2a504b0d3484788": 2,
+          "trial_worker_6e8f1d6faaca4338b1ef26c64b1cf080": 2,
+          "trial_worker_253748e573944268836c70083d6141dc": 2
+        },
+        "remote_worker_pids": [
+          277,
+          293,
+          281,
+          289,
+          301,
+          297,
+          273,
+          285
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 29.741,
+          "last_trial_to_remote_refit_ready": 9.679,
+          "remote_refit_ready_to_complete": 18.0
+        },
+        "max_simultaneous_remote_fits": 8,
+        "remote_fits": [
+          {
+            "worker_pid": 277,
+            "started_at": 1796355043.617531,
+            "finished_at": 1796355046.0915034
+          },
+          {
+            "worker_pid": 293,
+            "started_at": 1796355043.7173126,
+            "finished_at": 1796355046.1563652
+          },
+          {
+            "worker_pid": 281,
+            "started_at": 1796355043.852874,
+            "finished_at": 1796355046.312144
+          },
+          {
+            "worker_pid": 289,
+            "started_at": 1796355043.9740617,
+            "finished_at": 1796355046.44026
+          },
+          {
+            "worker_pid": 301,
+            "started_at": 1796355044.1434023,
+            "finished_at": 1796355046.573815
+          },
+          {
+            "worker_pid": 297,
+            "started_at": 1796355044.213392,
+            "finished_at": 1796355046.6372924
+          },
+          {
+            "worker_pid": 273,
+            "started_at": 1796355044.3293111,
+            "finished_at": 1796355046.8168983
+          },
+          {
+            "worker_pid": 285,
+            "started_at": 1796355044.4595523,
+            "finished_at": 1796355046.981839
+          },
+          {
+            "worker_pid": 277,
+            "started_at": 1796355047.5922735,
+            "finished_at": 1796355049.8755748
+          },
+          {
+            "worker_pid": 293,
+            "started_at": 1796355047.671429,
+            "finished_at": 1796355049.8974204
+          },
+          {
+            "worker_pid": 289,
+            "started_at": 1796355047.7756317,
+            "finished_at": 1796355050.0217643
+          },
+          {
+            "worker_pid": 281,
+            "started_at": 1796355047.8718934,
+            "finished_at": 1796355050.1077962
+          },
+          {
+            "worker_pid": 301,
+            "started_at": 1796355048.0200734,
+            "finished_at": 1796355050.2442498
+          },
+          {
+            "worker_pid": 297,
+            "started_at": 1796355048.1589925,
+            "finished_at": 1796355050.4062004
+          },
+          {
+            "worker_pid": 273,
+            "started_at": 1796355048.2337162,
+            "finished_at": 1796355050.5040433
+          },
+          {
+            "worker_pid": 285,
+            "started_at": 1796355048.3124444,
+            "finished_at": 1796355050.5442293
+          }
+        ]
+      },
+      {
+        "run_id": "run_000102_20261204T033121Z_babed0b5",
+        "study_name": "study_run_000102_20261204T033121Z_babed0b5",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:31:40.187623+00:00",
+            "finished_at": "2026-12-04T03:31:43.325652+00:00",
+            "fit_seconds": 2.1622118204832077
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:31:43.396944+00:00",
+            "finished_at": "2026-12-04T03:31:46.682644+00:00",
+            "fit_seconds": 2.2507792562246323
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:31:46.754212+00:00",
+            "finished_at": "2026-12-04T03:31:49.959933+00:00",
+            "fit_seconds": 2.2625037133693695
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:31:50.025817+00:00",
+            "finished_at": "2026-12-04T03:31:52.920104+00:00",
+            "fit_seconds": 2.0811256766319275
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:31:52.998475+00:00",
+            "finished_at": "2026-12-04T03:31:55.903813+00:00",
+            "fit_seconds": 2.0900649428367615
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:31:55.977831+00:00",
+            "finished_at": "2026-12-04T03:31:58.891398+00:00",
+            "fit_seconds": 2.096607267856598
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:31:58.962405+00:00",
+            "finished_at": "2026-12-04T03:32:01.884818+00:00",
+            "fit_seconds": 2.1114762872457504
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:01.958780+00:00",
+            "finished_at": "2026-12-04T03:32:04.864366+00:00",
+            "fit_seconds": 2.095823258161545
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:04.932342+00:00",
+            "finished_at": "2026-12-04T03:32:07.857729+00:00",
+            "fit_seconds": 2.0919831842184067
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:07.933283+00:00",
+            "finished_at": "2026-12-04T03:32:10.844286+00:00",
+            "fit_seconds": 2.081823006272316
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:10.914657+00:00",
+            "finished_at": "2026-12-04T03:32:13.939140+00:00",
+            "fit_seconds": 2.1851389706134796
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:14.006289+00:00",
+            "finished_at": "2026-12-04T03:32:16.976749+00:00",
+            "fit_seconds": 2.1323795467615128
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:17.044553+00:00",
+            "finished_at": "2026-12-04T03:32:20.101634+00:00",
+            "fit_seconds": 2.2223000824451447
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:20.177161+00:00",
+            "finished_at": "2026-12-04T03:32:23.192501+00:00",
+            "fit_seconds": 2.192950665950775
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:23.266895+00:00",
+            "finished_at": "2026-12-04T03:32:26.185081+00:00",
+            "fit_seconds": 2.094237804412842
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_733758b0ebf94973a96026a3772a4aa6",
+            "started_at": "2026-12-04T03:32:26.250625+00:00",
+            "finished_at": "2026-12-04T03:32:29.110863+00:00",
+            "fit_seconds": 2.056929290294647
+          }
+        ],
+        "block": 2,
+        "workers": 1,
+        "wall_seconds": 84.371,
+        "trial_span_seconds": 48.923,
+        "throughput": 0.1896,
+        "trial_count_by_worker": {
+          "trial_worker_733758b0ebf94973a96026a3772a4aa6": 16
+        },
+        "remote_worker_pids": [
+          309
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 17.337,
+          "last_trial_to_remote_refit_ready": 9.647,
+          "remote_refit_ready_to_complete": 7.028
+        },
+        "max_simultaneous_remote_fits": 1,
+        "remote_fits": [
+          {
+            "worker_pid": 309,
+            "started_at": 1796355099.2976832,
+            "finished_at": 1796355101.4598944
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355102.3656042,
+            "finished_at": 1796355104.6163843
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355105.738083,
+            "finished_at": 1796355108.000586
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355108.9895158,
+            "finished_at": 1796355111.0706418
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355111.968256,
+            "finished_at": 1796355114.058321
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355114.942939,
+            "finished_at": 1796355117.039546
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355117.935384,
+            "finished_at": 1796355120.0468605
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355120.9283657,
+            "finished_at": 1796355123.0241895
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355123.9023457,
+            "finished_at": 1796355125.9943285
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355126.9145062,
+            "finished_at": 1796355128.9963298
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355129.8994727,
+            "finished_at": 1796355132.0846124
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355132.9771173,
+            "finished_at": 1796355135.1094964
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355136.0179229,
+            "finished_at": 1796355138.240223
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355139.1420798,
+            "finished_at": 1796355141.3350317
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355142.2373028,
+            "finished_at": 1796355144.3315406
+          },
+          {
+            "worker_pid": 309,
+            "started_at": 1796355145.2091467,
+            "finished_at": 1796355147.2660754
+          }
+        ]
+      },
+      {
+        "run_id": "run_000103_20261204T033246Z_8a3a1266",
+        "study_name": "study_run_000103_20261204T033246Z_8a3a1266",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd19457267764fa9b8f80012d537bb2f",
+            "started_at": "2026-12-04T03:33:08.558113+00:00",
+            "finished_at": "2026-12-04T03:33:11.785779+00:00",
+            "fit_seconds": 2.1970728784799576
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_de3e42e39de44d74b5c71b44af96ff74",
+            "started_at": "2026-12-04T03:33:08.689695+00:00",
+            "finished_at": "2026-12-04T03:33:12.084190+00:00",
+            "fit_seconds": 2.136352837085724
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_17947ab68e174d78ad54b8b475bbe121",
+            "started_at": "2026-12-04T03:33:08.800118+00:00",
+            "finished_at": "2026-12-04T03:33:11.987043+00:00",
+            "fit_seconds": 2.117790326476097
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e2c6e5fa269d4e80a395a6b8d3d9ae62",
+            "started_at": "2026-12-04T03:33:08.924022+00:00",
+            "finished_at": "2026-12-04T03:33:12.036527+00:00",
+            "fit_seconds": 2.103281393647194
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd19457267764fa9b8f80012d537bb2f",
+            "started_at": "2026-12-04T03:33:11.923645+00:00",
+            "finished_at": "2026-12-04T03:33:14.892153+00:00",
+            "fit_seconds": 2.0787778198719025
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_17947ab68e174d78ad54b8b475bbe121",
+            "started_at": "2026-12-04T03:33:12.148187+00:00",
+            "finished_at": "2026-12-04T03:33:15.098701+00:00",
+            "fit_seconds": 2.0687718391418457
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e2c6e5fa269d4e80a395a6b8d3d9ae62",
+            "started_at": "2026-12-04T03:33:12.225860+00:00",
+            "finished_at": "2026-12-04T03:33:15.205435+00:00",
+            "fit_seconds": 2.0872129797935486
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_de3e42e39de44d74b5c71b44af96ff74",
+            "started_at": "2026-12-04T03:33:12.299844+00:00",
+            "finished_at": "2026-12-04T03:33:15.300086+00:00",
+            "fit_seconds": 2.1151007562875748
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd19457267764fa9b8f80012d537bb2f",
+            "started_at": "2026-12-04T03:33:14.993019+00:00",
+            "finished_at": "2026-12-04T03:33:18.020056+00:00",
+            "fit_seconds": 2.165615662932396
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_17947ab68e174d78ad54b8b475bbe121",
+            "started_at": "2026-12-04T03:33:15.263886+00:00",
+            "finished_at": "2026-12-04T03:33:18.378470+00:00",
+            "fit_seconds": 2.1494910418987274
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_de3e42e39de44d74b5c71b44af96ff74",
+            "started_at": "2026-12-04T03:33:15.396821+00:00",
+            "finished_at": "2026-12-04T03:33:18.589843+00:00",
+            "fit_seconds": 2.15032859146595
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e2c6e5fa269d4e80a395a6b8d3d9ae62",
+            "started_at": "2026-12-04T03:33:15.458544+00:00",
+            "finished_at": "2026-12-04T03:33:18.412679+00:00",
+            "fit_seconds": 2.0946562588214874
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd19457267764fa9b8f80012d537bb2f",
+            "started_at": "2026-12-04T03:33:18.097972+00:00",
+            "finished_at": "2026-12-04T03:33:21.136283+00:00",
+            "fit_seconds": 2.092131868004799
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_17947ab68e174d78ad54b8b475bbe121",
+            "started_at": "2026-12-04T03:33:18.478437+00:00",
+            "finished_at": "2026-12-04T03:33:21.411343+00:00",
+            "fit_seconds": 2.0749479830265045
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_e2c6e5fa269d4e80a395a6b8d3d9ae62",
+            "started_at": "2026-12-04T03:33:18.544637+00:00",
+            "finished_at": "2026-12-04T03:33:21.503391+00:00",
+            "fit_seconds": 2.0987864434719086
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_de3e42e39de44d74b5c71b44af96ff74",
+            "started_at": "2026-12-04T03:33:18.686833+00:00",
+            "finished_at": "2026-12-04T03:33:21.778420+00:00",
+            "fit_seconds": 2.1154337525367737
+          }
+        ],
+        "block": 3,
+        "workers": 4,
+        "wall_seconds": 51.38,
+        "trial_span_seconds": 13.22,
+        "throughput": 0.3114,
+        "trial_count_by_worker": {
+          "trial_worker_cd19457267764fa9b8f80012d537bb2f": 4,
+          "trial_worker_de3e42e39de44d74b5c71b44af96ff74": 4,
+          "trial_worker_17947ab68e174d78ad54b8b475bbe121": 4,
+          "trial_worker_e2c6e5fa269d4e80a395a6b8d3d9ae62": 4
+        },
+        "remote_worker_pids": [
+          317,
+          329,
+          325,
+          321
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 20.088,
+          "last_trial_to_remote_refit_ready": 9.421,
+          "remote_refit_ready_to_complete": 7.087
+        },
+        "max_simultaneous_remote_fits": 4,
+        "remote_fits": [
+          {
+            "worker_pid": 317,
+            "started_at": 1796355187.7027059,
+            "finished_at": 1796355189.8997784
+          },
+          {
+            "worker_pid": 329,
+            "started_at": 1796355187.9115276,
+            "finished_at": 1796355190.047879
+          },
+          {
+            "worker_pid": 325,
+            "started_at": 1796355187.923068,
+            "finished_at": 1796355190.0408578
+          },
+          {
+            "worker_pid": 321,
+            "started_at": 1796355188.0439327,
+            "finished_at": 1796355190.147214
+          },
+          {
+            "worker_pid": 317,
+            "started_at": 1796355190.9471266,
+            "finished_at": 1796355193.025904
+          },
+          {
+            "worker_pid": 325,
+            "started_at": 1796355191.1576486,
+            "finished_at": 1796355193.22642
+          },
+          {
+            "worker_pid": 321,
+            "started_at": 1796355191.2408566,
+            "finished_at": 1796355193.3280697
+          },
+          {
+            "worker_pid": 329,
+            "started_at": 1796355191.3084552,
+            "finished_at": 1796355193.423556
+          },
+          {
+            "worker_pid": 317,
+            "started_at": 1796355193.9843218,
+            "finished_at": 1796355196.1499372
+          },
+          {
+            "worker_pid": 325,
+            "started_at": 1796355194.2462118,
+            "finished_at": 1796355196.39571
+          },
+          {
+            "worker_pid": 329,
+            "started_at": 1796355194.3881803,
+            "finished_at": 1796355196.538509
+          },
+          {
+            "worker_pid": 321,
+            "started_at": 1796355194.4444916,
+            "finished_at": 1796355196.539148
+          },
+          {
+            "worker_pid": 317,
+            "started_at": 1796355197.182842,
+            "finished_at": 1796355199.2749739
+          },
+          {
+            "worker_pid": 325,
+            "started_at": 1796355197.472397,
+            "finished_at": 1796355199.5473444
+          },
+          {
+            "worker_pid": 321,
+            "started_at": 1796355197.5412214,
+            "finished_at": 1796355199.640008
+          },
+          {
+            "worker_pid": 329,
+            "started_at": 1796355197.667052,
+            "finished_at": 1796355199.7824852
+          }
+        ]
+      },
+      {
+        "run_id": "run_000104_20261204T033339Z_f94c354a",
+        "study_name": "study_run_000104_20261204T033339Z_f94c354a",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_44ac3c3fab6344389adaa118560015f7",
+            "started_at": "2026-12-04T03:34:10.876450+00:00",
+            "finished_at": "2026-12-04T03:34:14.255705+00:00",
+            "fit_seconds": 2.3903907388448715
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_b23011f44d544c34a90420ada7b268f8",
+            "started_at": "2026-12-04T03:34:11.003752+00:00",
+            "finished_at": "2026-12-04T03:34:14.411595+00:00",
+            "fit_seconds": 2.331548362970352
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_25b5ee4efe1747a099a3e3728cea1fd7",
+            "started_at": "2026-12-04T03:34:11.136024+00:00",
+            "finished_at": "2026-12-04T03:34:14.493164+00:00",
+            "fit_seconds": 2.3149725943803787
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_d75b6f868a04471ca3294274ae6e4d82",
+            "started_at": "2026-12-04T03:34:11.266963+00:00",
+            "finished_at": "2026-12-04T03:34:14.644619+00:00",
+            "fit_seconds": 2.2819175869226456
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_487194c5429d49ebb6dc03b179c221a6",
+            "started_at": "2026-12-04T03:34:11.398701+00:00",
+            "finished_at": "2026-12-04T03:34:14.923788+00:00",
+            "fit_seconds": 2.334524765610695
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_320a0bac383e49de83c17334cffb6f57",
+            "started_at": "2026-12-04T03:34:11.518773+00:00",
+            "finished_at": "2026-12-04T03:34:14.881632+00:00",
+            "fit_seconds": 2.3365351408720016
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_de88d842101a4d1480428557b2c1cd05",
+            "started_at": "2026-12-04T03:34:11.618017+00:00",
+            "finished_at": "2026-12-04T03:34:15.208982+00:00",
+            "fit_seconds": 2.2472869604825974
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_74d08c8def054a3781614942217f8b84",
+            "started_at": "2026-12-04T03:34:11.720622+00:00",
+            "finished_at": "2026-12-04T03:34:15.054550+00:00",
+            "fit_seconds": 2.282868981361389
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_44ac3c3fab6344389adaa118560015f7",
+            "started_at": "2026-12-04T03:34:14.367047+00:00",
+            "finished_at": "2026-12-04T03:34:17.493434+00:00",
+            "fit_seconds": 2.1961406618356705
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_b23011f44d544c34a90420ada7b268f8",
+            "started_at": "2026-12-04T03:34:14.593997+00:00",
+            "finished_at": "2026-12-04T03:34:17.777578+00:00",
+            "fit_seconds": 2.1979831010103226
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_25b5ee4efe1747a099a3e3728cea1fd7",
+            "started_at": "2026-12-04T03:34:14.708742+00:00",
+            "finished_at": "2026-12-04T03:34:17.947562+00:00",
+            "fit_seconds": 2.209491804242134
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_d75b6f868a04471ca3294274ae6e4d82",
+            "started_at": "2026-12-04T03:34:14.782339+00:00",
+            "finished_at": "2026-12-04T03:34:17.909772+00:00",
+            "fit_seconds": 2.204400420188904
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_320a0bac383e49de83c17334cffb6f57",
+            "started_at": "2026-12-04T03:34:15.007293+00:00",
+            "finished_at": "2026-12-04T03:34:18.293780+00:00",
+            "fit_seconds": 2.2385318726301193
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_487194c5429d49ebb6dc03b179c221a6",
+            "started_at": "2026-12-04T03:34:15.123111+00:00",
+            "finished_at": "2026-12-04T03:34:18.351290+00:00",
+            "fit_seconds": 2.2344953417778015
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_74d08c8def054a3781614942217f8b84",
+            "started_at": "2026-12-04T03:34:15.328592+00:00",
+            "finished_at": "2026-12-04T03:34:18.584418+00:00",
+            "fit_seconds": 2.296148866415024
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_de88d842101a4d1480428557b2c1cd05",
+            "started_at": "2026-12-04T03:34:15.408014+00:00",
+            "finished_at": "2026-12-04T03:34:18.633781+00:00",
+            "fit_seconds": 2.2431635707616806
+          }
+        ],
+        "block": 3,
+        "workers": 8,
+        "wall_seconds": 56.55,
+        "trial_span_seconds": 7.757,
+        "throughput": 0.2829,
+        "trial_count_by_worker": {
+          "trial_worker_44ac3c3fab6344389adaa118560015f7": 2,
+          "trial_worker_b23011f44d544c34a90420ada7b268f8": 2,
+          "trial_worker_25b5ee4efe1747a099a3e3728cea1fd7": 2,
+          "trial_worker_d75b6f868a04471ca3294274ae6e4d82": 2,
+          "trial_worker_487194c5429d49ebb6dc03b179c221a6": 2,
+          "trial_worker_320a0bac383e49de83c17334cffb6f57": 2,
+          "trial_worker_de88d842101a4d1480428557b2c1cd05": 2,
+          "trial_worker_74d08c8def054a3781614942217f8b84": 2
+        },
+        "remote_worker_pids": [
+          337,
+          345,
+          341,
+          361,
+          353,
+          349,
+          357,
+          365
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 29.772,
+          "last_trial_to_remote_refit_ready": 10.17,
+          "remote_refit_ready_to_complete": 7.287
+        },
+        "max_simultaneous_remote_fits": 8,
+        "remote_fits": [
+          {
+            "worker_pid": 337,
+            "started_at": 1796355249.9782317,
+            "finished_at": 1796355252.3686213
+          },
+          {
+            "worker_pid": 345,
+            "started_at": 1796355250.1474655,
+            "finished_at": 1796355252.4790137
+          },
+          {
+            "worker_pid": 341,
+            "started_at": 1796355250.2814612,
+            "finished_at": 1796355252.5964332
+          },
+          {
+            "worker_pid": 361,
+            "started_at": 1796355250.4125426,
+            "finished_at": 1796355252.6944597
+          },
+          {
+            "worker_pid": 353,
+            "started_at": 1796355250.5548434,
+            "finished_at": 1796355252.8893678
+          },
+          {
+            "worker_pid": 349,
+            "started_at": 1796355250.6566553,
+            "finished_at": 1796355252.9931898
+          },
+          {
+            "worker_pid": 357,
+            "started_at": 1796355250.827415,
+            "finished_at": 1796355253.0747013
+          },
+          {
+            "worker_pid": 365,
+            "started_at": 1796355250.8400967,
+            "finished_at": 1796355253.122966
+          },
+          {
+            "worker_pid": 337,
+            "started_at": 1796355253.363572,
+            "finished_at": 1796355255.559712
+          },
+          {
+            "worker_pid": 345,
+            "started_at": 1796355253.6945355,
+            "finished_at": 1796355255.892519
+          },
+          {
+            "worker_pid": 341,
+            "started_at": 1796355253.7182553,
+            "finished_at": 1796355255.9277482
+          },
+          {
+            "worker_pid": 361,
+            "started_at": 1796355253.7878733,
+            "finished_at": 1796355255.9922738
+          },
+          {
+            "worker_pid": 349,
+            "started_at": 1796355254.144922,
+            "finished_at": 1796355256.3834538
+          },
+          {
+            "worker_pid": 353,
+            "started_at": 1796355254.1933634,
+            "finished_at": 1796355256.4278593
+          },
+          {
+            "worker_pid": 365,
+            "started_at": 1796355254.341349,
+            "finished_at": 1796355256.637498
+          },
+          {
+            "worker_pid": 357,
+            "started_at": 1796355254.409988,
+            "finished_at": 1796355256.6531534
+          }
+        ]
+      },
+      {
+        "run_id": "run_000105_20261204T033437Z_1e6fb7ff",
+        "study_name": "study_run_000105_20261204T033437Z_1e6fb7ff",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:34:55.441706+00:00",
+            "finished_at": "2026-12-04T03:34:58.626995+00:00",
+            "fit_seconds": 2.1663959324359894
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:34:58.738233+00:00",
+            "finished_at": "2026-12-04T03:35:01.758193+00:00",
+            "fit_seconds": 2.066062554717064
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:01.844837+00:00",
+            "finished_at": "2026-12-04T03:35:04.843817+00:00",
+            "fit_seconds": 2.0656244307756424
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:04.915510+00:00",
+            "finished_at": "2026-12-04T03:35:07.802798+00:00",
+            "fit_seconds": 2.075471952557564
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:07.873884+00:00",
+            "finished_at": "2026-12-04T03:35:10.966324+00:00",
+            "fit_seconds": 2.168668121099472
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:11.031587+00:00",
+            "finished_at": "2026-12-04T03:35:13.955581+00:00",
+            "fit_seconds": 2.0717499256134033
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:14.062194+00:00",
+            "finished_at": "2026-12-04T03:35:17.013618+00:00",
+            "fit_seconds": 2.0916031897068024
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:17.210192+00:00",
+            "finished_at": "2026-12-04T03:35:20.126169+00:00",
+            "fit_seconds": 2.0796403288841248
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:20.199500+00:00",
+            "finished_at": "2026-12-04T03:35:23.128093+00:00",
+            "fit_seconds": 2.079218327999115
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:23.313424+00:00",
+            "finished_at": "2026-12-04T03:35:26.275205+00:00",
+            "fit_seconds": 2.0805945098400116
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:26.481007+00:00",
+            "finished_at": "2026-12-04T03:35:29.440851+00:00",
+            "fit_seconds": 2.081586539745331
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:29.511268+00:00",
+            "finished_at": "2026-12-04T03:35:32.552608+00:00",
+            "fit_seconds": 2.1254888623952866
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:32.641510+00:00",
+            "finished_at": "2026-12-04T03:35:35.567457+00:00",
+            "fit_seconds": 2.0807908475399017
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:35.742788+00:00",
+            "finished_at": "2026-12-04T03:35:38.750920+00:00",
+            "fit_seconds": 2.084402859210968
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:38.828913+00:00",
+            "finished_at": "2026-12-04T03:35:41.940696+00:00",
+            "fit_seconds": 2.1298926323652267
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_f34b3606929d49378e060ef9ef037663",
+            "started_at": "2026-12-04T03:35:42.023468+00:00",
+            "finished_at": "2026-12-04T03:35:44.951249+00:00",
+            "fit_seconds": 2.1044009029865265
+          }
+        ],
+        "block": 3,
+        "workers": 1,
+        "wall_seconds": 84.164,
+        "trial_span_seconds": 49.51,
+        "throughput": 0.1901,
+        "trial_count_by_worker": {
+          "trial_worker_f34b3606929d49378e060ef9ef037663": 16
+        },
+        "remote_worker_pids": [
+          373
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 16.323,
+          "last_trial_to_remote_refit_ready": 9.213,
+          "remote_refit_ready_to_complete": 7.278
+        },
+        "max_simultaneous_remote_fits": 1,
+        "remote_fits": [
+          {
+            "worker_pid": 373,
+            "started_at": 1796355294.5857441,
+            "finished_at": 1796355296.752139
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355297.8249009,
+            "finished_at": 1796355299.8909626
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355300.9300797,
+            "finished_at": 1796355302.9957047
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355303.8790271,
+            "finished_at": 1796355305.9544985
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355306.8435457,
+            "finished_at": 1796355309.0122137
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355309.9929554,
+            "finished_at": 1796355312.0647058
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355313.078562,
+            "finished_at": 1796355315.1701655
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355316.1935177,
+            "finished_at": 1796355318.2731593
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355319.1719773,
+            "finished_at": 1796355321.2511961
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355322.329944,
+            "finished_at": 1796355324.4105377
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355325.4595318,
+            "finished_at": 1796355327.5411181
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355328.4694018,
+            "finished_at": 1796355330.5948918
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355331.6283245,
+            "finished_at": 1796355333.709116
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355334.8097107,
+            "finished_at": 1796355336.8941135
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355337.8992937,
+            "finished_at": 1796355340.0291862
+          },
+          {
+            "worker_pid": 373,
+            "started_at": 1796355340.9928455,
+            "finished_at": 1796355343.097246
+          }
+        ]
+      },
+      {
+        "run_id": "run_000106_20261204T033602Z_f78a0eff",
+        "study_name": "study_run_000106_20261204T033602Z_f78a0eff",
+        "status": "COMPLETED",
+        "budget": 16,
+        "complete": 16,
+        "failed": 0,
+        "duplicates": 0,
+        "over_budget": 0,
+        "trials": [
+          {
+            "number": 0,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd2dbf89e1bb496e93196aea3370e830",
+            "started_at": "2026-12-04T03:36:20.798736+00:00",
+            "finished_at": "2026-12-04T03:36:23.853701+00:00",
+            "fit_seconds": 2.123776286840439
+          },
+          {
+            "number": 1,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ced52458da604c0d97c1cd31f4cc34cd",
+            "started_at": "2026-12-04T03:36:20.899921+00:00",
+            "finished_at": "2026-12-04T03:36:23.964678+00:00",
+            "fit_seconds": 2.0787473917007446
+          },
+          {
+            "number": 2,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd2dbf89e1bb496e93196aea3370e830",
+            "started_at": "2026-12-04T03:36:23.929105+00:00",
+            "finished_at": "2026-12-04T03:36:26.792547+00:00",
+            "fit_seconds": 2.0342379063367844
+          },
+          {
+            "number": 3,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ced52458da604c0d97c1cd31f4cc34cd",
+            "started_at": "2026-12-04T03:36:24.043897+00:00",
+            "finished_at": "2026-12-04T03:36:26.962513+00:00",
+            "fit_seconds": 2.0499706119298935
+          },
+          {
+            "number": 4,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd2dbf89e1bb496e93196aea3370e830",
+            "started_at": "2026-12-04T03:36:26.871112+00:00",
+            "finished_at": "2026-12-04T03:36:30.006263+00:00",
+            "fit_seconds": 2.0471464693546295
+          },
+          {
+            "number": 5,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ced52458da604c0d97c1cd31f4cc34cd",
+            "started_at": "2026-12-04T03:36:27.039142+00:00",
+            "finished_at": "2026-12-04T03:36:29.882443+00:00",
+            "fit_seconds": 2.0414100140333176
+          },
+          {
+            "number": 6,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ced52458da604c0d97c1cd31f4cc34cd",
+            "started_at": "2026-12-04T03:36:29.965337+00:00",
+            "finished_at": "2026-12-04T03:36:32.831842+00:00",
+            "fit_seconds": 2.0380363017320633
+          },
+          {
+            "number": 7,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd2dbf89e1bb496e93196aea3370e830",
+            "started_at": "2026-12-04T03:36:30.087839+00:00",
+            "finished_at": "2026-12-04T03:36:32.947523+00:00",
+            "fit_seconds": 2.042977511882782
+          },
+          {
+            "number": 8,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ced52458da604c0d97c1cd31f4cc34cd",
+            "started_at": "2026-12-04T03:36:32.908265+00:00",
+            "finished_at": "2026-12-04T03:36:35.830293+00:00",
+            "fit_seconds": 2.086108162999153
+          },
+          {
+            "number": 9,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd2dbf89e1bb496e93196aea3370e830",
+            "started_at": "2026-12-04T03:36:33.041001+00:00",
+            "finished_at": "2026-12-04T03:36:36.075445+00:00",
+            "fit_seconds": 2.083202764391899
+          },
+          {
+            "number": 10,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ced52458da604c0d97c1cd31f4cc34cd",
+            "started_at": "2026-12-04T03:36:35.907075+00:00",
+            "finished_at": "2026-12-04T03:36:38.900287+00:00",
+            "fit_seconds": 2.063634470105171
+          },
+          {
+            "number": 11,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd2dbf89e1bb496e93196aea3370e830",
+            "started_at": "2026-12-04T03:36:36.147413+00:00",
+            "finished_at": "2026-12-04T03:36:39.046411+00:00",
+            "fit_seconds": 2.055119901895523
+          },
+          {
+            "number": 12,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ced52458da604c0d97c1cd31f4cc34cd",
+            "started_at": "2026-12-04T03:36:38.968974+00:00",
+            "finished_at": "2026-12-04T03:36:41.836477+00:00",
+            "fit_seconds": 2.0491359680891037
+          },
+          {
+            "number": 13,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd2dbf89e1bb496e93196aea3370e830",
+            "started_at": "2026-12-04T03:36:39.128269+00:00",
+            "finished_at": "2026-12-04T03:36:41.994145+00:00",
+            "fit_seconds": 2.047202229499817
+          },
+          {
+            "number": 14,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_ced52458da604c0d97c1cd31f4cc34cd",
+            "started_at": "2026-12-04T03:36:41.921215+00:00",
+            "finished_at": "2026-12-04T03:36:44.811738+00:00",
+            "fit_seconds": 2.049912929534912
+          },
+          {
+            "number": 15,
+            "state": "COMPLETE",
+            "worker_id": "trial_worker_cd2dbf89e1bb496e93196aea3370e830",
+            "started_at": "2026-12-04T03:36:42.089080+00:00",
+            "finished_at": "2026-12-04T03:36:45.055375+00:00",
+            "fit_seconds": 2.0464232116937637
+          }
+        ],
+        "block": 3,
+        "workers": 2,
+        "wall_seconds": 59.001,
+        "trial_span_seconds": 24.257,
+        "throughput": 0.2712,
+        "trial_count_by_worker": {
+          "trial_worker_cd2dbf89e1bb496e93196aea3370e830": 8,
+          "trial_worker_ced52458da604c0d97c1cd31f4cc34cd": 8
+        },
+        "remote_worker_pids": [
+          385,
+          381
+        ],
+        "model_scores": {
+          "XGBClassifier": {
+            "trials": 16,
+            "best_validation_ap": 0.4015676415900023
+          }
+        },
+        "best_validation_ap": 0.4015676415900023,
+        "best_model": "XGBClassifier",
+        "test_ap": 0.4247638624228639,
+        "phase_seconds": {
+          "coordinator_start_to_first_trial": 16.489,
+          "last_trial_to_remote_refit_ready": 9.489,
+          "remote_refit_ready_to_complete": 6.967
+        },
+        "max_simultaneous_remote_fits": 2,
+        "remote_fits": [
+          {
+            "worker_pid": 385,
+            "started_at": 1796355379.881568,
+            "finished_at": 1796355382.005344
+          },
+          {
+            "worker_pid": 381,
+            "started_at": 1796355380.0088582,
+            "finished_at": 1796355382.087605
+          },
+          {
+            "worker_pid": 385,
+            "started_at": 1796355382.8937912,
+            "finished_at": 1796355384.9280286
+          },
+          {
+            "worker_pid": 381,
+            "started_at": 1796355383.0675461,
+            "finished_at": 1796355385.1175165
+          },
+          {
+            "worker_pid": 385,
+            "started_at": 1796355385.9473002,
+            "finished_at": 1796355387.9944465
+          },
+          {
+            "worker_pid": 381,
+            "started_at": 1796355385.9956405,
+            "finished_at": 1796355388.03705
+          },
+          {
+            "worker_pid": 381,
+            "started_at": 1796355388.9375098,
+            "finished_at": 1796355390.9755454
+          },
+          {
+            "worker_pid": 385,
+            "started_at": 1796355389.051059,
+            "finished_at": 1796355391.0940359
+          },
+          {
+            "worker_pid": 381,
+            "started_at": 1796355391.8874297,
+            "finished_at": 1796355393.9735377
+          },
+          {
+            "worker_pid": 385,
+            "started_at": 1796355392.0250475,
+            "finished_at": 1796355394.1082506
+          },
+          {
+            "worker_pid": 381,
+            "started_at": 1796355394.8814027,
+            "finished_at": 1796355396.9450388
+          },
+          {
+            "worker_pid": 385,
+            "started_at": 1796355395.100587,
+            "finished_at": 1796355397.1557076
+          },
+          {
+            "worker_pid": 381,
+            "started_at": 1796355397.940475,
+            "finished_at": 1796355399.9896102
+          },
+          {
+            "worker_pid": 385,
+            "started_at": 1796355398.0872095,
+            "finished_at": 1796355400.1344116
+          },
+          {
+            "worker_pid": 381,
+            "started_at": 1796355400.8966174,
+            "finished_at": 1796355402.94653
+          },
+          {
+            "worker_pid": 385,
+            "started_at": 1796355401.048108,
+            "finished_at": 1796355403.094531
+          }
+        ]
+      }
+    ],
+    "hardware": [
+      {
+        "id": 2155530,
+        "cpu": "Intel(R) Xeon(R) Platinum 8260L CPU @ 2.30GHz",
+        "architecture": "x86_64",
+        "kernel": "4.19.0-14-amd64",
+        "python": "3.11.13"
+      },
+      {
+        "id": 2155020,
+        "cpu": "Intel(R) Xeon(R) Platinum 8260L CPU @ 2.30GHz",
+        "architecture": "x86_64",
+        "kernel": "4.19.0-14-amd64",
+        "python": "3.11.13"
+      }
+    ],
+    "evidence_note": "Block 1 kept from the append-only ledger after the repeat-loop exception. Blocks 2–3 resumed in the originally planned order after correction."
+  }
+}

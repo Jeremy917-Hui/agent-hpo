@@ -23,7 +23,8 @@ AUTO_MAX_TRIALS = 12
 def automatic_eligible(plan):
     execution = plan.execution
     return (plan.total_trials <= AUTO_MAX_TRIALS and plan.timeout_seconds <= 600
-            and execution.device == "cpu" and execution.cpu_threads == 1 and execution.memory_limit_mb <= 512)
+            and execution.device == "cpu" and execution.cpu_threads == 1 and execution.memory_limit_mb <= 512
+            and not plan.expands_default_search and plan.cloud_target is None)
 
 
 class Orchestrator(IterationStore):
@@ -116,6 +117,8 @@ class Orchestrator(IterationStore):
         return run_id
 
     def run_context(self, run):
+        from app.cloud_worker import cloud_trial_workers, read_cloud_receipt
+
         with self.connect() as db:
             worker = db.execute("SELECT worker_id,state,started_at,updated_at FROM local_workers WHERE worker_id=?",
                                 (run["worker_id"],)).fetchone()
@@ -131,6 +134,8 @@ class Orchestrator(IterationStore):
             audit["skills"] = json.loads(audit.pop("skills_json") or "[]")
             audit["trace"] = json.loads(audit.pop("trace_json") or "[]")
         return {"worker": dict(worker) if worker else None, "approval": audit,
+                "cloud_worker": read_cloud_receipt(self, run),
+                "cloud_trial_workers": cloud_trial_workers(self, run["run_id"]) if run["plan"].get("cloud_target") else {},
                 "trial_workers": self.trial_workers(run["run_id"]) if self.settings.app_database_url else [],
                 "tracking": json.loads(tracking["receipt_json"]) if tracking else None,
                 "iteration": self.iteration_status(run)}

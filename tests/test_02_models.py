@@ -1,5 +1,6 @@
 import inspect
 import sys
+from importlib.util import find_spec
 
 import numpy as np
 import pytest
@@ -24,9 +25,10 @@ def iris_input():
 
 
 def test_registry_contract_deep_copy_and_optional_pytorch():
-    assert {len(list_models(task)) for task in TaskType} == {4}
-    assert {spec.model_name for spec in list_models(TaskType.CLASSIFICATION)} == {
-        "LogisticRegression", "RandomForestClassifier", "SVC", "HistGradientBoostingClassifier"}
+    expected = {"LogisticRegression", "RandomForestClassifier", "SVC", "HistGradientBoostingClassifier"}
+    expected.update(name for package, name in (("xgboost", "XGBClassifier"), ("lightgbm", "LGBMClassifier"))
+                    if find_spec(package) is not None)
+    assert {spec.model_name for spec in list_models(TaskType.CLASSIFICATION)} == expected
     spec = get_model_spec("LogisticRegression")
     spec.parameter_space.clear()
     assert get_model_spec("LogisticRegression").parameter_space["C"].log
@@ -68,7 +70,10 @@ def test_task_metric_and_resource_validation():
         assert raised.value.code == code
 
 
-@pytest.mark.parametrize("name", ["LogisticRegression", "RandomForestClassifier"])
+@pytest.mark.parametrize("name", ["LogisticRegression", "RandomForestClassifier"] + [
+    name for package, name in (("xgboost", "XGBClassifier"), ("lightgbm", "LGBMClassifier"))
+    if find_spec(package) is not None
+])
 def test_real_multiclass_training_and_disjoint_deterministic_splits(name):
     adapter, execution = get_adapter("sklearn"), ExecutionConfig()
     assert isinstance(adapter, PredictionCapability) and isinstance(adapter, ProbabilityCapability)
@@ -89,6 +94,37 @@ def test_real_multiclass_training_and_disjoint_deterministic_splits(name):
     assert result.metrics["accuracy"] == np.mean(np.asarray(result.predictions) == prepared.test.targets)
     if name == "RandomForestClassifier":
         assert model.named_steps["estimator"].n_jobs == 1
+
+
+def test_feature_selection_retains_perfectly_correlated_regression_input():
+    noise = np.random.default_rng(42).normal(size=80)
+    rows = tuple((str(x), str(value), str(2 * x + 1)) for x, value in enumerate(noise))
+    data = DatasetInput(("signal", "noise", "y"), rows, "y", TaskType.REGRESSION)
+    adapter, execution = get_adapter("sklearn"), ExecutionConfig(feature_selection_k=1)
+    prepared = adapter.prepare_data(data, execution)
+    model = create_estimator("LinearRegression", {}, prepared.schema, execution)
+    fit = adapter.train(model, prepared.train, execution, lambda *_: None)
+    assert fit["feature_selection"] == {"input_count": 2, "features": ["numeric__signal"]}
+    assert adapter.evaluate(model, prepared.validation, ("rmse",)).metrics["rmse"] < 1e-10
+
+
+@pytest.mark.parametrize("package,name", [("xgboost", "XGBRegressor"), ("lightgbm", "LGBMRegressor")])
+def test_boosting_regressors_evaluate_and_reload(package, name):
+    pytest.importorskip(package)
+    import joblib
+
+    execution = ExecutionConfig()
+    adapter = get_adapter(package)
+    data = DatasetInput(("x", "y"), tuple((str(x), str(x * 2)) for x in range(400)), "y", TaskType.REGRESSION)
+    prepared = adapter.prepare_data(data, execution)
+    model = create_estimator(name, {}, prepared.schema, execution)
+    adapter.train(model, prepared.train, execution, lambda *_: None)
+    expected = adapter.evaluate(model, prepared.validation, ("r2",))
+    output = isolated_settings().project_root
+    output.mkdir(parents=True)
+    restored = joblib.load(adapter.save_model(model, output))
+    assert expected.metrics["r2"] > 0.9
+    assert adapter.evaluate(restored, prepared.validation, ("r2",)) == expected
 
 
 def test_preprocessing_is_fit_on_train_only_and_unknown_categories_work():
@@ -124,8 +160,8 @@ def test_rejects_unusable_training_data(data, code):
 
 def test_registry_http_contract_and_no_training_endpoint():
     with TestClient(create_app(isolated_settings())) as client:
-        assert len(client.get("/api/models").json()["models"]) == 16
-        assert len(client.get("/api/models?task_type=regression").json()["models"]) == 4
+        assert len(client.get("/api/models").json()["models"]) == len(list_models())
+        assert len(client.get("/api/models?task_type=regression").json()["models"]) == len(list_models(TaskType.REGRESSION))
         assert client.get("/api/models/unknown").json()["error"]["code"] == "MODEL_NOT_FOUND"
         valid = client.post("/api/models/LogisticRegression/validate", json={"task_type": "classification", "parameters": {"C": 2}})
         assert valid.status_code == 200 and valid.json()["parameters"]["C"] == 2

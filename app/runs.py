@@ -11,19 +11,25 @@ from datetime import datetime
 from uuid import uuid4
 
 import psutil
-from pydantic import Field, StrictInt
+from pydantic import Field, StrictInt, model_validator
 
 from app.baseline import write_json
 from app.classification import require_task_target
 from app.datasets import DatasetStore
 from app.db import lock_metadata_writes
-from app.models.base import ExecutionConfig, FrozenConfig, ModelError, TaskType
-from app.models.registry import DEFAULT_METRIC, get_model_spec, metric_direction, validate_config, validate_fixed_parameters
+from app.models.base import ExecutionConfig, FrozenConfig, ModelError, NumericSearchRange, TaskType
+from app.models.registry import (DEFAULT_METRIC, get_model_spec, metric_direction, model_search_spec,
+                                 validate_config, validate_fixed_parameters)
 from app.telemetry import utc_now
 
 RUN_ID = re.compile(r"run_(?:[0-9a-f]{32}|[0-9]{6,19}_[0-9]{8}T[0-9]{6}Z_[0-9a-f]{8})\Z")
 TERMINAL = {"COMPLETED", "FAILED", "CANCELLED"}
 MAX_EXPERIMENT_ROUNDS = 10
+MAX_TRIALS_PER_MODEL = 100
+MAX_MODELS_PER_RUN = 4
+MAX_RUN_TRIALS = MAX_TRIALS_PER_MODEL * MAX_MODELS_PER_RUN
+DEFAULT_EARLY_STOPPING_PATIENCE = 10
+MAX_CLOUD_WORKERS = 8
 
 
 class ExperimentRound(FrozenConfig):
@@ -33,41 +39,86 @@ class ExperimentRound(FrozenConfig):
     parent_run_id: str | None = None
 
 
+class TrialBudget(FrozenConfig):
+    per_model: StrictInt = Field(default=MAX_TRIALS_PER_MODEL, ge=1, le=MAX_TRIALS_PER_MODEL)
+    early_stopping_patience: StrictInt | None = Field(default=DEFAULT_EARLY_STOPPING_PATIENCE, ge=1, le=MAX_TRIALS_PER_MODEL)
+
+
+class CloudTarget(FrozenConfig):
+    instance_id: StrictInt = Field(gt=0, le=2**53 - 1)
+    label: str = Field(min_length=1, max_length=100)
+
+
 class RunPlan(FrozenConfig):
     dataset_id: str
     dataset_sha256: str
     target_column: str | None
     models: tuple[str, ...]
-    total_trials: StrictInt = Field(default=10, ge=1, le=200)
+    total_trials: StrictInt = Field(default=10, ge=1, le=MAX_RUN_TRIALS)  # Default for legacy snapshots only.
     metric: str = "accuracy"
     timeout_seconds: StrictInt = Field(default=600, ge=1, le=86400)
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     fixed_parameters: dict[str, dict] = Field(default_factory=dict)
+    search_space_overrides: dict[str, dict[str, NumericSearchRange]] = Field(
+        default_factory=dict, exclude_if=lambda value: not value)
     model_specs: dict[str, dict]
     direction: str = "maximize"
     iteration: ExperimentRound | None = Field(default=None, exclude_if=lambda value: value is None)
+    trial_budget: TrialBudget | None = Field(default=None, exclude_if=lambda value: value is None)
+    cloud_target: CloudTarget | None = Field(default=None, exclude_if=lambda value: value is None)
+    cloud_workers: StrictInt = Field(default=1, ge=1, le=MAX_CLOUD_WORKERS, exclude_if=lambda value: value == 1)
+
+    @model_validator(mode="after")
+    def cloud_worker_target(self):
+        if self.cloud_workers > 1 and self.cloud_target is None:
+            raise ValueError("A cloud target is required for multiple cloud Workers")
+        return self
 
     @property
     def task_type(self):
         return TaskType(self.model_specs[self.models[0]]["task_type"])
 
+    def search_spec(self, name):
+        return model_search_spec(get_model_spec(name), self.search_space_overrides.get(name),
+                                 self.fixed_parameters.get(name))
+
+    @property
+    def expands_default_search(self):
+        for name, parameters in self.search_space_overrides.items():
+            default = self.model_specs[name]["parameter_space"]
+            if any(bounds.low < default[key]["low"] or bounds.high > default[key]["high"]
+                   for key, bounds in parameters.items()):
+                return True
+        return False
+
 
 def build_plan(settings, dataset_id, target_column=None, models=("LogisticRegression", "RandomForestClassifier"),
-               total_trials=10, metric=None, timeout_seconds=600, execution=None, fixed_parameters=None, task_type=None, direction=None):
+               total_trials=None, metric=None, timeout_seconds=600, execution=None, fixed_parameters=None, task_type=None, direction=None,
+               *, trials_per_model=MAX_TRIALS_PER_MODEL, early_stopping_patience=DEFAULT_EARLY_STOPPING_PATIENCE,
+               search_space_overrides=None):
     metadata = DatasetStore(settings).detail(dataset_id)
     target = target_column if target_column is not None else metadata["target_column"]
-    if not models or len(models) != len(set(models)) or total_trials < len(models):
-        raise ModelError("INVALID_RUN_BUDGET", "模型不能重复，Trial 预算至少覆盖每个模型的一次基线。")
+    budget = TrialBudget(per_model=trials_per_model, early_stopping_patience=early_stopping_patience)
+    ceiling = budget.per_model * len(models)
+    total_trials = ceiling if total_trials is None else total_trials
+    if not 1 <= len(models) <= MAX_MODELS_PER_RUN or len(models) != len(set(models)):
+        raise ModelError("INVALID_RUN_BUDGET", f"请选择 1–{MAX_MODELS_PER_RUN} 个不重复的模型。")
+    if not len(models) <= total_trials <= ceiling:
+        raise ModelError("INVALID_RUN_BUDGET", f"所选模型的 Trial 总预算须为 {len(models)}–{ceiling}，包含每个模型的一次基线。")
     fixed_parameters = fixed_parameters or {}
     if set(fixed_parameters) - set(models):
         raise ModelError("INVALID_MODEL_PARAMETERS", "固定参数包含未选择的模型。")
+    search_space_overrides = search_space_overrides or {}
+    if set(search_space_overrides) - set(models):
+        raise ModelError("INVALID_SEARCH_PARAMETER", "搜索区间包含未选择的模型。")
     execution = execution or ExecutionConfig()
     task = TaskType(task_type) if task_type is not None else get_model_spec(models[0]).task_type
     metric = metric or DEFAULT_METRIC[task]
     specs = {}
     for name in models:
         spec = get_model_spec(name)
-        validate_config(name, task, fixed_parameters.get(name), (metric,), execution)
+        effective = model_search_spec(spec, search_space_overrides.get(name), fixed_parameters.get(name))
+        validate_config(effective, task, fixed_parameters.get(name), (metric,), execution)
         validate_fixed_parameters(spec, fixed_parameters.get(name, {}))
         limit = spec.execution_requirements.maximum_rows
         if limit is not None and metadata["row_count"] > limit:
@@ -82,11 +133,13 @@ def build_plan(settings, dataset_id, target_column=None, models=("LogisticRegres
         raise ModelError("TARGET_REQUIRED", "请指定数据集中存在的目标列。")
     if metric in {"ari", "nmi"} and (not metadata["target_summary"] or metadata["target_summary"]["missing_count"]):
         raise ModelError("EXTERNAL_LABELS_REQUIRED", "ARI 和 NMI 需要已保存且完整的真实类别标签。")
-    if len({spec["framework"] for spec in specs.values()}) != 1:
-        raise ModelError("MIXED_FRAMEWORK_RUN", "当前单次 Run 只支持同一框架。")
+    if len({spec["adapter"] for spec in specs.values()}) != 1:
+        raise ModelError("MIXED_FRAMEWORK_RUN", "当前单次 Run 只支持使用同一数据适配器的模型。")
     return RunPlan(dataset_id=dataset_id, dataset_sha256=metadata["sha256"], target_column=target,
                    models=tuple(models), total_trials=total_trials, metric=metric, timeout_seconds=timeout_seconds,
-                   execution=execution, fixed_parameters=fixed_parameters, model_specs=specs, direction=metric_direction(metric))
+                   execution=execution, fixed_parameters=fixed_parameters, search_space_overrides=search_space_overrides,
+                   model_specs=specs,
+                   direction=metric_direction(metric), trial_budget=budget)
 
 
 def process_alive(pid, created):

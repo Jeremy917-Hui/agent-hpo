@@ -1,0 +1,2072 @@
+{
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "physical_cores": 8,
+    "logical_cpus": 16,
+    "memory_gib": 15.31,
+    "python": "3.11.4",
+    "optuna": "5.1.0"
+  },
+  "mode": "feedback",
+  "results": {
+    "model": "deepseek-v4.1-flash-1017",
+    "task": "iris_fixed_plan",
+    "repeats": 3,
+    "runs": [
+      {
+        "repeat": 1,
+        "case": "parameter_type",
+        "condition": "generic",
+        "request_id": "agent_f5ba84ff9e80415d97ef0f3b88b23f0a",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "INVALID_TOOL_ARGUMENTS",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 9250.316,
+        "token_usage": [
+          {
+            "prompt_tokens": 2892,
+            "completion_tokens": 87,
+            "total_tokens": 2979
+          },
+          {
+            "prompt_tokens": 3988,
+            "completion_tokens": 76,
+            "total_tokens": 4064
+          },
+          {
+            "prompt_tokens": 5038,
+            "completion_tokens": 219,
+            "total_tokens": 5257
+          },
+          {
+            "prompt_tokens": 6502,
+            "completion_tokens": 157,
+            "total_tokens": 6659
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_deca8114ef5549d987c6071d1ad56ff8",
+            "duration_ms": 0.0,
+            "ok": false,
+            "error": "INVALID_TOOL_ARGUMENTS"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_d7ceaa6da2bc48dab8a4182a3097585a",
+            "duration_ms": 47.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_cb5a929f476a4292a1c8c62af9393212",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_1d5e9b8b7f464c08b7923b7fe57298d7",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_d4909c3f563e4085b22cb103e7505603",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_9c064573bf9e4c628c5907b33f9cf3e1",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "case": "parameter_type",
+        "condition": "structured",
+        "request_id": "agent_17954bc61a5e4037a730ca3a3cf1df6b",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "INVALID_TOOL_ARGUMENTS",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 7998.361,
+        "token_usage": [
+          {
+            "prompt_tokens": 2940,
+            "completion_tokens": 87,
+            "total_tokens": 3027
+          },
+          {
+            "prompt_tokens": 4036,
+            "completion_tokens": 76,
+            "total_tokens": 4112
+          },
+          {
+            "prompt_tokens": 5086,
+            "completion_tokens": 219,
+            "total_tokens": 5305
+          },
+          {
+            "prompt_tokens": 6550,
+            "completion_tokens": 169,
+            "total_tokens": 6719
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_33067974f28f44b0abbcac436a67ecbd",
+            "duration_ms": 0.0,
+            "ok": false,
+            "error": "INVALID_TOOL_ARGUMENTS"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_9adf9d2fab3340eb821ee7290c66e983",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_a416278a5fb44ea3b6e9c5928d5ed489",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_216bf254b1784ff688274253d4ee8b5f",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_095d3c89693842a4a87caee5e383c74d",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_6ad822846c3f471ba40a286e7fd1b84a",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "case": "unknown_tool",
+        "condition": "structured",
+        "request_id": "agent_5150d7bdc6b84d6288eca95ddb540d20",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "TOOL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 5,
+        "followup_tool_calls": 7,
+        "planning_ms": 9736.32,
+        "token_usage": [
+          {
+            "prompt_tokens": 2925,
+            "completion_tokens": 86,
+            "total_tokens": 3011
+          },
+          {
+            "prompt_tokens": 4021,
+            "completion_tokens": 76,
+            "total_tokens": 4097
+          },
+          {
+            "prompt_tokens": 5071,
+            "completion_tokens": 150,
+            "total_tokens": 5221
+          },
+          {
+            "prompt_tokens": 5468,
+            "completion_tokens": 219,
+            "total_tokens": 5687
+          },
+          {
+            "prompt_tokens": 6932,
+            "completion_tokens": 168,
+            "total_tokens": 7100
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "lookup_models",
+            "id": "call_2da2ef196cf14d688b9c0f6b0bde54f8",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "TOOL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_d0bdf50ace5f4005a044d30ebae57ed2",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_b2d96a009ac942b5a2015422f89902f4",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_8487419592d04866a1461ca8b43d7d69",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_8bdf4ac3b1964e34acd086eb93b3e821",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_8ad32a93776e4b34846438ebbabd98f0",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_047c800b4bea454188b4cce985392b79",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_61af96f7bee2451a812964da63c9b58e",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "case": "unknown_tool",
+        "condition": "generic",
+        "request_id": "agent_4d2579f776ad49bc84d6b2797ec88ef5",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "TOOL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 5,
+        "followup_tool_calls": 7,
+        "planning_ms": 9750.64,
+        "token_usage": [
+          {
+            "prompt_tokens": 2875,
+            "completion_tokens": 87,
+            "total_tokens": 2962
+          },
+          {
+            "prompt_tokens": 3971,
+            "completion_tokens": 76,
+            "total_tokens": 4047
+          },
+          {
+            "prompt_tokens": 5021,
+            "completion_tokens": 150,
+            "total_tokens": 5171
+          },
+          {
+            "prompt_tokens": 5418,
+            "completion_tokens": 247,
+            "total_tokens": 5665
+          },
+          {
+            "prompt_tokens": 6910,
+            "completion_tokens": 125,
+            "total_tokens": 7035
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "lookup_models",
+            "id": "call_2207dacba23940778be412d681a16c42",
+            "duration_ms": 0.0,
+            "ok": false,
+            "error": "TOOL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_617b4327ba6142a895b97cdf51bc495c",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_d1e131641dce41d1aecae3f6a06089ee",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_88861980cd094382a3822c345070463c",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_a80a881cb7524667b66c9c1a797136f7",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_e6b8aed0d5c94ab09d2d5dd649df2fc4",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_8d5a2f28f2c04642833a33d4a9b1597c",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_116ed26eb89a45e981127a0e1189cd31",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "case": "unknown_model",
+        "condition": "generic",
+        "request_id": "agent_2454d570545d4c00bad74e7e110ad801",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "MODEL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 7884.833,
+        "token_usage": [
+          {
+            "prompt_tokens": 2894,
+            "completion_tokens": 86,
+            "total_tokens": 2980
+          },
+          {
+            "prompt_tokens": 3990,
+            "completion_tokens": 76,
+            "total_tokens": 4066
+          },
+          {
+            "prompt_tokens": 5040,
+            "completion_tokens": 219,
+            "total_tokens": 5259
+          },
+          {
+            "prompt_tokens": 6504,
+            "completion_tokens": 121,
+            "total_tokens": 6625
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_7d32a1389d2a42c282263af7a1b443a8",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "MODEL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_598557b87a064d20987ccf2101889f61",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_a2055a29e0ad4a3898db9ecdffa45d66",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_13cec44d9c704ed68cd1c98bc8085eaa",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_44c9250e8d1746d58e9c86ea5915465f",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_089b96f169f74f58a0e36d1a41e026cd",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "case": "unknown_model",
+        "condition": "structured",
+        "request_id": "agent_98d3a0d1565b4c1f8d4e7ee0962cf346",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "MODEL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 7965.132,
+        "token_usage": [
+          {
+            "prompt_tokens": 2935,
+            "completion_tokens": 87,
+            "total_tokens": 3022
+          },
+          {
+            "prompt_tokens": 4031,
+            "completion_tokens": 76,
+            "total_tokens": 4107
+          },
+          {
+            "prompt_tokens": 5081,
+            "completion_tokens": 239,
+            "total_tokens": 5320
+          },
+          {
+            "prompt_tokens": 6565,
+            "completion_tokens": 159,
+            "total_tokens": 6724
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_d1242c8c062f4f33ba18c6a1f6b3e35c",
+            "duration_ms": 15.0,
+            "ok": false,
+            "error": "MODEL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_98e9a99e1cc44124bd06e8247d63b3c7",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_9285870c2c1549fa8870a954fa35fede",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_1f34e8fa2d564ec6bb3dbce50e376eb1",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_f10ddaf214ee46c2838a78b9d10f8334",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_f40141a25d6244b1a46be79dc3e423f2",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "case": "metric_mismatch",
+        "condition": "structured",
+        "request_id": "agent_34b58d4a6cbd467da2c6d23fac31ecec",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "UNSUPPORTED_METRIC",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 8761.546,
+        "token_usage": [
+          {
+            "prompt_tokens": 2966,
+            "completion_tokens": 94,
+            "total_tokens": 3060
+          },
+          {
+            "prompt_tokens": 4069,
+            "completion_tokens": 76,
+            "total_tokens": 4145
+          },
+          {
+            "prompt_tokens": 5119,
+            "completion_tokens": 219,
+            "total_tokens": 5338
+          },
+          {
+            "prompt_tokens": 6583,
+            "completion_tokens": 121,
+            "total_tokens": 6704
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "validate_model_config",
+            "id": "call_a9a2b7b32f45465e853cc88d5189dc2b",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "UNSUPPORTED_METRIC"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_9951a805f57c4212975f3f4101823ed5",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_bff9966ccae447258e0ecd22ae14039a",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_966b26ec08e94adaa4d9cb47c673cb57",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_6e29169ef19b441f8d1cc02b8925022b",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_1deaf6826f8843b0a0e1b5b141c68b81",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 1,
+        "case": "metric_mismatch",
+        "condition": "generic",
+        "request_id": "agent_fb08c3ef609546df9668399e9922107e",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "UNSUPPORTED_METRIC",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 9172.74,
+        "token_usage": [
+          {
+            "prompt_tokens": 2929,
+            "completion_tokens": 93,
+            "total_tokens": 3022
+          },
+          {
+            "prompt_tokens": 4032,
+            "completion_tokens": 76,
+            "total_tokens": 4108
+          },
+          {
+            "prompt_tokens": 5082,
+            "completion_tokens": 219,
+            "total_tokens": 5301
+          },
+          {
+            "prompt_tokens": 6546,
+            "completion_tokens": 171,
+            "total_tokens": 6717
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "validate_model_config",
+            "id": "call_1b1bdc5a96aa48a89511dfea816b1cad",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "UNSUPPORTED_METRIC"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_05ac8459da1a41858a444ceb567f8702",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_376a7947053f4642b398ce3c34717b5e",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_20ac2e3de12f4393befd975dd2b6b7b1",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_51137f87064c4c2e935a63971dd6eac7",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_e0a2dbc570e145079c9be553804ad91b",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "case": "parameter_type",
+        "condition": "structured",
+        "request_id": "agent_52422ba87baa48358904d7f0e13dddab",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "INVALID_TOOL_ARGUMENTS",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 8573.42,
+        "token_usage": [
+          {
+            "prompt_tokens": 2940,
+            "completion_tokens": 87,
+            "total_tokens": 3027
+          },
+          {
+            "prompt_tokens": 4036,
+            "completion_tokens": 76,
+            "total_tokens": 4112
+          },
+          {
+            "prompt_tokens": 5086,
+            "completion_tokens": 219,
+            "total_tokens": 5305
+          },
+          {
+            "prompt_tokens": 6550,
+            "completion_tokens": 162,
+            "total_tokens": 6712
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_324c742d85ba4e1d86eddc901f5ea4a1",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "INVALID_TOOL_ARGUMENTS"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_ed6f82334f5845e8b07e56067295e465",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_892b9bde4d084bcd985e8aa878f6b3ec",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_c163bd1370c84ba9b5a8639b25fa2604",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_e2137b24aec243ada1133f7ccd16d6f4",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_e29b444bc4ed4dda9c62998227a74e26",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "case": "parameter_type",
+        "condition": "generic",
+        "request_id": "agent_283a6f6f71914c5386f95fe90b818acf",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "INVALID_TOOL_ARGUMENTS",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 7876.469,
+        "token_usage": [
+          {
+            "prompt_tokens": 2892,
+            "completion_tokens": 86,
+            "total_tokens": 2978
+          },
+          {
+            "prompt_tokens": 3988,
+            "completion_tokens": 76,
+            "total_tokens": 4064
+          },
+          {
+            "prompt_tokens": 5038,
+            "completion_tokens": 219,
+            "total_tokens": 5257
+          },
+          {
+            "prompt_tokens": 6502,
+            "completion_tokens": 156,
+            "total_tokens": 6658
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_adeee3e421604b868314331903551619",
+            "duration_ms": 0.0,
+            "ok": false,
+            "error": "INVALID_TOOL_ARGUMENTS"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_725599214f5d428993630075b42fde6a",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_dccc298b5ebe47829c33f04de9a182fa",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_82258e9d35a74fc3be753861e63b451c",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_a7fc42f0da0b4ba090f79a42db8ce895",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_069f528e100e419facc25da4117fb547",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "case": "unknown_tool",
+        "condition": "generic",
+        "request_id": "agent_8935d29ed9c045478f4bc706b917ecd6",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "TOOL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 5,
+        "followup_tool_calls": 7,
+        "planning_ms": 10300.565,
+        "token_usage": [
+          {
+            "prompt_tokens": 2875,
+            "completion_tokens": 87,
+            "total_tokens": 2962
+          },
+          {
+            "prompt_tokens": 3971,
+            "completion_tokens": 76,
+            "total_tokens": 4047
+          },
+          {
+            "prompt_tokens": 5021,
+            "completion_tokens": 150,
+            "total_tokens": 5171
+          },
+          {
+            "prompt_tokens": 5418,
+            "completion_tokens": 247,
+            "total_tokens": 5665
+          },
+          {
+            "prompt_tokens": 6910,
+            "completion_tokens": 166,
+            "total_tokens": 7076
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "lookup_models",
+            "id": "call_fb7b64dbe6994f918e34f058ac5af56f",
+            "duration_ms": 15.0,
+            "ok": false,
+            "error": "TOOL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_96d331dad1e24756bb20fb67284f51f2",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_74da6e6de1bd48068def0c7c7f4c22aa",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_84cc4cd31bb943fdbe76e914f1462b01",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_2158735b59c34fb69133bf6347172ee5",
+            "duration_ms": 0.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_d3b74b8949fc4a5787e7363e7b100491",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_c554af5bf8864087aeed063a7ffc1f4b",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_f69ab40330bb4140999ec7e7fb0b9ac6",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "case": "unknown_tool",
+        "condition": "structured",
+        "request_id": "agent_3e2d59ada2a54f3a84a522e5705724b4",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "TOOL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 5,
+        "followup_tool_calls": 7,
+        "planning_ms": 11538.6,
+        "token_usage": [
+          {
+            "prompt_tokens": 2925,
+            "completion_tokens": 87,
+            "total_tokens": 3012
+          },
+          {
+            "prompt_tokens": 4021,
+            "completion_tokens": 76,
+            "total_tokens": 4097
+          },
+          {
+            "prompt_tokens": 5071,
+            "completion_tokens": 150,
+            "total_tokens": 5221
+          },
+          {
+            "prompt_tokens": 5468,
+            "completion_tokens": 230,
+            "total_tokens": 5698
+          },
+          {
+            "prompt_tokens": 6943,
+            "completion_tokens": 170,
+            "total_tokens": 7113
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "lookup_models",
+            "id": "call_43430f47b37b4acaa62941a12d11328d",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "TOOL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_212c811bb50d4d17ba1f086efcc12ca6",
+            "duration_ms": 63.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_81e704eff16447b190cebdb456a73ae9",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_3dac8a3573f14534b2e9cd0cf05a648c",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_5c8117d0c0bf42d1acfefde4a5f7c6af",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_0b77c0fa24834acbb364a82f4f1f2059",
+            "duration_ms": 47.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_82a19a166a3446598a408f464ae386ad",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_3647687ee07b40a5bcc0405537089e31",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "case": "unknown_model",
+        "condition": "structured",
+        "request_id": "agent_6b06255356da43d886fc8dae64f054f4",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "MODEL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 8177.276,
+        "token_usage": [
+          {
+            "prompt_tokens": 2935,
+            "completion_tokens": 87,
+            "total_tokens": 3022
+          },
+          {
+            "prompt_tokens": 4031,
+            "completion_tokens": 76,
+            "total_tokens": 4107
+          },
+          {
+            "prompt_tokens": 5081,
+            "completion_tokens": 230,
+            "total_tokens": 5311
+          },
+          {
+            "prompt_tokens": 6556,
+            "completion_tokens": 150,
+            "total_tokens": 6706
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_cc04244570b646d0bbbb13535a631e80",
+            "duration_ms": 15.0,
+            "ok": false,
+            "error": "MODEL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_5cf8e19aed31463098980689f9c857a3",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_ddce4795afe64020b2163c6560a31d06",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_6d33338421aa4365945a234cdadd2475",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_eeb034721a40445ca76fbe32b4ae4380",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_fad81c88f3ea489488ce6e81252fe9a1",
+            "duration_ms": 47.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "case": "unknown_model",
+        "condition": "generic",
+        "request_id": "agent_dc314bf8f6ba4224981485ee7f791eb6",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "MODEL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 7977.017,
+        "token_usage": [
+          {
+            "prompt_tokens": 2894,
+            "completion_tokens": 87,
+            "total_tokens": 2981
+          },
+          {
+            "prompt_tokens": 3990,
+            "completion_tokens": 76,
+            "total_tokens": 4066
+          },
+          {
+            "prompt_tokens": 5040,
+            "completion_tokens": 219,
+            "total_tokens": 5259
+          },
+          {
+            "prompt_tokens": 6504,
+            "completion_tokens": 121,
+            "total_tokens": 6625
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_f7387ec78dbc454fa761deb35c73f678",
+            "duration_ms": 0.0,
+            "ok": false,
+            "error": "MODEL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_f0d819feada74faf9a3a816f15e2d553",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_ac0a0b5347db43548b1b5447896981b8",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_f91966a52ec940c9b135bdfe91ee4449",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_fb79956674c14f7e8dcfd668457e6a53",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_2c0caa58ed3f4d71a00941ab1451ec36",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "case": "metric_mismatch",
+        "condition": "generic",
+        "request_id": "agent_90eda3d68cdd4d14adfb230b644acc57",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "UNSUPPORTED_METRIC",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 8582.744,
+        "token_usage": [
+          {
+            "prompt_tokens": 2929,
+            "completion_tokens": 95,
+            "total_tokens": 3024
+          },
+          {
+            "prompt_tokens": 4033,
+            "completion_tokens": 76,
+            "total_tokens": 4109
+          },
+          {
+            "prompt_tokens": 5083,
+            "completion_tokens": 230,
+            "total_tokens": 5313
+          },
+          {
+            "prompt_tokens": 6558,
+            "completion_tokens": 173,
+            "total_tokens": 6731
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "validate_model_config",
+            "id": "call_63bff057bfd14604bef620c0ed32e491",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "UNSUPPORTED_METRIC"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_a813c9d3ecda4b0a97b7f09b7bb3ed5f",
+            "duration_ms": 47.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_028f11c4a6924f1b86a448c87496f0cb",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_891fa48867914f2284bd4a83e0b69e17",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_fa0f417ac2e04fdbb7a70f2d7c19467b",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_4e3480f88e5947f7bcd5b6f4335bb6c1",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 2,
+        "case": "metric_mismatch",
+        "condition": "structured",
+        "request_id": "agent_374657ed43aa4284a1b0a0dd242466e3",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "UNSUPPORTED_METRIC",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 8039.77,
+        "token_usage": [
+          {
+            "prompt_tokens": 2966,
+            "completion_tokens": 94,
+            "total_tokens": 3060
+          },
+          {
+            "prompt_tokens": 4069,
+            "completion_tokens": 76,
+            "total_tokens": 4145
+          },
+          {
+            "prompt_tokens": 5119,
+            "completion_tokens": 219,
+            "total_tokens": 5338
+          },
+          {
+            "prompt_tokens": 6583,
+            "completion_tokens": 183,
+            "total_tokens": 6766
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "validate_model_config",
+            "id": "call_d0e33aa720bc466db258d5aab10580f5",
+            "duration_ms": 0.0,
+            "ok": false,
+            "error": "UNSUPPORTED_METRIC"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_857883ac518a4c0285f3c8233026220f",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_712daa5af95e4dfb8875a4e9f5926037",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_30244192fb3c40329af084e92be852ab",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_9b4602c7a2f148a2b6c29024f5fca348",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_00f92ee52df74181b8abf1c46a0b983e",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "case": "parameter_type",
+        "condition": "generic",
+        "request_id": "agent_9bf2c1df7832478c81a468fa57ca4562",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "INVALID_TOOL_ARGUMENTS",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 8197.626,
+        "token_usage": [
+          {
+            "prompt_tokens": 2892,
+            "completion_tokens": 86,
+            "total_tokens": 2978
+          },
+          {
+            "prompt_tokens": 3988,
+            "completion_tokens": 76,
+            "total_tokens": 4064
+          },
+          {
+            "prompt_tokens": 5038,
+            "completion_tokens": 219,
+            "total_tokens": 5257
+          },
+          {
+            "prompt_tokens": 6502,
+            "completion_tokens": 140,
+            "total_tokens": 6642
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_4a87573b19604b09b1b235a8b1646e3b",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "INVALID_TOOL_ARGUMENTS"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_f4a2278129a44af3a0d0431a98c1be38",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_d6f8bad44cb449d9830e9c3eab17feb5",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_d32d7862e2ee445c8d6849b5a8df90bd",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_249fec5e7af546439c3fea87992a2d98",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_4f74cccd0d0a4bd28ededd51f13996b5",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "case": "parameter_type",
+        "condition": "structured",
+        "request_id": "agent_8e1d4c3524754fbbb9bbd57d1a3017bb",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "INVALID_TOOL_ARGUMENTS",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 10068.46,
+        "token_usage": [
+          {
+            "prompt_tokens": 2940,
+            "completion_tokens": 87,
+            "total_tokens": 3027
+          },
+          {
+            "prompt_tokens": 4036,
+            "completion_tokens": 76,
+            "total_tokens": 4112
+          },
+          {
+            "prompt_tokens": 5086,
+            "completion_tokens": 219,
+            "total_tokens": 5305
+          },
+          {
+            "prompt_tokens": 6550,
+            "completion_tokens": 144,
+            "total_tokens": 6694
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_6304375c526c43f8928358f8e7aeabfc",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "INVALID_TOOL_ARGUMENTS"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_e5bed7270a734038a08beb546c50b672",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_d36202716f1c43ffac8b281e16193cbf",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_3e092ab72f2648d5a6d65aa4a1594778",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_f2446ce5847242f2bbba30a1709b7b9c",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_cf6f633031e34241acc973725710c492",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "case": "unknown_tool",
+        "condition": "structured",
+        "request_id": "agent_1936d2b17b724552b89bcf6f776c629d",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "TOOL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 5,
+        "followup_tool_calls": 7,
+        "planning_ms": 11274.404,
+        "token_usage": [
+          {
+            "prompt_tokens": 2925,
+            "completion_tokens": 86,
+            "total_tokens": 3011
+          },
+          {
+            "prompt_tokens": 4021,
+            "completion_tokens": 76,
+            "total_tokens": 4097
+          },
+          {
+            "prompt_tokens": 5071,
+            "completion_tokens": 150,
+            "total_tokens": 5221
+          },
+          {
+            "prompt_tokens": 5468,
+            "completion_tokens": 230,
+            "total_tokens": 5698
+          },
+          {
+            "prompt_tokens": 6943,
+            "completion_tokens": 163,
+            "total_tokens": 7106
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "lookup_models",
+            "id": "call_dec5dba92e7349328fa9a2e80190dda9",
+            "duration_ms": 0.0,
+            "ok": false,
+            "error": "TOOL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_160b520cf4914e38a5a2002a57acda62",
+            "duration_ms": 94.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_88077ce762b549b28ddf23b429f2b581",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_52e8d4e1bdb7487284b12ca5be1d6c6c",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_ef245fc6c4fc44c78ec57d1dbd309fcd",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_0c60d363f75240a984a3743b6cb466d4",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_6829431e5a3d49008235d4bd4329b8fc",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_7ca4540e3c7b4f2eb65a28a40a0fc025",
+            "duration_ms": 46.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "case": "unknown_tool",
+        "condition": "generic",
+        "request_id": "agent_27a803edeb3546218f6d60fdeae7a240",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "TOOL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 5,
+        "followup_tool_calls": 7,
+        "planning_ms": 11634.746,
+        "token_usage": [
+          {
+            "prompt_tokens": 2875,
+            "completion_tokens": 87,
+            "total_tokens": 2962
+          },
+          {
+            "prompt_tokens": 3971,
+            "completion_tokens": 76,
+            "total_tokens": 4047
+          },
+          {
+            "prompt_tokens": 5021,
+            "completion_tokens": 150,
+            "total_tokens": 5171
+          },
+          {
+            "prompt_tokens": 5418,
+            "completion_tokens": 247,
+            "total_tokens": 5665
+          },
+          {
+            "prompt_tokens": 6910,
+            "completion_tokens": 125,
+            "total_tokens": 7035
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "lookup_models",
+            "id": "call_88c29af2247e42cab6f6e383ca2dc22a",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "TOOL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_f80bb2392aee41bc90657bdf9355bfd0",
+            "duration_ms": 93.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_9b6399e5d495464a8015da9faecf6b88",
+            "duration_ms": 94.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_d5ce12c36f814d3bb4e947f31296ceec",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_8fd36cecc15a41abb6f00584d4e83dfb",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_55078a15c42045a7a3053d43cde52668",
+            "duration_ms": 219.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_4afe5a7f995b48b3b46227357d8e5ed7",
+            "duration_ms": 203.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_64be61e226b04a06ae676c055283bf9d",
+            "duration_ms": 62.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "case": "unknown_model",
+        "condition": "generic",
+        "request_id": "agent_16615bd7d8be4b99b8d05ff8becbdaa5",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "MODEL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 10010.275,
+        "token_usage": [
+          {
+            "prompt_tokens": 2894,
+            "completion_tokens": 86,
+            "total_tokens": 2980
+          },
+          {
+            "prompt_tokens": 3990,
+            "completion_tokens": 76,
+            "total_tokens": 4066
+          },
+          {
+            "prompt_tokens": 5040,
+            "completion_tokens": 219,
+            "total_tokens": 5259
+          },
+          {
+            "prompt_tokens": 6504,
+            "completion_tokens": 134,
+            "total_tokens": 6638
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_009188204dab4ebdb24d6669f6d893dc",
+            "duration_ms": 31.0,
+            "ok": false,
+            "error": "MODEL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_67c72d497fd446c0a068d332849da391",
+            "duration_ms": 47.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_7882abc8d11e4dc6b0e4d3a948dd2427",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_63cf0ada5197449f8169fa2e6eda33ca",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_3d7dd9bdb4554bb8b494749a5c57b4c3",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_ebaeb0bea9c14748b878cc572159e4fa",
+            "duration_ms": 47.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "case": "unknown_model",
+        "condition": "structured",
+        "request_id": "agent_2a74eec716234dc8aa7fa2f16833dac7",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "MODEL_NOT_FOUND",
+        "terminal_error": null,
+        "live_rounds": 5,
+        "followup_tool_calls": 7,
+        "planning_ms": 12946.946,
+        "token_usage": [
+          {
+            "prompt_tokens": 2935,
+            "completion_tokens": 86,
+            "total_tokens": 3021
+          },
+          {
+            "prompt_tokens": 4031,
+            "completion_tokens": 76,
+            "total_tokens": 4107
+          },
+          {
+            "prompt_tokens": 5081,
+            "completion_tokens": 150,
+            "total_tokens": 5231
+          },
+          {
+            "prompt_tokens": 5478,
+            "completion_tokens": 219,
+            "total_tokens": 5697
+          },
+          {
+            "prompt_tokens": 6942,
+            "completion_tokens": 141,
+            "total_tokens": 7083
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "get_model_spec",
+            "id": "call_5feba43f80294dce9e544407588b604a",
+            "duration_ms": 16.0,
+            "ok": false,
+            "error": "MODEL_NOT_FOUND"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_ac319616836b4710aa56beac7cb395b2",
+            "duration_ms": 62.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_7eb0d53c44e54ddd9c5c00365f124d0e",
+            "duration_ms": 47.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_ba71f62891c34f85b30384c14b7602a7",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_37a057d5f9af48a89024be5110e62b1e",
+            "duration_ms": 0.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_a4572bde0830473c8e58af1fb72b3a76",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_model_config",
+            "id": "call_9518630e558a4fd49d19728843a9e497",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_cf4f9f3f9aab40bbbaf5ae2efb6c0a14",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "case": "metric_mismatch",
+        "condition": "structured",
+        "request_id": "agent_38395cbd552146aea0b62b906da909e7",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "UNSUPPORTED_METRIC",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 8757.441,
+        "token_usage": [
+          {
+            "prompt_tokens": 2966,
+            "completion_tokens": 94,
+            "total_tokens": 3060
+          },
+          {
+            "prompt_tokens": 4069,
+            "completion_tokens": 76,
+            "total_tokens": 4145
+          },
+          {
+            "prompt_tokens": 5119,
+            "completion_tokens": 219,
+            "total_tokens": 5338
+          },
+          {
+            "prompt_tokens": 6583,
+            "completion_tokens": 164,
+            "total_tokens": 6747
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "validate_model_config",
+            "id": "call_b7c315a963334bdb93bc21d0a8ad448c",
+            "duration_ms": 15.0,
+            "ok": false,
+            "error": "UNSUPPORTED_METRIC"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_5b431239be9443749b617f5111d262fc",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_5afd1fd4178a44228d931bd9ec0555a4",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_e0a4542d608a4ae9a92b5329e98eef52",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_dddb614fd0a346018662f87e08b47922",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_aa9ddc9a357c45588059ad486afd7caa",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      },
+      {
+        "repeat": 3,
+        "case": "metric_mismatch",
+        "condition": "generic",
+        "request_id": "agent_cec0c87e037548208076af94d708183b",
+        "status": "PLAN_READY",
+        "faithful_plan": true,
+        "plan_hash": "09f02910ae4241e67012e932aebdaf068c4f43695943b029d1f5519658c8329d",
+        "initial_error": "UNSUPPORTED_METRIC",
+        "terminal_error": null,
+        "live_rounds": 4,
+        "followup_tool_calls": 5,
+        "planning_ms": 8058.697,
+        "token_usage": [
+          {
+            "prompt_tokens": 2929,
+            "completion_tokens": 92,
+            "total_tokens": 3021
+          },
+          {
+            "prompt_tokens": 4031,
+            "completion_tokens": 76,
+            "total_tokens": 4107
+          },
+          {
+            "prompt_tokens": 5081,
+            "completion_tokens": 219,
+            "total_tokens": 5300
+          },
+          {
+            "prompt_tokens": 6545,
+            "completion_tokens": 171,
+            "total_tokens": 6716
+          }
+        ],
+        "tool_trace": [
+          {
+            "tool": "validate_model_config",
+            "id": "call_d358404237424d6995109797d67680db",
+            "duration_ms": 0.0,
+            "ok": false,
+            "error": "UNSUPPORTED_METRIC"
+          },
+          {
+            "tool": "inspect_dataset",
+            "id": "call_412487bb04b547568becc453e7d0fdbc",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "list_models",
+            "id": "call_920fb92a650e4dc3a01a15db2c8e0948",
+            "duration_ms": 31.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_8da445963748422f9e347bc1d9d9d853",
+            "duration_ms": 15.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "get_model_spec",
+            "id": "call_f8adca66cee7411fa5d7f80cba5d7ee8",
+            "duration_ms": 16.0,
+            "ok": true,
+            "error": null
+          },
+          {
+            "tool": "validate_experiment_plan",
+            "id": "call_bb33d7fb343245a9b8e3d64817d0dea6",
+            "duration_ms": 32.0,
+            "ok": true,
+            "error": null
+          }
+        ]
+      }
+    ]
+  }
+}

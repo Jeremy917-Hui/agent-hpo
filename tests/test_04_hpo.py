@@ -3,13 +3,14 @@ import time
 from datetime import datetime
 
 import pytest
+from optuna.trial import TrialState, create_trial
 from fastapi.testclient import TestClient
 
-from app.hpo import execute_run
+from app.hpo import execute_run, next_budget_model
 from app.main import create_app
-from app.models.base import ModelError
+from app.models.base import EvaluationResult, ModelError
 from app.models.sklearn_adapter import ScikitLearnAdapter
-from app.runs import RunStore, build_plan
+from app.runs import RunPlan, RunStore, build_plan
 from app.worker import ensure_worker
 from test_00_foundation import isolated_settings
 from test_03_baseline import ingest
@@ -31,6 +32,51 @@ def claim(store, plan, key=None):
     assert worker is not None
     assert store.claim_next(worker) == (run["run_id"], False)
     return run["run_id"], worker
+
+
+def test_default_budget_and_early_stop_use_successful_validation_trials(monkeypatch):
+    settings, store, existing = setup_run()
+    name = "LogisticRegression"
+    plan = build_plan(settings, existing.dataset_id, models=(name,))
+    assert plan.total_trials == 100 and plan.trial_budget.per_model == 100
+    assert plan.trial_budget.early_stopping_patience == 10
+    with pytest.raises(ModelError, match="预算"):
+        build_plan(settings, plan.dataset_id, models=(name,), total_trials=101)
+    assert build_plan(settings, plan.dataset_id, trials_per_model=13).total_trials == 26
+    old_snapshot = existing.model_dump(mode="json", exclude={"trial_budget"})
+    assert RunPlan.model_validate(old_snapshot).model_dump(mode="json") == old_snapshot
+
+    def fixed_validation(self, model, data, metrics):
+        return EvaluationResult({metric: .75 for metric in metrics}, {}, len(data.row_indices), [])
+
+    monkeypatch.setattr(ScikitLearnAdapter, "evaluate", fixed_validation)
+    run_id, worker = claim(store, plan)
+    try:
+        execute_run(settings, run_id, worker)
+        run = store.get(run_id)
+        assert run["status"] == "COMPLETED", run["error"]
+        assert run["finished_trials"] == run["completed_trials"] == 11
+        result = json.loads((store.folder(run_id) / run["results_path"]).read_text(encoding="utf-8"))
+        assert result["completion_reason"] == "EARLY_STOPPING" and result["early_stopped_models"] == [name]
+    finally:
+        store.release_worker(worker)
+
+
+def test_model_patience_minimizes_and_counts_in_flight_trials_against_cap():
+    settings, _, base = setup_run()
+    first, second = "LogisticRegression", "RandomForestClassifier"
+    plan = build_plan(settings, base.dataset_id, models=(first, second), trials_per_model=6, early_stopping_patience=2)
+    plan = plan.model_copy(update={"direction": "minimize"})
+
+    def complete(name, score):
+        return create_trial(value=score, user_attrs={"model_name": name})
+
+    history = [complete(first, 5), complete(first, 4), complete(first, 4),
+               create_trial(state=TrialState.FAIL, user_attrs={"model_name": second})]
+    assert next_budget_model(plan, history) == second
+    history.extend([complete(first, 6), complete(first, 3)])  # A late result cannot reopen a model.
+    history.extend(create_trial(state=TrialState.RUNNING, user_attrs={"model_name": second}) for _ in range(5))
+    assert next_budget_model(plan, history) is None
 
 
 def test_persistent_real_optuna_budget_baselines_and_test_isolation(monkeypatch):

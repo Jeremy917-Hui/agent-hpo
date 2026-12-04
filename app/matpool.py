@@ -80,12 +80,12 @@ def resource_result(result):
 
 
 @asynccontextmanager
-async def matpool_session(settings, *, ssh=False):
+async def matpool_session(settings, *, ssh=False, session_timeout=None):
     if not settings.matpool_enabled:
         raise ModelError("MATPOOL_DISABLED", "请先启用矩池云客户端的只读 MCP 服务。", status_code=503)
     failure = None
     try:
-        async with asyncio.timeout(35 if ssh else 12), httpx2.AsyncClient(trust_env=False) as client:
+        async with asyncio.timeout(session_timeout or (35 if ssh else 12)), httpx2.AsyncClient(trust_env=False) as client:
             async with streamable_http_client(MCP_URL, http_client=client) as (read, write):
                 async with ClientSession(read, write) as session:
                     await session.initialize()

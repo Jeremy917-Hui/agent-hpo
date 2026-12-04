@@ -6,8 +6,8 @@ from typing import Any, Literal
 
 from pydantic import Field, StrictBool, StrictInt, model_validator
 
-from app.models.base import ExecutionConfig, FrozenConfig, TaskType
-from app.runs import RunPlan
+from app.models.base import ExecutionConfig, FrozenConfig, NumericSearchRange, TaskType
+from app.runs import DEFAULT_EARLY_STOPPING_PATIENCE, MAX_MODELS_PER_RUN, MAX_RUN_TRIALS, MAX_TRIALS_PER_MODEL, RunPlan
 
 
 def json_text(value):
@@ -73,13 +73,16 @@ class PlanDraft(FrozenConfig):
     dataset_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     target_column: str | None = Field(default=None, min_length=1, max_length=256)
     task_type: TaskType
-    models: list[str] = Field(min_length=1, max_length=4)
-    total_trials: StrictInt = Field(default=10, ge=1, le=200)
+    models: list[str] = Field(min_length=1, max_length=MAX_MODELS_PER_RUN)
+    total_trials: StrictInt | None = Field(default=None, ge=1, le=MAX_RUN_TRIALS)
+    trials_per_model: StrictInt = Field(default=MAX_TRIALS_PER_MODEL, ge=1, le=MAX_TRIALS_PER_MODEL)
+    early_stopping_patience: StrictInt | None = Field(default=DEFAULT_EARLY_STOPPING_PATIENCE, ge=1, le=MAX_TRIALS_PER_MODEL)
     metric: str | None = None
     direction: Literal["maximize", "minimize"] | None = None
     timeout_seconds: StrictInt = Field(default=600, ge=1, le=86400)
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)
     fixed_parameters: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    search_space_overrides: dict[str, dict[str, NumericSearchRange]] = Field(default_factory=dict)
 
 
 class ValidatePlanInput(FrozenConfig):

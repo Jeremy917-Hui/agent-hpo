@@ -8,12 +8,13 @@ import joblib
 import numpy as np
 import psutil
 from scipy import sparse
-from sklearn.base import clone
+from sklearn.base import BaseEstimator, ClassifierMixin, clone
 from sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import KernelPCA, NMF, PCA, TruncatedSVD
 from sklearn.ensemble import (HistGradientBoostingClassifier, HistGradientBoostingRegressor,
                               RandomForestClassifier, RandomForestRegressor)
+from sklearn.feature_selection import SelectKBest, f_classif, r_regression
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.metrics import (accuracy_score, adjusted_rand_score, average_precision_score, calinski_harabasz_score,
@@ -55,6 +56,48 @@ ESTIMATORS = {
     "NMF": (NMF, {"init": "nndsvda"}, True),
     "KernelPCA": (KernelPCA, {"fit_inverse_transform": True, "eigen_solver": "dense", "n_jobs": 1}, True),
 }
+
+
+class LabelEncodedClassifier(ClassifierMixin, BaseEstimator):
+    """Expose the original class labels while XGBoost trains on consecutive integers."""
+
+    def __init__(self, estimator):
+        self.estimator = estimator
+
+    def fit(self, features, targets):
+        self.classes_, encoded = np.unique(targets, return_inverse=True)
+        self.estimator.fit(features, encoded)
+        return self
+
+    def predict(self, features):
+        return self.classes_[self.estimator.predict(features).astype(int)]
+
+    def predict_proba(self, features):
+        return self.estimator.predict_proba(features)
+
+
+def build_estimator(spec, params, execution):
+    if spec.framework == "xgboost":
+        from xgboost import XGBClassifier, XGBRegressor
+        options = {**params, "tree_method": "hist", "n_jobs": 1, "random_state": execution.random_seed}
+        if spec.task_type == TaskType.CLASSIFICATION:
+            return LabelEncodedClassifier(XGBClassifier(**options))
+        return XGBRegressor(**options)
+    if spec.framework == "lightgbm":
+        from lightgbm import LGBMClassifier, LGBMRegressor
+        estimator = LGBMClassifier if spec.task_type == TaskType.CLASSIFICATION else LGBMRegressor
+        return estimator(**params, n_jobs=1, random_state=execution.random_seed, verbosity=-1)
+    if spec.model_name not in ESTIMATORS:
+        raise ModelError("MODEL_NOT_FOUND", "sklearn 适配器没有该模型定义。", status_code=404)
+    estimator, defaults, seeded = ESTIMATORS[spec.model_name]
+    if seeded:
+        params["random_state"] = execution.random_seed
+    return estimator(**defaults, **params)
+
+
+def absolute_pearson(features, targets):
+    # Rank correlation directly so rounding near |r|=1 cannot flip the regression F-statistic.
+    return np.minimum(np.abs(r_regression(features, targets)), 1.0)
 
 
 def check_input(model, matrix, *, transformed=False):
@@ -157,17 +200,12 @@ class ScikitLearnAdapter(ModelAdapter):
         return PreparedData(data.task_type, schema, partition(train), partition(validation), partition(test))
 
     def create_model(self, spec: ModelSpec, parameters: dict, schema: FeatureSchema, execution: ExecutionConfig):
-        if spec.framework != self.framework:
+        if spec.adapter != type(self).__name__:
             raise ModelError("FRAMEWORK_MISMATCH", "模型规范与适配器不匹配。")
-        params = validate_config(spec.model_name, spec.task_type, parameters, execution=execution)
-        if spec.model_name not in ESTIMATORS:
-            raise ModelError("MODEL_NOT_FOUND", "sklearn 适配器没有该模型定义。", status_code=404)
-        estimator, defaults, seeded = ESTIMATORS[spec.model_name]
+        params = validate_config(spec, spec.task_type, parameters, execution=execution)
         balanced_forest = spec.model_name == "RandomForestClassifier" and params.get("class_weight") == "balanced"
         if balanced_forest:
             params["class_weight"] = None
-        if seeded:
-            params["random_state"] = execution.random_seed
         preprocessing = spec.preprocessing_requirements
         transformers = []
         if schema.numeric_indices:
@@ -183,8 +221,14 @@ class ScikitLearnAdapter(ModelAdapter):
         if not transformers:
             raise ModelError("EMPTY_FEATURES", "没有可用特征。")
         preprocess = ColumnTransformer(transformers, sparse_threshold=1.0 if preprocessing.sparse_encoding else 0.0, n_jobs=1)
-        model = Pipeline([("preprocess", preprocess), ("estimator", estimator(**defaults, **params))])
+        steps = [("preprocess", preprocess)]
+        if execution.feature_selection_k is not None:
+            score = f_classif if spec.task_type == TaskType.CLASSIFICATION else absolute_pearson
+            steps.append(("select_features", SelectKBest(score_func=score, k=execution.feature_selection_k)))
+        steps.append(("estimator", build_estimator(spec, params, execution)))
+        model = Pipeline(steps)
         model.hpo_spec, model.hpo_execution = spec, execution
+        model.hpo_feature_names = schema.names
         model.hpo_balanced_forest = balanced_forest
         model.hpo_dense_width = len(schema.numeric_indices) + 64 * len(schema.categorical_indices)
         return model
@@ -196,18 +240,30 @@ class ScikitLearnAdapter(ModelAdapter):
         report("fit_started", {"rows": len(data.row_indices)})
         check_input(model, data.features)
         y = data.targets if task in {TaskType.CLASSIFICATION, TaskType.REGRESSION} else None
+        selection = None
         with threadpool_limits(limits=execution.cpu_threads), warnings.catch_warnings(record=True) as captured:
             warnings.simplefilter("always")
             try:
-                features = model.named_steps["preprocess"].fit_transform(data.features, y)
+                preprocess = model.named_steps["preprocess"]
+                features = preprocess.fit_transform(data.features, y)
                 check_input(model, features, transformed=True)
+                selector = model.named_steps.get("select_features")
+                if selector is not None:
+                    before = features.shape[1]
+                    selector.set_params(k=min(execution.feature_selection_k, before))
+                    features = selector.fit_transform(features, y)
+                    names = preprocess.get_feature_names_out(model.hpo_feature_names)
+                    selection = {"input_count": before, "features": names[selector.get_support()].tolist()}
                 options = {"sample_weight": compute_sample_weight("balanced", y)} if model.hpo_balanced_forest else {}
                 model.named_steps["estimator"].fit(features, y, **options)
             except ValueError as error:
                 raise ModelError("MODEL_INPUT_INVALID", f"{model.hpo_spec.model_name} 的输入或参数不满足模型要求：{str(error)[:240]}") from error
         messages = [{"category": item.category.__name__, "message": str(item.message)[:500]} for item in captured]
-        report("fit_completed", {"warnings": messages})
-        return {"warnings": messages}
+        details = {"warnings": messages}
+        if selection is not None:
+            details["feature_selection"] = selection
+        report("fit_completed", details)
+        return details
 
     def predict(self, model, features):
         if "predict" not in model.hpo_spec.capabilities:

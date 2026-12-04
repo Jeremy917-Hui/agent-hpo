@@ -1,0 +1,179 @@
+{
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "physical_cores": 8,
+    "logical_cpus": 16,
+    "memory_gib": 15.31,
+    "python": "3.11.4",
+    "optuna": "5.1.0"
+  },
+  "mode": "approvals",
+  "results": {
+    "dispatched_training": false,
+    "cases": [
+      {
+        "case": "low_budget",
+        "requested_policy": "manual",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "low_budget",
+        "requested_policy": "automatic",
+        "effective_policy": "automatic",
+        "automatic": true,
+        "status": 202,
+        "error": null,
+        "run_id": "run_000001_20261203T162503Z_741cd39f",
+        "replay_reuses_run": true,
+        "audit": "automatic",
+        "new_runs": 1
+      },
+      {
+        "case": "trial_boundary",
+        "requested_policy": "manual",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "trial_boundary",
+        "requested_policy": "automatic",
+        "effective_policy": "automatic",
+        "automatic": true,
+        "status": 202,
+        "error": null,
+        "run_id": "run_000002_20261203T162503Z_16f9957b",
+        "replay_reuses_run": true,
+        "audit": "automatic",
+        "new_runs": 1
+      },
+      {
+        "case": "exceeds_trial_boundary",
+        "requested_policy": "manual",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "exceeds_trial_boundary",
+        "requested_policy": "automatic",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "memory_exceeds_512_mib",
+        "requested_policy": "manual",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "memory_exceeds_512_mib",
+        "requested_policy": "automatic",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "long_run",
+        "requested_policy": "manual",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "long_run",
+        "requested_policy": "automatic",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "cloud_target",
+        "requested_policy": "manual",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "cloud_target",
+        "requested_policy": "automatic",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "expanded_search",
+        "requested_policy": "manual",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "expanded_search",
+        "requested_policy": "automatic",
+        "effective_policy": "manual",
+        "automatic": true,
+        "status": 409,
+        "error": "MANUAL_APPROVAL_REQUIRED",
+        "new_runs": 0
+      },
+      {
+        "case": "operator_confirms_high_budget",
+        "requested_policy": "automatic",
+        "effective_policy": "manual",
+        "automatic": false,
+        "status": 202,
+        "error": null,
+        "run_id": "run_000003_20261203T162504Z_d6316b18",
+        "replay_reuses_run": true,
+        "audit": "manual",
+        "new_runs": 1
+      },
+      {
+        "case": "viewer_cannot_approve",
+        "requested_policy": "automatic",
+        "effective_policy": "automatic",
+        "automatic": true,
+        "status": 403,
+        "error": "PERMISSION_DENIED",
+        "new_runs": 0
+      },
+      {
+        "case": "wrong_plan_hash",
+        "requested_policy": "automatic",
+        "effective_policy": "automatic",
+        "automatic": true,
+        "status": 409,
+        "error": "PLAN_VERSION_CONFLICT",
+        "new_runs": 0
+      }
+    ]
+  }
+}

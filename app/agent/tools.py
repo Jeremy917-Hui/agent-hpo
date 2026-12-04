@@ -92,6 +92,8 @@ class ToolService:
                     models=draft.models, total_trials=draft.total_trials, metric=draft.metric,
                     timeout_seconds=draft.timeout_seconds, execution=draft.execution,
                     fixed_parameters=draft.fixed_parameters, task_type=draft.task_type, direction=draft.direction,
+                    trials_per_model=draft.trials_per_model, early_stopping_patience=draft.early_stopping_patience,
+                    search_space_overrides=draft.search_space_overrides,
                 )
                 data = PendingPlan(run_plan=plan, plan_hash=plan_hash(plan), task_type=draft.task_type).model_dump(mode="json")
             return ToolReply.success(data)

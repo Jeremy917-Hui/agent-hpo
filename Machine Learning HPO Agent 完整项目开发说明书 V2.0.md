@@ -1,6 +1,6 @@
 # Machine Learning HPO Agent 完整项目开发说明书 V2.0
 
-更新日期 2026-12-03。适用于分布式计算课程 W14-A「Agent Loop 与工具协议：ReAct、MCP 及 Tool Runtime」。
+更新日期 2026-12-04。适用于分布式计算课程 W14-A「Agent Loop 与工具协议：ReAct、MCP 及 Tool Runtime」。
 
 本版整合课程目标、架构取舍、阶段状态和验收设计。历史环境说明、原始约束与开发记录保存在 [V1.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V1.0.md)。具体启动步骤和实际进度以 [README](README.md) 为准。分工和接口交接见 [CONTRIBUTING](CONTRIBUTING.md)。
 
@@ -16,13 +16,15 @@
 
 | 阶段 | 已实现或已验收 | 计划或待验证 |
 |---|---|---|
-| M0–M2 | Windows venv、FastAPI、Dashboard、CSV 上传与预览、SQLite 数据集索引、四类任务共 16 个 sklearn 白名单模型 | PyTorch 保留适配器扩展位置 |
+| M0–M2 | Windows venv、FastAPI、Dashboard、CSV 自动识别分隔符与结构化预览。四类任务有 16 个基础模型，安装可选依赖后增加 XGBoost 与 LightGBM 的 4 个分类和回归模型 | PyTorch 保留适配器扩展位置 |
 | M3 | 独立本地 Worker、Optuna、异步 Run ID、状态、Trial、结果和协作式取消。当前每个 Run 关联一个 Study | 持久化 Run–Study 的一对多关联，每个模型独立参数空间 |
 | M4 | 自定义 ReAct、MCP stdio 的五个只读规划工具、schema 和工具日志、有界超时及重试。真实 DeepSeek + MCP 规划、直接与 MCP 热调用、冷启动和参数错误已测量 | 扩大任务和故障情景 |
 | M5–M6 主流程 | 本地操作令牌、版本与指纹、同键提交、进度和报告、Skill、MLflow 导出。已验证未审批、权限不足、回包超时及同键改方案冲突 | 审批策略的用户干预成本和模型解读实调 |
-| M7–M8 | PostgreSQL App/Optuna 双库、本地多 Trial Worker、全局预算、心跳恢复、矩池云只读市场。本机 1/2/4/8 Worker 性能和训练进程退出、短时断连已验收 | 跨机器 Worker、分模型 Study 和远端执行 |
+| M7–M8 | PostgreSQL App/Optuna 双库、本地多 Trial Worker、全局预算、心跳恢复、矩池云只读市场。本机 1/2/4/8 Worker 及故障对照已验收。矩池云同一实例已验证 1、4、8 个 Worker 领取 Trial 和回传结果 | 跨机器多 Worker、分模型 Study 和远端故障对照 |
 
 项目提供可读 Run 编号和实验列表摘要。商用模型由部署环境配置，本机默认使用阿里云百炼 `deepseek-v4.1-flash-1017`。系统架构、模块职责和部署范围配有 [HTML 项目演示](docs/project-tour.html)。
+
+课程实测使用 Iris 验证规划与审批，使用合成分类数据测量故障恢复和 Worker 扩展性，使用 Bank Marketing 记录固定负载和等预算调参。已在两台矩池云实例上分别运行固定负载，新增实例的 1、2、4、8 Worker 各执行三轮重复。实验设置、原始记录及复现方式见 [课程对照实验](docs/course-experiments.md)。
 
 ### 2.1 基于验证结果的多轮编排
 
@@ -93,9 +95,21 @@ sequenceDiagram
 - Worker heartbeat 管进程租约和失联，Optuna heartbeat 辅助识别过期 Trial。分别测量其开销、发现延迟、错误重试和恢复结果。故障测试关注实际副作用、全局 Trial 数和历史结果可追溯。
 - M8 使用受控通信将本地控制平面与 MatPool 的计算平面连接起来。先接只读资源查询，再验证一台远程 CPU Worker。云机通过授权通道领取任务和回传产物，保留本地数据路径与远程路径的映射。
 
+### M8 云端执行部署决策
+
+当前优先采用「本地 Dashboard + 矩池云 Worker」。笔记本保持联网，Dashboard、Agent、审批、PostgreSQL 和实验记录留在本机。云端只部署训练 Worker，按已审批的 Run 获取所需数据并回传状态、指标和模型产物。整套部署到云机留待后续评估。
+
+已通过矩池云客户端实测一台已租实例可以连接。实例为 Linux x86_64、Python 3.11.13，同区网盘 `/mnt` 可访问且可写。部署脚本将可复用的 Worker 依赖保存在同区网盘，本次占用约 215 MB。同一实例按有效 CPU 数开放 1、2、4、8 个 Worker 档位，每个进程一次处理一个 Trial。本机 PostgreSQL 管控预算、早停和 Optuna 状态。见 [本地 Dashboard 与矩池云 Worker](docs/postgresql.md#本地-dashboard-与矩池云-worker)。
+
+首个验收使用公开 Iris 数据。Dashboard 显示实例 `2155020` 和实际训练主机 `qK4jAV`。云机完成 8 个 Trial 及最终独立测试，训练报告与模型文件已回到本机。远端连接中断、取消与恢复仍需针对真实云端进行故障对照。云端不可用时，Dashboard 显示失败原因，历史结果仍留在本机。
+
+同一实例的 Digits 对照中，1 和 4 个 Worker 分别完成 32 个 Trial。云机记录到 4 个训练进程同时执行，整轮耗时从 114.98 秒降至 86.91 秒，独立测试分数一致。见 [对照设置及结果](docs/postgresql.md#同一云实例的-1-与-4-worker-对照)。
+
+同实例追加验证了 8 个 Worker 并发和 40 GiB 容器内存配额。待确认方案分别显示实验迭代轮数、LLM 规划请求数、单 Trial 线程与内存估算预算，以及云端并发上限。跨主机版本将实例登记为按 CPU 和内存分配的不同计算节点，由本机协调器在同一个 Study 内分配 Trial。见 [多实例调度设计](docs/postgresql.md#多个云实例的调度设计)。
+
 ## 6. MLflow Tracking 接入设计
 
-本地增量实现已接入 Dashboard 的手动同步，同一 App Run 与 Trial 可以重复导出并复用记录。详见 README 的配置与启动步骤。MatPool 只读 MCP 入口、审批策略、版本化 Skill、Study 与 Worker 视图也已接线。执行基础仍为 SQLite 和单 Worker，自动提交范围限定为最多 12 个 Trial 的低风险本地 CPU 方案。
+Dashboard 支持手动同步同一 App Run 与 Trial 的 MLflow 记录。MatPool 只读 MCP 入口、审批策略、版本化 Skill、Study 与 Worker 视图已接入。PostgreSQL 支持多 Worker，SQLite 提供单 Worker 兼容模式。自动提交限于最多 12 个 Trial 的低风险本地 CPU 方案。
 
 M6 的本地用户闭环已验收。MLflow Tracking 作为 **M6 追踪扩展**接入。先定义对接数据，再做可选导出，业务执行和后续数据库迁移均可独立推进。[MLflow Tracking](https://mlflow.org/docs/latest/ml/tracking/)
 
