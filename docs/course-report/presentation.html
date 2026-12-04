@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>从工具调用到可靠执行｜Agent-HPO 课堂汇报</title>
+<style>
+:root{
+  --ink:#142434;--muted:#4e6272;--paper:#f7f9fc;--white:#fff;--blue:#1756c6;
+  --teal:#037465;--rust:#9e3f1a;--line:#d8e2ee;--soft-blue:#e7efff;--deep:#102640;
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  color:var(--ink);background:#e7edf4;font-synthesis:none;
+}
+*{box-sizing:border-box}
+body{margin:0}
+button,a{font:inherit}
+a{color:var(--blue);text-underline-offset:4px}
+button:focus-visible,a:focus-visible{outline:3px solid #2b77ea;outline-offset:3px}
+.deck{max-width:1350px;margin:auto;padding:24px 24px 94px}
+.slide{position:relative;min-height:650px;padding:clamp(28px,4.2vw,62px);margin:0 auto 24px;background:var(--paper);
+  border:1px solid var(--line);border-radius:20px;box-shadow:0 7px 22px #1833560d;display:flex;flex-direction:column;gap:22px}
+.js .slide[hidden]{display:none}
+.slide header{display:grid;gap:8px}
+.topic{margin:0;color:var(--teal);font-size:15px;font-weight:700;letter-spacing:.08em}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(44px,6.2vw,92px);line-height:1.12;letter-spacing:-.055em}
+h2{font-size:clamp(30px,4vw,56px);letter-spacing:-.04em;line-height:1.18}
+h3{font-size:clamp(19px,2vw,27px);line-height:1.34}
+p,li,dd{font-size:clamp(16px,1.62vw,22px);line-height:1.52}
+.lead{max-width:48em;color:var(--muted)}
+.hero{background:var(--deep);border-color:var(--deep);color:white;justify-content:center;overflow:hidden;min-height:650px}
+.hero::before{content:"";position:absolute;width:430px;height:430px;border:1px solid #ffffff2e;border-radius:50%;right:-105px;top:-116px;box-shadow:0 0 0 35px #ffffff08,0 0 0 78px #ffffff06;pointer-events:none}
+.hero .topic{color:#9edbd2}
+.hero .lead{color:#dce7f3}
+.hero h1{max-width:950px}
+.hero .course{color:#b4c9dd;font-weight:600;font-size:16px;margin-top:14px}
+.hero-line{width:70px;border:0;border-top:5px solid #58d2c0;margin:3px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.step{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:21px 22px;display:grid;gap:9px;align-content:start}
+.card p,.step p{color:var(--muted);font-size:clamp(16px,1.57vw,22px)}
+.metric{font-family:"Segoe UI",sans-serif;font-size:clamp(36px,5.1vw,72px);line-height:1.02;letter-spacing:-.052em;font-weight:760;color:var(--blue);font-variant-numeric:tabular-nums}
+.runtime{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.step{border-top:4px solid var(--blue)}
+.step:nth-child(3){border-top-color:var(--teal)}
+.step:nth-child(4){border-top-color:var(--rust)}
+.takeaway{border-left:5px solid var(--teal);background:#e7f4f1;padding:12px 16px;border-radius:0 8px 8px 0;color:#123e3a;font-size:clamp(16px,1.6vw,22px);line-height:1.44}
+.source{margin-top:auto;color:var(--muted);font-size:13px;line-height:1.5}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:white;font-size:clamp(13px,1.28vw,19px);font-variant-numeric:tabular-nums}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#e6eef8;color:#223c58}
+td.num,th.num{text-align:right;font-feature-settings:"tnum"}
+tbody tr:nth-child(even){background:#f3f6fc}
+td.best{font-weight:750;color:#006b59;background:#e7f4ef}
+.accent{color:var(--blue)}
+.limits{color:var(--rust)}
+.chart{display:grid;gap:11px;padding:15px 19px;background:var(--white);border:1px solid var(--line);border-radius:12px}
+.chart-row{display:grid;grid-template-columns:90px 1fr 120px;align-items:center;gap:10px}
+.chart-row b,.legend{font-size:15px}
+.tracks{display:grid;gap:4px}
+.track{background:#edf2f9;height:17px;border-radius:4px;overflow:hidden}
+.track > span{display:block;height:100%;background:var(--blue);border-radius:4px}
+.track.fit > span{background:var(--teal)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--blue);margin-right:5px}
+.legend .fit-key{background:var(--teal)}
+.stack{display:grid;gap:12px}
+.agenda{display:grid;gap:10px;margin:0;padding-left:1.3em}
+.small{font-size:15px;color:var(--muted)}
+.controls{position:fixed;z-index:3;display:none;align-items:center;gap:10px;bottom:18px;left:50%;transform:translateX(-50%);
+  padding:7px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 10px 35px #17375525}
+.js .controls{display:flex}
+.controls button{border:1px solid var(--line);background:#f4f7fb;border-radius:7px;padding:8px 12px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.controls button:disabled{opacity:.42;cursor:default}
+.controls output{min-width:53px;text-align:center;font:600 15px "Segoe UI",sans-serif}
+@media(max-width:780px){
+  .deck{padding:10px 10px 88px}.slide{padding:25px;gap:16px;min-height:0}.hero{min-height:570px}
+  .grid.three,.runtime{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  .grid,.grid.three,.runtime{grid-template-columns:1fr}.card{padding:13px 15px}
+  .controls{gap:5px;bottom:10px}.controls button{padding:7px 9px}
+}
+@page{size:13.333in 7.5in;margin:0}
+@media print{
+  :root,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .deck{max-width:none;padding:0}
+  .controls,.js .controls{display:none}
+  .slide,.js .slide[hidden]{display:flex;box-sizing:border-box;width:13.333in;height:7.5in;min-height:0;
+    margin:0;padding:.45in .62in;border:0;border-radius:0;box-shadow:none;break-after:page;break-inside:avoid;gap:19px;overflow:hidden}
+  .slide:last-of-type{break-after:auto}.hero{justify-content:center}.hero::before{right:0}
+  .table-wrap{overflow:visible}.grid{gap:13px}
+}
+</style>
+</head>
+<body>
+<main class="deck" aria-label="Agent-HPO 课堂汇报">
+  <section class="slide hero" id="opening" aria-labelledby="title">
+    <p class="topic">大数据分布式计算 · W14-A</p>
+    <h1 id="title">从工具调用<br>到可靠执行</h1>
+    <hr class="hero-line">
+    <p class="lead">用机器学习调参检验 ReAct、MCP 与分布式 Tool Runtime。</p>
+    <p class="course">Agent-HPO 课程项目组</p>
+  </section>
+
+  <section class="slide" id="question" aria-labelledby="question-title">
+    <header><p class="topic">研究问题</p><h2 id="question-title">远端工具超时后，训练到底提交了没有？</h2></header>
+    <div class="grid three">
+      <article class="card"><h3>调用前</h3><p>服务在哪里？有哪些工具？参数类型和调用权限如何检查？</p></article>
+      <article class="card"><h3>调用中</h3><p>超过等待时限时，服务端可能已经写入。重试需要跟踪原请求的状态。</p></article>
+      <article class="card"><h3>调用后</h3><p>Worker 退出后，谁接着执行？如何核对 Trial 是否重复或超出预算？</p></article>
+    </div>
+    <p class="takeaway">用方案契约、审批事务、Trial 状态和独立评分核验各阶段结果。</p>
+    <p class="source">课程主题为 Agent Loop、ReAct、MCP 与 Tool Runtime。</p>
+  </section>
+
+  <section class="slide" id="architecture" aria-labelledby="architecture-title">
+    <header><p class="topic">系统设计</p><h2 id="architecture-title">Agent 读工具，审批后才启动训练</h2></header>
+    <div class="runtime">
+      <article class="step"><h3>ReAct 规划</h3><p>查数据和模型。按请求约束形成方案。</p></article>
+      <article class="step"><h3>MCP 工具</h3><p>配置定位服务。握手后发现工具及 JSON Schema。</p></article>
+      <article class="step"><h3>审批事务</h3><p>鉴权。校验版本、哈希和幂等键，提交 Run。</p></article>
+      <article class="step"><h3>异步 Worker</h3><p>领取共享预算中的 Trial，拟合并回传结果。</p></article>
+    </div>
+    <div class="grid">
+      <article class="card"><h3>客户端与服务端双重校验</h3><p>格式错误可以在 RPC 前拦截。业务限制仍由服务端校验。</p></article>
+      <article class="card"><h3>应用与 Optuna 分别记账</h3><p>核对编号、终态和分值。失败的 Trial 也占用预算。</p></article>
+    </div>
+    <p class="source"><a href="../agent-mcp.md">Agent 与 MCP 实现</a> · <a href="../tool-runtime.md">Tool Runtime 与错误语义</a></p>
+  </section>
+
+  <section class="slide" id="tool" aria-labelledby="tool-title">
+    <header><p class="topic">协议与规划实验</p><h2 id="tool-title">工具协议有毫秒开销，结构化错误能指导补查</h2></header>
+    <div class="grid">
+      <div class="table-wrap">
+        <table aria-label="模型目录热调用中位数"><thead><tr><th>调用模型目录</th><th class="num">P50</th></tr></thead><tbody>
+          <tr><td>Python 直调</td><td class="num">1.437 ms</td></tr>
+          <tr><td>MCP stdio</td><td class="num">5.105 ms</td></tr>
+          <tr><td>MCP 回环 HTTP</td><td class="num">6.888 ms</td></tr>
+        </tbody></table>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Bank Marketing 四组规划通过数"><thead><tr><th>规划组</th><th class="num">通过</th></tr></thead><tbody>
+          <tr><td>A · 直调</td><td class="num">67 / 72</td></tr>
+          <tr><td>B · MCP SDK</td><td class="num">68 / 72</td></tr>
+          <tr><td>C · 加客户端预校验</td><td class="num">68 / 72</td></tr>
+          <tr><td>D · 加结构化反馈</td><td class="num best">72 / 72</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <p class="takeaway">D 组按错误说明补查模型目录。修复目录覆盖后，四组相关题复测 8/8 通过。</p>
+    <p class="source">热调用对照共 1,200 次，业务结果一致。规划共 288 次，使用同一 LLM。<a href="../course-experiments.md">实验记录 §11</a></p>
+  </section>
+
+  <section class="slide" id="recovery" aria-labelledby="recovery-title">
+    <header><p class="topic">鉴权、超时与恢复</p><h2 id="recovery-title">响应丢了，审批效果仍只发生一次</h2></header>
+    <div class="runtime">
+      <article class="step"><h3>提交 K</h3><p>确认方案、版本和指纹。</p></article>
+      <article class="step"><h3>写入 R</h3><p>审批与 Run 一起提交。</p></article>
+      <article class="step"><h3>代理丢响应</h3><p>调用方读超时。</p></article>
+      <article class="step"><h3>同键重试</h3><p>返回同一个 Run R。</p></article>
+    </div>
+    <div class="grid three">
+      <article class="card"><span class="metric">1</span><h3>个 Run</h3><p>另一个方案复用 K 返回 409。</p></article>
+      <article class="card"><span class="metric">2.594 s</span><h3>Worker 退出恢复</h3><p>完成计数再次增长的中位时间，三次重复。</p></article>
+      <article class="card"><span class="metric">89 / 90</span><h3>SSH 断连后完成</h3><p>一个 Trial 失败，剩余工作继续执行。</p></article>
+    </div>
+    <p class="source">无操作凭据返回 401，只读凭据发起写操作返回 403。<a href="../course-experiments.md">实验记录 §2–3、§9、§12</a></p>
+  </section>
+
+  <section class="slide" id="workers" aria-labelledby="workers-title">
+    <header><p class="topic">云端扩展性</p><h2 id="workers-title">八 Worker 缩短窗口，四 Worker 最快交付</h2><p class="lead">Bank Marketing · 8 vCPU · 16 个固定 Trial · 每档 3 次</p></header>
+    <div class="chart" role="group" aria-label="Bank Marketing 云端全流程和 Trial 窗口，单位秒">
+      <div class="legend"><span><i></i>全流程</span><span><i class="fit-key"></i>Trial 窗口</span><span>数值按中位耗时标注（秒）</span></div>
+      <div class="chart-row"><b>1 Worker</b><div class="tracks"><div class="track"><span style="width:100%"></span></div><div class="track fit"><span style="width:58.68%"></span></div></div><b>84.37 / 49.51</b></div>
+      <div class="chart-row"><b>2 Worker</b><div class="tracks"><div class="track"><span style="width:81.89%"></span></div><div class="track fit"><span style="width:29.01%"></span></div></div><b>69.09 / 24.47</b></div>
+      <div class="chart-row"><b>4 Worker</b><div class="tracks"><div class="track"><span style="width:73.11%"></span></div><div class="track fit"><span style="width:15.11%"></span></div></div><b>61.69 / 12.75</b></div>
+      <div class="chart-row"><b>8 Worker</b><div class="tracks"><div class="track"><span style="width:79.42%"></span></div><div class="track fit"><span style="width:9.38%"></span></div></div><b>67.00 / 7.92</b></div>
+    </div>
+    <p class="takeaway">窗口加速最高 6.25×。全流程加速最高 1.37×，还受启动、准备和最终重训影响。</p>
+    <p class="source"><a href="../evidence/bank-matpool-2155530-repeats-20261204.json">Bank Marketing 三轮记录</a></p>
+  </section>
+
+  <section class="slide" id="supplement-scaling" aria-labelledby="supplement-title">
+    <header><p class="topic">第二种固定负载</p><h2 id="supplement-title">在更宽的 Santander 表上核对并发</h2></header>
+    <p class="lead">同一台 8 vCPU 实例。每次固定 8 个 XGBoost Trial、单线程、关闭早停，轮换 1/2/4/8 Worker。</p>
+    <!-- SCALING:BEGIN -->
+    <div class="table-wrap"><table aria-label="Santander 满意度前两块中位数">
+      <thead><tr><th>Worker</th><th class="num">实际拟合窗口（秒）</th><th class="num">全流程（秒）</th><th class="num">Trial/秒</th><th class="num">峰值并发</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="num">118.41</td><td class="num">305.13</td><td class="num">0.0263</td><td class="num">1</td></tr>
+        <tr><td>2</td><td class="num">60.95</td><td class="num">253.56</td><td class="num">0.0316</td><td class="num">2</td></tr>
+        <tr><td>4</td><td class="num">31.27</td><td class="num">229.21</td><td class="num">0.0349</td><td class="num">4</td></tr>
+        <tr><td>8</td><td class="num best">15.97</td><td class="num best">212.07</td><td class="num">0.0377</td><td class="num">8</td></tr>
+      </tbody>
+    </table></div>
+    <p class="takeaway">前两个完整块的 64 个试验全部成功、双账本一致。八 Worker 实际拟合窗口加速 7.41×，全流程加速 1.44×。</p>
+    <!-- SCALING:END -->
+    <p class="source"><a href="../evidence/cloud-scaling-satisfaction-20261205-r2/">逐轮配置、远端时间与双账本核对结果</a></p>
+  </section>
+
+  <section class="slide" id="benchmark" aria-labelledby="benchmark-title">
+    <header><p class="topic">多任务 Benchmark</p><h2 id="benchmark-title">五组以同样的 Trial 上限提交预测</h2></header>
+    <div class="grid three">
+      <article class="card"><span class="metric">6</span><h3>正式任务</h3><p>MLAgentBench 房价与 5 项 DSBench。Spaceship Titanic 单独冒烟。</p></article>
+      <article class="card"><span class="metric">80</span><h3>每 Run Trial 上限</h3><p>A–D 与固定 XGBoost Optuna 对照，每任务、每组重复 3 次。</p></article>
+      <article class="card"><span class="metric">90</span><h3>正式 Run</h3><p>固定 LLM 版本和执行种子，关闭 Skill 与早停。</p></article>
+    </div>
+    <p class="takeaway">训练和验证供 Agent 选模。测试标签单独留给评分端。分数之外，同时统计合规率、有效提交率、耗时、Token 和成功 Trial。</p>
+    <p class="source"><a href="../evidence/benchmark-formal-20261204/protocol.json">正式冻结协议</a> · <a href="../evidence/benchmark-data-prepared-20261204.json">数据指纹与划分</a></p>
+  </section>
+
+  <section class="slide" id="scores" aria-labelledby="scores-title">
+    <header><p class="topic">外部任务结果</p><h2 id="scores-title">模型选择收益随任务变化</h2><p class="lead">有效提交的官方分数中位数，只在同一行比较。</p></header>
+    <div class="table-wrap"><table aria-label="六任务分数中位数">
+      <thead><tr><th>任务</th><th>指标</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">D</th><th class="num">固定 Optuna</th></tr></thead>
+      <tbody id="score-rows">
+        <tr><td>House-price</td><td>MAE ↓</td><td class="num">17685</td><td class="num">17415</td><td class="num">18308</td><td class="num">17585</td><td class="num best">17216</td></tr>
+        <tr><td>Playground S4E2</td><td>Accuracy ↑</td><td class="num best">.90607</td><td class="num">.90487</td><td class="num best">.90607</td><td class="num">.90559</td><td class="num">.90462</td></tr>
+        <tr><td>Playground S4E4</td><td>RMSLE ↓</td><td class="num">.15187</td><td class="num">.15163</td><td class="num best">.15144</td><td class="num best">.15144</td><td class="num">.15201</td></tr>
+        <tr><td>Porto Seguro</td><td>Gini ↑</td><td class="num">.27981</td><td class="num">.28095</td><td class="num best">.28226</td><td class="num">.27639</td><td class="num">.28197</td></tr>
+        <tr><td>Santander 满意度</td><td>AUC ↑</td><td class="num">.84116</td><td class="num">.84160</td><td class="num best">.84200</td><td class="num">.84165</td><td class="num">.84169</td></tr>
+        <tr><td>Santander 交易预测</td><td>AUC ↑</td><td class="num">.88918</td><td class="num best">.89031</td><td class="num">.88904</td><td class="num">.88884</td><td class="num">.88885</td></tr>
+      </tbody>
+    </table></div>
+    <p class="takeaway">房价固定 Optuna 表现最好。S4E4 的 Agent 四组都选择 LightGBM，RMSLE 中位数都更低。</p>
+    <p class="source">留存的 88 份有效预测均在独立重评分中复现原分数。<a href="experiment-summary.md">实验总结与失败记录</a></p>
+  </section>
+
+  <section class="slide" id="outcomes" aria-labelledby="outcomes-title">
+    <header><p class="topic">可用性与任务覆盖</p><h2 id="outcomes-title">有效出分还要看真正完成的 Trial 数</h2></header>
+    <div class="grid">
+      <article class="card"><h3><span id="valid-tally" class="metric">88 / 90</span> 有效提交</h3><p>房价一轮 LLM 连接失败。S4E2 一轮完成 80 次 Trial 后遇到云端收尾错误。两轮继续计入分母。</p></article>
+      <article class="card"><h3><span class="metric">240</span> 次内存准入拒绝</h3><p>集中于 Porto Seguro。保守的类别编码估算占用了失败 Trial 名额，仍可用其他候选交付预测。</p></article>
+      <article class="card"><h3>Wine 聚类</h3><p>12 个 Trial，KMeans，留出集轮廓系数 0.262。</p></article>
+      <article class="card"><h3>Digits 降维</h3><p>12 个 Trial，TruncatedSVD，留出集邻域保真度 0.996。</p></article>
+    </div>
+    <p class="source">聚类和降维是模型注册表工作流补测。<a href="../evidence/benchmark-unsupervised-20261204/summary.json">无监督执行记录</a></p>
+  </section>
+
+  <section class="slide" id="closing" aria-labelledby="closing-title">
+    <header><p class="topic">结论与后续</p><h2 id="closing-title">用协议约束调用，用账本验证执行</h2></header>
+    <ol class="agenda">
+      <li><strong>调用。</strong> Schema 提前拦截错误。结构化反馈告诉 Agent 下一步可以补查什么。</li>
+      <li><strong>副作用。</strong> 鉴权、审批和幂等键约束写入。双账本验证故障后的实际执行。</li>
+      <li><strong>性能。</strong> 同时报完整交付耗时、并行窗口和成功 Trial，才能解释 Worker 与分数。</li>
+    </ol>
+    <p class="takeaway">后续可基于实际类别规模估算内存，加入自适应多模型 Optuna，并测试整实例故障。</p>
+    <p class="source">A 负责接口、审批与统筹实验，B 负责 Agent 与 MCP，C 负责 Worker 与共享 Study，D 负责运行时与故障注入。</p>
+  </section>
+
+  <section class="slide" id="references" aria-labelledby="references-title">
+    <header><p class="topic">参考文献与复现</p><h2 id="references-title">从报告回到实验记录</h2></header>
+    <div class="grid">
+      <article class="card"><h3>方法</h3><p><a href="https://arxiv.org/abs/2210.03629">ReAct · ICLR 2023</a><br><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">MCP 工具规范</a><br><a href="https://arxiv.org/abs/1907.10902">Optuna · KDD 2019</a></p></article>
+      <article class="card"><h3>数据与代码</h3><p><a href="https://proceedings.mlr.press/v235/huang24y.html">MLAgentBench · ICML 2024</a><br><a href="https://arxiv.org/abs/2409.07703">DSBench · ICLR 2025</a><br><a href="https://github.com/Jeremy917-Hui/agent-hpo">Agent-HPO GitHub</a></p></article>
+    </div>
+    <p class="source"><a href="report-zh.pdf">中文报告</a> · <a href="report-en.pdf">English report</a> · <a href="experiment-summary.md">实验总结</a></p>
+  </section>
+</main>
+<nav class="controls" aria-label="幻灯片控制">
+  <button id="prev" type="button" aria-label="上一页">← 上一页</button>
+  <output id="indicator" aria-live="polite"></output>
+  <button id="next" type="button" aria-label="下一页">下一页 →</button>
+  <button id="present" type="button">全屏</button>
+</nav>
+<script>
+document.documentElement.classList.add("js");
+const slides = Array.from(document.querySelectorAll(".slide"));
+const previous = document.querySelector("#prev");
+const next = document.querySelector("#next");
+const indicator = document.querySelector("#indicator");
+const present = document.querySelector("#present");
+let current = 0;
+function show(index) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  for (const [i, slide] of slides.entries()) slide.hidden = i !== current;
+  indicator.value = (current + 1) + " / " + slides.length;
+  previous.disabled = current === 0;
+  next.disabled = current === slides.length - 1;
+  history.replaceState(null, "", "#" + slides[current].id);
+  window.scrollTo({top: 0, behavior: "instant"});
+}
+function showHash() {
+  const index = slides.findIndex(slide => "#" + slide.id === location.hash);
+  show(index < 0 ? 0 : index);
+}
+previous.addEventListener("click", () => show(current - 1));
+next.addEventListener("click", () => show(current + 1));
+window.addEventListener("hashchange", showHash);
+present.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    present.title = "浏览器可用 F11 切换全屏";
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  present.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+});
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("a,button,input,select,textarea")) return;
+  const target = {ArrowRight: current + 1, PageDown: current + 1, " ": current + 1,
+    ArrowLeft: current - 1, PageUp: current - 1, Home: 0, End: slides.length - 1}[event.key];
+  if (target === undefined) return;
+  event.preventDefault();
+  show(target);
+});
+showHash();
+</script>
+</body>
+</html>

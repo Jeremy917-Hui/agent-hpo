@@ -1,0 +1,207 @@
+\documentclass[journal,10pt,a4paper]{IEEEtran}
+\input{paper-style.tex}
+\begin{document}
+\title{From Tool Calls to Reliable Execution\\in a Machine Learning Tuning Agent}
+\author{W14-A Course Project Team}
+\maketitle
+\begin{abstract}
+An agent that invokes a tool across a process boundary must distinguish an invalid request, an unavailable service, and a request whose response was lost after the server committed its effects. We implement \system, a machine learning tuning system that binds ReAct planning, Model Context Protocol (MCP) discovery and validation, explicit approval, and asynchronous optimization. A versioned plan controls the work, and independent workers account for trials in a shared Optuna Study. We evaluate transport costs, error recovery, approval behavior, worker scaling, and six external prediction tasks. In 288 Bank Marketing planning attempts, the group that received structured errors passed 72/72 attempts, versus 67--68/72 for the other variants. A lost approval response was recovered with one Run and eight trials. On the cloud Bank Marketing workload, eight workers reduced the trial window by 6.25$\times$, while four workers achieved the highest end-to-end speedup, 1.37$\times$. The external benchmark produced \FormalValid\ valid scores from \FormalTotal\ scheduled runs. The records show where error feedback improves planning and where admission estimates and finalization limit useful throughput.
+\end{abstract}
+\begin{IEEEkeywords}
+ReAct, Model Context Protocol, idempotency, distributed execution, hyperparameter optimization
+\end{IEEEkeywords}
+
+\section{Introduction}
+A language model can call a model registry with a function name and a few arguments. Across process and machine boundaries, the same call has several possible outcomes. The target service may receive a request that violates its contract. The client may time out while the server finishes the operation. A worker may disappear after claiming a trial, while the remaining processes still have work to do. A generic failure gives the agent little information with which to recover. Automatic retries also risk duplicating operations that write shared state.
+
+Machine learning tuning provides a workload in which these distinctions can be measured. A tuning request produces a plan with a data snapshot, model family, objective, budget, and execution limits. It creates a durable Run and commits trials to a shared ledger before producing an evaluation artifact. We can compare the response with the contract, count database effects after a timeout, distinguish fitting from transport and finalization, and score predictions without exposing held-out targets to the agent.
+
+\system\ implements the workflow from a natural-language request to a scored submission. We use the term \emph{Run} for the approved job and \emph{trial} for one budgeted parameter evaluation. An 80-trial Run may include several model families whose evaluations draw from the same 80 slots. The path supports local processes and authorized remote workers. The evaluation asks whether a plan was valid, whether it produced a submission, and how many fits succeeded. A Run can return a score with fewer successful trials than its nominal budget.
+
+\section{Related Work and Problem Definition}
+ReAct interleaves model decisions with actions and observations \cite{react}. We use that structure to give the planner evidence about the data and available model specifications, with deterministic validation of its choices. MCP defines a common interface for discovering and calling tools and for returning structured content and errors \cite{mcp}. Choosing the service endpoint and enumerating its tools are separate operations. Our deployment locates the configured service entry point and uses the protocol to enumerate its capabilities.
+
+Optuna represents one hyperparameter evaluation as a trial in a Study and provides sampling and storage \cite{optuna}. \system\ uses Optuna for search and maintains an application ledger for run state, worker claims, and audit data. Comparing the ledgers verifies whether the same numbered trials have the same terminal states and objective values.
+
+MLAgentBench and DSBench expose competition-style modeling workflows to language agents \cite{mlagentbench,dsbench}. They provide task descriptions, data, and evaluation rules. We adapt six tasks to a declarative planner with a registered model set and fixed budget. We keep the upstream outer test set and evaluator and record the inner validation split and submission adapter. The scores apply to this adaptation of the task interface and evaluation protocol.
+
+We ask three questions. What are the costs and benefits of protocol transport, preflight validation and structured feedback? Can the system maintain one Run per approved request and respect its work budget through lost responses and execution faults? Where does worker parallelism improve useful throughput, and how do different planning paths compare under the same global trial budget?
+
+\section{Design and Implementation}
+
+\begin{figure*}[!t]
+\centering
+\flow{1. ReAct planner}{Read data metadata and model specifications. Propose a plan.}
+\(\rightarrow\)
+\flow{2. MCP service}{Advertise tools and schemas. Return results or typed errors.}
+\(\rightarrow\)
+\flow{3. Approval service}{Bind actor, version, plan hash and idempotency key.}
+\(\rightarrow\)
+\flow{4. Workers}{Claim trials from one budget. Persist results for audit.}
+\caption{Control flow in \system. Planning observations return to the model. The approval transaction is the entry point for state-changing execution.}
+\label{fig:flow}
+\end{figure*}
+
+\subsection{Tool discovery and the plan contract}
+The backend starts the stdio MCP service with a workspace and a dataset identifier. The client opens the session, calls \texttt{tools/list}, and uses each input schema to construct the model-facing tool definition. The same catalog drives client preflight validation. The service validates requests before business dispatch, including requests arriving from clients without preflight checks.
+
+The loop appends the result under the original tool-call identifier. The next model turn can use a successful observation or change the next action in response to a typed error. The system limits model rounds, tool calls, and request times. A candidate plan can pass only after the loop observes dataset metadata, discovers each proposed family and reads the corresponding signature. Successful catalog entries accumulate across filtered queries. This matters when the planner inspects classification and regression model lists before proposing a classifier. Keeping only the last response lost legitimate evidence in the original implementation.
+
+The plan contains a data SHA-256 digest, task, target, search specification, metric, budget, seed, and execution constraints. For held-out prediction it adds the registered partition and submission-ID columns. Preparation removes these columns from features and leaves test labels in a scorer-only file. The exporter preserves test-row order and writes IDs and predictions. Ranking measures consume positive-class probabilities. The RMSLE adapter clips negative predictions to zero in validation and export.
+
+\subsection{Authentication, approval, and idempotency}
+The HTTP interface checks reader and operator credentials. Approval checks the actor, plan version, digest, expiration, dataset fingerprint, target, and model signatures. Automatic approval applies only to a small local CPU plan: at most 12 trials, one training thread, a 512 MiB plan limit, a deadline of at most 600 s and the standard search space. Larger or cloud-backed jobs require explicit approval. The audit record stores the requested policy, effective policy and approval method.
+
+The approval transaction associates the plan with one Run. The submission key is scoped to the actor. A replay of the same request returns the stored Run ID. Using the key for another plan returns an idempotency conflict. This preserves the committed approval effect when the response is lost. Model fitting remains a budgeted computation with explicit failure states and can be interrupted after it starts.
+
+The tool runtime enforces per-call deadlines and an overall retry budget. Errors carry a code, a retryability flag and the certainty of the effect. A request with an uncertain write effect first uses the operation identity to reconcile state. If reconciliation is unavailable, a call can end with an unknown outcome. Recoverable read or connection errors use bounded attempts and jittered backoff. Request IDs, attempt timestamps and error codes are kept for audit. Transport, request validation and recovery policy remain independently measurable.
+
+\subsection{Worker distribution and execution evidence}
+One coordinator creates one Optuna Study per Run. It allocates trials from the shared budget across candidate families, and can start several single-threaded workers. Each claimed trial has a durable number and state. If a worker exits, the affected slot is marked failed and the remaining work can be claimed by a replacement without changing the Run. The application ledger records claims and worker IDs. Optuna keeps the study state, search parameters and objective values.
+
+For cloud runs the local coordinator handles scheduling and reports, while authorized SSH workers fit the estimators on an 8-vCPU instance. Each cloud worker verifies its release, reports its process identity, and timestamps fitting. Serial costs include validation and parsing, launching workers, refitting the selected configuration, and exporting the submission. We measure the execution window separately from wall time and estimate peak fitting concurrency from overlapping remote intervals.
+
+The default HTTP upload limit is 1 GiB. SSH frames keep a 96 MiB cap and the data stream can carry multiple frames. The largest formal runs instead used a same-region private cache with an exact input SHA-256 check. Cache pilots recorded preparation process peak RSS. The admission estimate, in contrast, bounds the contemplated model and encoded matrix before fitting. It serves a different purpose from observed instance memory and preparation RSS.
+
+\section{Results and Evaluation}
+\subsection{Experimental environment}
+The client ran Windows on a Ryzen 7 5825U with eight physical cores and 16 logical processors. Both cloud instances provided eight Intel Xeon Platinum 8260L vCPUs and a 40 GiB memory quota. The client used Python 3.11.4, MCP SDK 2.3.0, Optuna 5.1.0 and psycopg 3.3.9. The worker evidence identifies scikit-learn 1.9.1, XGBoost CPU 3.2.0 and LightGBM 4.6.0 on the benchmark release. The external task lanes ran separately on the two cloud instances. Within each task, variants and repetitions executed on the same lane and used four workers.
+
+\subsection{Protocol overhead and planning feedback}
+The transport microbenchmark used the same two read-only operations in all paths. After ten warm-ups, it measured 200 calls per tool and path with rotating order. All 1,200 results matched the direct calls. Table~\ref{tab:transport} reports P50 and P95. Compared with direct calls, stdio added 3.67 ms to the median model-list call and 3.49 ms to the model-signature call. Loopback HTTP added 1.78 and 1.80 ms on top of stdio. In a separate Iris run, five LLM requests took 8.437 s while seven tool calls took 0.141 s. Model round trips dominated the warm transport cost in this workflow.
+
+\begin{table}[!t]
+\caption{Warm tool latency, P50 / P95 in milliseconds}
+\label{tab:transport}\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Path & List models & Get signature\\
+\midrule
+Direct Python & 1.437 / 2.058 & 0.593 / 0.916\\
+MCP stdio & 5.105 / 6.503 & 4.085 / 5.483\\
+MCP loopback HTTP & 6.888 / 9.202 & 5.885 / 8.058\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A calls the Python service and receives generic error feedback. B uses the MCP stdio SDK with generic feedback. C adds client schema checks to B. D retains the checks and returns structured diagnostics to the model. All variants keep server validation. In the Bank Marketing planning experiment, each group ran 24 scenarios three times using the same model version. The cases covered normal planning, constraint clarification, model discovery, and recovery after an injected tool error.
+
+\begin{table}[!t]
+\caption{Bank Marketing planning by tool configuration}
+\label{tab:planning}\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Group & Passed & Discovery & P50 (s) & Mean tokens\\
+\midrule
+A & 67/72 & 15/18 & 7.394 & 24,587\\
+B & 68/72 & 15/18 & 7.427 & 24,424\\
+C & 68/72 & 15/18 & 7.358 & 25,287\\
+D & 72/72 & 18/18 & 7.882 & 24,690\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nine A--C failures arose from the catalog-evidence defect. D used the diagnostic to request an unfiltered catalog and completed those cases. In an Ames Housing replication, A--C each passed 3/4 cases and D passed 4/4. After the accumulation fix, all four paths passed the corresponding two discovery cases in eight retests. This locates the advantage in one recovery path. With easier Iris errors, both feedback formats achieved 12/12 recoveries. Two separate malformed-call probes showed that client validation can reject the request before the RPC. Across the Bank suite the error probes yielded 15 MCP sends for B and nine each for C and D.
+
+\subsection{Side effects and recovery}
+The approval experiment dropped the HTTP response after a successful write. The client timed out, reused the original key, and recovered the same Run. A different plan submitted with that key produced HTTP 409. The result was one Run and eight trials. The access and approval suite exercised missing credentials, a read-only token used for a write, invalid versions and expiration. The first two returned HTTP 401 and 403. The expired and version-mismatched approvals created zero Runs.
+
+We repeated two execution faults three times with four workers and a 16-trial budget. After a worker exit, median time from injection to new progress was 2.594 s with one failed trial per repetition. After a four-second interruption to both PostgreSQL connections, median time to new progress was 21.859 s. The three runs recorded two or three failed trials. All six runs reached completion with no duplicate trial numbers or budget overflow. The database measurement includes reconnect and state reconciliation beyond the interval of the injected outage.
+
+The long-budget Bank cloud run gave 30 slots each to XGBoost, LightGBM and histogram gradient boosting. The healthy run completed 90 trials. When one cloud SSH connection was interrupted, the fault run retained the same Run, marked one trial failed and completed the other 89. Progress resumed in 2.766 s and the replacement worker completed eight trials. Both ledgers matched in number, terminal status and value. These tests cover bounded faults. Complete instance loss and cross-instance takeover require independent measurements.
+
+\subsection{Cloud worker scaling}
+We used Bank Marketing from UCI \cite{uci} after removing call duration, which is unavailable before a call. Sixteen fixed XGBoost evaluations, one training thread per trial, and disabled early stopping supplied the same workload for 1, 2, 4 and 8 workers. The experiment rotated order across three blocks on an 8-vCPU instance. The original trial window spans application trial start to terminal state, including the per-trial worker exchange. Wall time also includes setup and final refit.
+
+\begin{table}[!t]
+\caption{Bank Marketing cloud scaling, three-block medians}
+\label{tab:scaling}\centering
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Workers & Window (s) & Wall (s) & Window speedup & Wall speedup\\
+\midrule
+\ScalingRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Eight workers achieved a 6.25$\times$ shorter trial window. Four workers produced the best median wall time, at 61.685 s compared with 84.371 s at one worker. With eight workers the median wall time increased to 67.004 s while the window shrank. Choosing a worker count depends on whether the performance target is the window or the complete experiment. These observations apply to the stated model, dataset, interface and hardware.
+
+\input{scaling-en.tex}
+
+\subsection{Six-task external prediction benchmark}
+The tasks comprise house-price from MLAgentBench and five modeling tasks from DSBench. House-price uses the benchmark's original-order 80/20 split of labeled Kaggle material. The DSBench tasks use the processed re-split train and test inputs. We retain the outer split and carve a 20\% development validation subset with split seed 2021. Classification uses stratification. Porto Seguro converts the documented sentinel to missing and explicitly treats selected columns as nominal. A separate scorer validates IDs, shape and finite predictions before invoking the upstream function on held-out labels. Spaceship Titanic is an integration pilot outside the six-task comparison.
+
+Every task has A--D and a fixed-family Optuna baseline, with seeds 2021--2023 and 80 total trials per attempt. All planning variants use \texttt{deepseek-v4.1-flash-1017} with Skills disabled. Optuna uses XGBoost for all 80 slots. The agent may divide its budget across several allowed families and also incurs planning time and token costs. This design compares the resulting workflow against allocating the budget to a preselected model. Adaptive model-family selection by Optuna is an additional comparison of interest.
+
+\begin{table}[!ht]
+\caption{Median official score. S. Sat. and S. Trans. denote the two Santander tasks.}
+\label{tab:external}\centering
+\scriptsize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Task & Metric & A & B & C & D & Optuna\\
+\midrule
+\MedianScores
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FormalCompliant\ of \FormalTotal\ attempts produced compliant plans or fixed baseline configurations, and \FormalValid\ produced official scores. An independent replay of the pinned evaluator reproduced all 88 scores from the saved submissions. The first house-price A attempt failed to connect to the model provider. The second S4E2 D attempt completed 80 trials but received an unreadable cloud response during finalization. Both ledgers preserved those trials. The failed Run and missing score remain in the denominator. This separates correct planning, fitting and valid submission as distinct outcomes.
+
+Fixed Optuna had the lowest median house-price MAE. All four agent paths reduced the S4E4 median RMSLE and selected LightGBM in each repeat. C had the best median Porto Seguro Gini and Satisfaction AUC. The observed differences are descriptive given three repetitions on a shared outer test set. The paired seed comparisons, score ranges, token counts, elapsed time and validation checkpoints after 20, 40 and 80 terminal trials are available in the evidence \cite{artifact}.
+
+The ledgers account for \TrialAccounted\ trials with \TrialComplete\ successful completions. Porto Seguro accounts for the failed trials. Of these, 240 were rejected by the dense-encoding memory estimate and four were worker disconnections. The estimate uses a conservative per-column categorical bound. The rejected trials reflect model admission decisions. All Porto Seguro conditions produced scores, but only the three fixed-family Runs completed all 80 trials successfully. Both the allocated budget and the realized number of successful fits matter for interpreting the score comparison.
+
+Two supplementary runs exercised the registry beyond supervised tasks. A 12-trial Wine clustering Run selected KMeans and achieved a held-out silhouette of 0.262. A 12-trial Digits Run selected TruncatedSVD and achieved held-out neighborhood trustworthiness of 0.996. Both used one local worker. These are workflow checks for approval, tuning and results on each task type.
+
+\section{Conclusion and Future Work}
+Protocol-backed tools provide different remedies for malformed arguments, recoverable connection failures, and uncertain writes. Discovery and schema validation guide planning, while approval and idempotency protect the boundary at which training begins. Explicit trial states and independent ledgers make it possible to check that resumed execution stayed within the original budget. Structured feedback exposed a catalog-evidence defect. An implementation change then addressed the cause and passed the targeted retest.
+
+Cloud results support reporting two performance boundaries. The fitting or trial window reflects the part that can run in parallel. End-to-end wall time measures when a user can obtain the result, and includes stages that additional workers do not shorten. For score comparisons, effective successful work also needs to be reported beside the nominal budget. Future work includes a cardinality-aware memory estimator, an adaptive categorical Optuna baseline, and fault injection covering complete instance failure. The retained plans, fingerprints and trial records allow those changes to be evaluated against the original observations.
+
+\section{Team Contribution}
+The repository records four roles. A, the project lead, coordinated shared interfaces, approval and integration, and formal experimental evidence. B implemented ReAct and MCP, including discovery and structured tool contracts. C was assigned worker execution, trial state, shared-study integration and recovery verification. D developed the tool runtime, call evidence, retry policy, and fault injection. The module boundaries and issue assignments are recorded in \texttt{CONTRIBUTING.md}, and the repository history records code contributions.
+
+\input{references.tex}
+\appendices
+\section{Reproducing the Experiment}
+
+\begin{table}[!ht]
+\caption{Frozen input sizes and explicit data partitions}
+\label{tab:partitions}\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Task & Train & Validation & Test & MiB\\
+\midrule
+House-price      & 934     & 234    & 292     & 0.45\\
+S4E2             & 13,284  & 3,322  & 4,152   & 2.69\\
+S4E4             & 57,993  & 14,499 & 18,123  & 5.15\\
+Porto Seguro     & 380,935 & 95,234 & 119,043 & 176.66\\
+S. Satisfaction  & 48,652  & 12,164 & 15,204  & 72.56\\
+S. Transaction   & 128,000 & 32,000 & 40,000  & 289.55\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Acquisition and manifest verification}
+The package's \texttt{docs/evidence} directory indexes the benchmark data and scripts. MLAgentBench code is pinned to \texttt{5d71205}, DSBench scoring code to \texttt{ba78609}, and DSBench data to \texttt{1196d65}. The manifest includes the full revisions, task-specific scorer, byte size, partitions, and input and answer SHA-256 values. In MLAgentBench's house-price task the benchmark holds out the final 292 rows of the Kaggle training data. For DSBench we use its published re-split relative to the originating competition and record those released files' fingerprints. These scores refer to the benchmark split rather than to a live Kaggle leaderboard.
+
+Table~\ref{tab:partitions} includes only the model-facing file. The exact CSV size changes with the null test-label representation and added partition column. Given the same upstream files, the partition and fingerprint can be checked independently of training. To reproduce, acquire the Kaggle archives through an authorized account and download the pinned DSBench releases. Match their SHA-256 fingerprints, run the preparation script with the source layout described in the repository, and check that the model-facing test label is empty in every row. The scorer's reference answer remains in a separate input directory.
+
+\subsection{Execution and observations}
+Use the pinned Python dependencies and two isolated PostgreSQL schemas backed by the application and Optuna databases. In the cloud modes, prepare an authorized profile, sync the training release, and verify cache contents before dispatch. Select a new evidence path. The external benchmark runner records a frozen configuration and a planning record before submission. It writes the Run ID on approval, and preserves the ledger separately from the score. The launcher allows an existing Run to be resumed by ID. It leaves completed outcome files untouched when restarted.
+
+A Run's P50 within a condition is calculated over repetitions with a recorded elapsed time. Planning time comes from request records, and total elapsed time for completed workflows includes planning, queueing, execution, and scoring. For score summaries, the median and range use only valid scores and the denominator of the success rate retains all planned attempts. Cross-condition score differences are paired by the trial seed within each task. Lower MAE and RMSLE indicate improvement. Higher Accuracy, ROC-AUC, and Normalized Gini indicate improvement. The paired comparison records wins, ties and losses without pooling scores across metrics.
+
+The observation exported after the 20th, 40th and 80th terminal trial refers to the best validation objective among successful trials by that point. Failed trials consume a terminal slot. A configuration with no successful trial by a checkpoint has an absent score at that checkpoint. This permits comparisons of what each method delivered by a common budget and also reveals runs with heavy pre-fit rejection.
+
+\subsection{Fault experiment controls}
+Run the approval loss experiment against a test deployment and record whether the write reached the backend before discarding the response. Replay the exact same key and plan, then check the count and identifier of the resulting Run. Test a different plan with the same key to confirm the conflict response. For worker and database faults, collect the last pre-injection completed count and the first subsequent increase. Preserve both failure records and the trial numbering. Each repetition receives a new directory, so a failure during instrumentation can be distinguished from a fault that was successfully injected.
+
+\subsection{Scope of the evidence}
+The repository includes the complete experimental settings, response codes, scoring receipts and run summaries. Per-run data and model source hashes distinguish the benchmark build from earlier versions. The verification suite checks the model registry, MCP agent contract, cloud worker I/O and fault runtime separately from the real cloud runs. Raw competition files and held-out answers can be acquired from their sources with the path and digest in the manifest. Readers can use the official scoring code with an independently generated prediction file to reproduce each metric.
+\end{document}

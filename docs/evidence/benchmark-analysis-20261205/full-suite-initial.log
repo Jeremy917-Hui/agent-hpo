@@ -1,0 +1,48 @@
+................................................F....................... [ 41%]
+........................................................................ [ 83%]
+.............ssssss.s..s....                                             [100%]
+================================== FAILURES ===================================
+_____ test_baseline_artifacts_reload_events_resources_and_reproducibility _____
+
+    def test_baseline_artifacts_reload_events_resources_and_reproducibility():
+        settings = isolated_settings()
+        dataset_id = ingest(settings)
+        first = run_baseline(settings, dataset_id)
+        second = run_baseline(settings, dataset_id)
+        folder = Path(first["output_dir"])
+        assert folder != Path(second["output_dir"]) and first["status"] == "COMPLETED"
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        assert manifest["target_column"] == "target"
+        assert manifest["execution"]["cpu_threads"] == 1
+        assert "scikit-learn" in manifest["environment"]
+        assert (folder / "split_indices.json").read_bytes() == (Path(second["output_dir"]) / "split_indices.json").read_bytes()
+        prepared = get_adapter("sklearn").prepare_data(iris_input(), ExecutionConfig())
+        for left, right in zip(first["results"], second["results"]):
+            assert left["test"]["metrics"] == right["test"]["metrics"]
+            model = joblib.load(folder / left["model_artifact"])  # Only a trusted artifact created by this test.
+            assert len(model.predict(prepared.test.features)) == 30
+            predictions = list(csv.DictReader((folder / left["model_name"] / "predictions.csv").open(encoding="utf-8")))
+            assert len(predictions) == 60
+            test_predictions = [row["prediction"] for row in predictions if row["partition"] == "test"]
+            assert test_predictions == model.predict(prepared.test.features).tolist()
+        metric_rows = list(csv.DictReader((folder / "metrics.csv").open(encoding="utf-8")))
+>       assert len(metric_rows) == 24 and any(row["metric"] == "average_precision" for row in metric_rows)
+E       AssertionError: assert (28 == 24)
+E        +  where 28 = len([{'model_name': 'LogisticRegression', 'partition': 'validation', 'metric': 'accuracy', 'value': '0.9333333333333333', ...ogisticRegression', 'partition': 'validation', 'metric': 'average_precision', 'value': '0.9999999999999999', ...}, ...])
+
+tests\test_03_baseline.py:55: AssertionError
+============================== warnings summary ===============================
+tests/test_02_models.py::test_real_multiclass_training_and_disjoint_deterministic_splits[LGBMClassifier]
+tests/test_02_models.py::test_real_multiclass_training_and_disjoint_deterministic_splits[LGBMClassifier]
+  E:\agent-hpo\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+    warnings.warn(
+
+tests/test_02_models.py::test_boosting_regressors_evaluate_and_reload[lightgbm-LGBMRegressor]
+tests/test_02_models.py::test_boosting_regressors_evaluate_and_reload[lightgbm-LGBMRegressor]
+  E:\agent-hpo\.venv\Lib\site-packages\sklearn\utils\validation.py:2830: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_03_baseline.py::test_baseline_artifacts_reload_events_resources_and_reproducibility
+1 failed, 163 passed, 8 skipped, 4 warnings in 186.46s (0:03:06)
