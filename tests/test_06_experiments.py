@@ -14,9 +14,9 @@ from app.main import create_app
 from test_00_foundation import isolated_settings
 
 
-def plan(client, headers, dataset_id):
+def plan(client, headers, dataset_id, **options):
     response = client.post("/api/experiments/plans", headers=headers, json={
-        "mode": "scripted", "dataset_id": dataset_id, "message": DEMO_MESSAGE,
+        "mode": "scripted", "dataset_id": dataset_id, "message": DEMO_MESSAGE, **options,
     })
     assert response.status_code == 200, response.text
     data = response.json()
@@ -35,7 +35,8 @@ def test_iris_approved_http_run_finishes_once_and_returns_report(monkeypatch):
             assert denied.status_code == 403
             assert client.post("/api/experiments/demo-dataset").status_code == 401
             dataset_id = client.post("/api/experiments/demo-dataset", headers=headers).json()["dataset_id"]
-            response = plan(client, headers, dataset_id)
+            response = plan(client, headers, dataset_id, feature_selection_k=2)
+            assert response["plan"]["run_plan"]["execution"]["feature_selection_k"] == 2
             approval = response["approval"]
             assert client.get("/api/runs").json()["runs"] == []
             with app.state.runs.connect() as db:
@@ -72,6 +73,8 @@ def test_iris_approved_http_run_finishes_once_and_returns_report(monkeypatch):
             report = client.get(f"/api/runs/{run_id}/report").json()
             assert report["summary"]["finished_trials"] == 8
             assert report["summary"]["optimized_test_score"] is not None
+            selection = report["summary"]["feature_selection"]
+            assert selection["input_count"] == 4 and len(selection["features"]) == 2
             assert report["analysis"] is None
             calls = []
 

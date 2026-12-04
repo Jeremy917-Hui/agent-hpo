@@ -17,8 +17,8 @@ class Settings:
     log_dir: Path
     min_free_disk_gib: float = 2
     max_upload_mb: int = 20
-    max_dataset_rows: int = 100_000
-    max_dataset_columns: int = 256
+    max_dataset_rows: int | None = None
+    max_dataset_columns: int | None = None
     operator_token: str = field(default="", repr=False)
     viewer_token: str = field(default="", repr=False)
     mlflow_tracking_uri: str = ""
@@ -44,8 +44,8 @@ class Settings:
             log_dir=path("LOG_DIR", "logs"),
             min_free_disk_gib=float(values.get("MIN_FREE_DISK_GIB", 2)),
             max_upload_mb=int(values.get("MAX_UPLOAD_MB", 20)),
-            max_dataset_rows=int(values.get("MAX_DATASET_ROWS", 100_000)),
-            max_dataset_columns=int(values.get("MAX_DATASET_COLUMNS", 256)),
+            max_dataset_rows=int(values["MAX_DATASET_ROWS"]) if values.get("MAX_DATASET_ROWS") else None,
+            max_dataset_columns=int(values["MAX_DATASET_COLUMNS"]) if values.get("MAX_DATASET_COLUMNS") else None,
             operator_token=values.get("HPO_OPERATOR_TOKEN") or "",
             viewer_token=values.get("HPO_VIEWER_TOKEN") or "",
             mlflow_tracking_uri=values.get("HPO_MLFLOW_TRACKING_URI") or "",
@@ -57,9 +57,8 @@ class Settings:
             optuna_storage_url=values.get("HPO_OPTUNA_STORAGE_URL") or "",
             worker_count=int(values.get("HPO_LOCAL_WORKERS") or 1),
         )
-        if settings.min_free_disk_gib < 0 or min(
-            settings.max_upload_mb, settings.max_dataset_rows, settings.max_dataset_columns
-        ) <= 0:
+        limits = (settings.max_upload_mb, settings.max_dataset_rows, settings.max_dataset_columns)
+        if settings.min_free_disk_gib < 0 or any(limit is not None and limit <= 0 for limit in limits):
             raise ValueError("Resource limits must be positive; disk reserve may be zero")
         if not 1 <= settings.worker_count <= 8:
             raise ValueError("HPO_LOCAL_WORKERS must be between 1 and 8")

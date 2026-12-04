@@ -88,8 +88,12 @@ class IterationStore(RunStore):
                 baseline = next((item["value"] for item in scores if item["is_baseline"]), None)
                 summary = {"model": name, "best_validation": leading["value"] if leading else None,
                            "baseline_validation": baseline, "completed_trials": len(scores)}
-                if leading and row["number"] >= newest - 1:
-                    summary["best_parameters"] = leading["parameters"]
+                if row["number"] >= newest - 1:
+                    if leading:
+                        summary["best_parameters"] = leading["parameters"]
+                    if name in plan.search_space_overrides:
+                        summary["search_space_overrides"] = {key: bounds.model_dump(mode="json")
+                                                              for key, bounds in plan.search_space_overrides[name].items()}
                 models.append(summary)
             error_codes = Counter(item["error"]["code"][:80] for item in trials if item.get("error"))
             if row["error_json"]:
@@ -101,6 +105,7 @@ class IterationStore(RunStore):
             for history in histories:
                 for model in history["models"]:
                     model.pop("best_parameters", None)
+                    model.pop("search_space_overrides", None)
         return ExperimentRound(series_id=link.series_id, number=link.number + 1, limit=link.limit,
                                parent_run_id=parent_run_id), feedback
 
@@ -159,8 +164,11 @@ def new_series(limit):
 
 
 def evaluate_final_model(store, run_id, result):
+    from contextlib import ExitStack
+
     from app.baseline import load_dataset
-    from app.models.registry import get_adapter, get_model_spec, spec_snapshot_matches
+    from app.cloud_worker import CloudAdapter, part_indices
+    from app.models.registry import get_adapter, spec_snapshot_matches
 
     run = store.get(run_id)
     plan = RunPlan.model_validate(run["plan"])
@@ -172,14 +180,20 @@ def evaluate_final_model(store, run_id, result):
         raise ModelError("DATASET_CHANGED", "当前数据与冻结方案不一致。", status_code=409)
     adapter = get_adapter(plan.model_specs[name]["framework"])
     prepared = adapter.prepare_data(data, plan.execution)
-    splits = {key: list(getattr(prepared, key).row_indices) for key in ("train", "validation", "test")}
+    splits = part_indices(prepared)
     if json.loads((store.folder(run_id) / "split_indices.json").read_text(encoding="utf-8")) != splits:
         raise ModelError("SPLIT_CHANGED", "历史训练与当前数据划分不一致。", status_code=409)
-    spec = get_model_spec(name)
+    spec = plan.search_spec(name)
     params = result["evaluations"]["optimized"]["parameters"]
-    model = adapter.create_model(spec, params, prepared.schema, plan.execution)
-    adapter.train(model, prepared.train, plan.execution, lambda *_: None)
-    evaluation = asdict(adapter.evaluate(model, prepared.test, spec.supported_metrics))
+    with ExitStack() as services:
+        cloud_worker = None
+        if plan.cloud_target is not None:
+            adapter = services.enter_context(CloudAdapter(store.settings, plan, prepared))
+            cloud_worker = adapter.prepare(data)
+        model = adapter.create_model(spec, params, prepared.schema, plan.execution)
+        adapter.train(model, prepared.train, plan.execution, lambda *_: None)
+        evaluation = asdict(adapter.evaluate(model, prepared.test, spec.supported_metrics))
     evaluation.pop("predictions")
     return {"run_id": run_id, "round": plan.iteration.number, "model": name,
-            "metric": plan.metric, "score": evaluation["metrics"][plan.metric], "evaluation": evaluation}
+            "metric": plan.metric, "score": evaluation["metrics"][plan.metric], "evaluation": evaluation,
+            **({"cloud_worker": cloud_worker} if cloud_worker else {})}

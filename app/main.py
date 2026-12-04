@@ -136,7 +136,9 @@ def create_app(settings: Settings | None = None):
 
     @app.get("/")
     def dashboard(request: Request):
-        return templates.TemplateResponse(request=request, name="dashboard.html", context={"max_upload_mb": settings.max_upload_mb, "max_dataset_rows": settings.max_dataset_rows})
+        return templates.TemplateResponse(request=request, name="dashboard.html", context={
+            "max_upload_mb": settings.max_upload_mb, "max_dataset_rows": settings.max_dataset_rows,
+            "max_dataset_columns": settings.max_dataset_columns})
 
     @app.get("/docs", include_in_schema=False)
     def docs(request: Request):

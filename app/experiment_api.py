@@ -18,10 +18,11 @@ from app.agent.qwen import QwenClient
 from app.agent.react import run_agent
 from app.agent.skills import SKILLS
 from app.classification import require_task_target
+from app.cloud_worker import cloud_trial_workers, load_cloud_profile, validate_cloud_capacity
 from app.iterations import experiment_constraints, new_series
 from app.orchestrator import AUTO_MAX_TRIALS
 from app.models.base import FrozenConfig, ModelError, TaskType
-from app.runs import MAX_EXPERIMENT_ROUNDS
+from app.runs import MAX_CLOUD_WORKERS, MAX_EXPERIMENT_ROUNDS
 from app.worker import ensure_worker
 
 router = APIRouter(prefix="/api/experiments", tags=["experiments"])
@@ -66,6 +67,9 @@ class PlanningInput(AgentRequest):
     skills_enabled: StrictBool = False
     iteration_limit: StrictInt | None = Field(default=None, ge=2, le=MAX_EXPERIMENT_ROUNDS)
     parent_run_id: str | None = Field(default=None, max_length=128)
+    execution_location: Literal["local", "cloud"] = "local"
+    cloud_workers: StrictInt = Field(default=1, ge=1, le=MAX_CLOUD_WORKERS)
+    feature_selection_k: StrictInt | None = Field(default=None, ge=1)
 
 
 class Approval(FrozenConfig):
@@ -78,9 +82,17 @@ class Approval(FrozenConfig):
 def capabilities(request: Request):
     model = AgentSettings.load()
     settings = request.app.state.settings
+    try:
+        cloud = load_cloud_profile(settings)
+    except ModelError:
+        cloud = None
     return {"qwen_configured": bool(model.api_key.strip()), "llm_model": model.model, "scripted_demo": True,
             "skills": list(SKILLS), "automatic_max_trials": AUTO_MAX_TRIALS,
-            "tracking_enabled": bool(settings.mlflow_tracking_uri), "matpool_enabled": settings.matpool_enabled}
+            "planning_model_call_limit": model.max_rounds,
+            "tracking_enabled": bool(settings.mlflow_tracking_uri), "matpool_enabled": settings.matpool_enabled,
+            "cloud_target": cloud.target.model_dump() if cloud else None,
+            "cloud_worker_limit": cloud.worker_limit if cloud and settings.app_database_url else 1,
+            "cloud_memory_mib": cloud.memory_mib if cloud else None}
 
 
 @router.get("/runtime")
@@ -89,8 +101,10 @@ def runtime(request: Request):
     settings = request.app.state.settings
     worker = store.active_worker()
     fields = ("worker_id", "state", "started_at", "updated_at")
+    trials = store.trial_workers() if settings.app_database_url else []
+    cloud_workers = {key for run_id in {row["run_id"] for row in trials} for key in cloud_trial_workers(store, run_id)}
     return {"storage": "PostgreSQL" if settings.app_database_url else "SQLite", "worker_limit": settings.worker_count,
-            "trial_workers": store.trial_workers() if settings.app_database_url else [],
+            "trial_workers": [{**row, "location": "cloud" if row["worker_id"] in cloud_workers else "local"} for row in trials],
             "active_worker": {key: worker[key] for key in fields} if worker else None}
 
 
@@ -98,6 +112,15 @@ def runtime(request: Request):
 async def create_plan(request: Request, data: PlanningInput, actor: Operator):
     store = request.app.state.runs
     settings = request.app.state.settings
+    cloud = None
+    if data.cloud_workers > 1 and (data.execution_location != "cloud" or not settings.app_database_url):
+        raise ModelError("CLOUD_PARALLEL_REQUIRES_POSTGRES", "云端多 Worker 需要选择矩池云实例和 PostgreSQL。")
+    if data.execution_location == "cloud":
+        cloud = load_cloud_profile(settings)
+        if cloud is None:
+            raise ModelError("CLOUD_WORKER_NOT_CONFIGURED", "当前没有配置矩池云 Worker。", status_code=503)
+        if data.cloud_workers > cloud.worker_limit:
+            raise ModelError("CLOUD_CPU_CAPACITY", f"当前云机最多接受 {cloud.worker_limit} 个单线程 Worker。")
     dataset = await run_in_threadpool(request.app.state.datasets.detail, data.dataset_id)
     task = TaskType.CLASSIFICATION if data.mode == "scripted" else data.task_type
     link, feedback = None, None
@@ -114,6 +137,8 @@ async def create_plan(request: Request, data: PlanningInput, actor: Operator):
         task = TaskType(constraints["task_type"])
     elif data.iteration_limit is not None:
         link = new_series(data.iteration_limit)
+    if data.feature_selection_k is not None and task not in {None, TaskType.CLASSIFICATION, TaskType.REGRESSION}:
+        raise ModelError("FEATURE_SELECTION_REQUIRES_TARGET", "按目标列选择特征适用于分类和回归。")
     require_task_target(dataset, task)
     agent_request = AgentRequest(dataset_id=data.dataset_id, message=data.message, task_type=task)
     skills_enabled = data.skills_enabled and data.mode == "qwen"
@@ -141,8 +166,16 @@ async def create_plan(request: Request, data: PlanningInput, actor: Operator):
         pending = result.plan
         if feedback and experiment_constraints(pending.run_plan) != feedback["constraints"]:
             raise ModelError("ROUND_COMPARISON_MISMATCH", "下一轮需沿用可比较的验证条件。")
-        if link:
-            plan = pending.run_plan.model_copy(update={"iteration": link})
+        execution = pending.run_plan.execution
+        if "feature_selection_k" in data.model_fields_set:
+            execution = execution.model_copy(update={"feature_selection_k": data.feature_selection_k})
+        if execution.feature_selection_k is not None and pending.run_plan.task_type not in {TaskType.CLASSIFICATION, TaskType.REGRESSION}:
+            raise ModelError("FEATURE_SELECTION_REQUIRES_TARGET", "按目标列选择特征适用于分类和回归。")
+        if link or cloud or execution != pending.run_plan.execution:
+            plan = pending.run_plan.model_copy(update={"iteration": link, "cloud_target": cloud.target if cloud else None,
+                                                      "cloud_workers": data.cloud_workers, "execution": execution})
+            if cloud:
+                validate_cloud_capacity(plan, cloud.cpu_slots, cloud.memory_mib)
             pending = pending.model_copy(update={"run_plan": plan, "plan_hash": plan_hash(plan)})
             response["plan"] = pending.model_dump(mode="json")
         policy = "manual" if feedback else data.approval_policy

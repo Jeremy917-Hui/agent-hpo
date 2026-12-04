@@ -6,7 +6,7 @@ Windows Local Mode。采用 Python、FastAPI、原生 Dashboard、可配置的�
 
 **课程选题 W14-A** 研究 Agent 跨进程调用工具时，如何发现接口、校验参数、验证身份和权限，并在响应超时后安全重试。机器学习调参提供一个会创建后台任务的真实场景。
 
-**当前进度（2026-12-03）** 本地可完成 CSV 检查、商用模型规划、MCP 调用、审批、多 Worker 调参和报告。Dashboard 支持从验证结果继续规划最多 10 轮，锁定最终配置后进行独立测试。正式性能对照数据见课程实验的后续交付。可下载 [HTML 项目演示](docs/project-tour.html) 后用浏览器打开。
+**当前进度（2026-12-04）** Dashboard 自动识别 CSV 分隔符。已实现商用模型规划、MCP 调用、审批、多 Worker 调参和报告。Dashboard 支持从验证结果继续规划最多 10 轮，锁定最终配置后进行独立测试。实验记录与复现命令见 [课程对照实验](docs/course-experiments.md)。可下载 [HTML 项目演示](docs/project-tour.html) 后用浏览器打开。
 
 **当前执行基础** 本机使用 PostgreSQL 的 App 数据库和独立 Optuna 数据库。单个 Run 使用一个 Study 与全局 Trial 预算，多个本地 Trial Worker 并发领取。CSV、模型文件和报告仍保存在本机。启动、迁移和验收见 [PostgreSQL 与多 Worker](docs/postgresql.md)。
 
@@ -46,6 +46,8 @@ mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///E:/agen
 
 需要验证已租实例的 SSH 时，在「矩池云算力 → 已租实例的 SSH 连接」选择运行中的实例。该入口经操作令牌授权，使用客户端开放的终端工具完成认证和会话清理。实例密码仍由矩池云客户端保管。具体步骤见[矩池云实例的 SSH 验证](docs/postgresql.md#矩池云实例的-ssh-验证)。
 
+已配置矩池云 Worker 后，可在 Dashboard 生成方案前选择「训练位置」。实验仍在本机审批和记录，所选云机负责训练和评估。首次部署和 Iris 实测见[本地 Dashboard 与矩池云 Worker](docs/postgresql.md#本地-dashboard-与矩池云-worker)。
+
 ## 环境与启动
 
 Python 3.11.4，虚拟环境位于 `E:\agent-hpo\.venv`。现有 Python 无需重装。Node.js、Docker、PostgreSQL 不是 M0/M1 的运行条件。
@@ -69,6 +71,12 @@ $env:PIP_CACHE_DIR='E:\agent-hpo\.cache\pip'
 ```
 
 重建环境用 `python -m venv E:\agent-hpo\.venv`，仅在该目录尚不存在时执行。`requirements.txt` 固定直接依赖，`requirements.lock.txt` 保留原 M0–M3 版本并追加 M4 依赖；精确复现可安装 lock 文件。不要覆盖已有环境。测试产物默认保存在 `tmp/tests/`，可用 `AGENT_HPO_TEST_ROOT` 指定外部目录，不会自动删除。
+
+安装可选的 CPU 模型依赖后，注册表新增 XGBoost 和 LightGBM 的分类与回归估计器。已有的 scikit-learn 模型可继续独立运行。安装后重启 Dashboard 后端与 Worker。云端使用 `scripts/11_prepare_matpool_worker.py` 同步并检查训练依赖版本。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-boosting.txt
+```
 
 当前电脑的旧版 pip 通过既有代理访问 PyPI 时出现 TLS 中断，直连又出现下载超时。首次安装已通过官方 HTTPS 下载并核对 PyPI SHA256 后缓存 wheel，由 pip 离线校验依赖关系；没有关闭证书校验或修改全局代理。如在线安装受阻，当前机器可直接复用缓存：
 
@@ -99,9 +107,10 @@ $env:PIP_CACHE_DIR='E:\agent-hpo\.cache\pip'
 3. 选择 `target` 并保存；刷新或重启后选择仍保留。聚类、降维可以清空目标列。
 4. 展开“数值摘要与文件信息”查看均值、样本标准差、范围、SHA256 和目标列分布。
 
-默认限制 20 MiB、100000 行、256 列、单字段 1 MiB；列名需非空且唯一、最长 256 字符。支持逗号分隔的 UTF-8（可带 BOM）及 GB18030；不自动猜测分隔符。数据类型是检查阶段的启发式推断，训练时仍需根据任务验证 schema。空白、NA、N/A、NaN、null、none（忽略大小写及两端空白）作为缺失值；数值统计跳过缺失值，非有限数字视为文本。唯一值计数超过 1024 时仅报告下界，避免占用过多内存。原始字节完全保留，预览单元格截取前 500 字符。重复行按原始解析单元格值的 SHA256 比较，非缺失值语义归一化后的去重。
+上传大小默认最多 20 MiB。可选的行数和列数限制通过 `MAX_DATASET_ROWS` 和 `MAX_DATASET_COLUMNS` 配置。支持 UTF-8、GB18030、带 BOM 的 UTF-16/32。Dashboard 自动识别逗号、分号、制表符和竖线，API 保留显式指定分隔符的参数。原始字节和解析格式随数据集保存，预览、目标列统计和训练共用该格式，跳过空白行并保留引号中的换行。CSV 需要非空、唯一且最长 256 字符的列名，字段数和表头不一致时报告出错的行。空白、NA、N/A、NaN、null、none（忽略大小写及两端空白）作为缺失值。唯一值计数超过 1024 时仅报告下界，预览单元格截取前 500 字符。重复行按原始解析单元格值的 SHA256 比较。
 
 每份数据保存到 `data/datasets/<dataset_id>/original.csv` 和 `metadata.json`。JSON 是上传时快照；可修改的目标列以 `data/db/app.db` 为准，API 查询合并二者。目标列唯一值不超过 50 时扫描并返回前 20 个类别计数，较多时仅返回已有数值摘要。数据集列表显示最近 100 条。
+
 
 上传采用原始 CSV 请求体，不使用 multipart，避免额外解析依赖；Dashboard 已处理该格式：
 
@@ -127,6 +136,8 @@ Dashboard、MCP 和 Worker 共用 `app/models/registry.py` 的白名单。已保
 | 降维 | PCA、TruncatedSVD、NMF、KernelPCA | 邻域保持度、重建误差；PCA、TruncatedSVD 另提供解释方差比例 |
 
 分类与回归先在数据页保存目标列。预测 PM2.5 等连续数值时，在 Dashboard 选择「回归」，可以用 RMSE 最小化。目标含零或接近零时 MAPE 返回不可用。聚类和降维允许无目标列。已保存的标签从特征中排除，聚类可用于外部评价。聚类比较在训练分区拟合预处理，再让各模型使用同一无标签评价分区独立聚类，DBSCAN 内部指标排除噪声。降维只在训练分区拟合投影，再在验证或测试分区计算指标。选择 NMF 时，数值特征须非负。
+
+分类和回归可在 Dashboard 设置「最多保留的特征数」。`SelectKBest` 在填补、标准化和编码后，使用训练分区的目标值打分。分类使用 `f_classif`，回归按 `r_regression` 得到的 Pearson 相关系数绝对值排序。设置随审批方案保存，结果会记录实际保留的编码后特征。
 
 SVC 使用二分类决策分数或多分类 One-vs-Rest 分数计算排序指标。线性核的 `gamma` 不参与采样。计算量较高的模型会显示全数据行数上限。Worker 继续走统一适配器，全部使用 CPU；PyTorch 保留扩展接口。
 
@@ -205,7 +216,9 @@ cd E:\agent-hpo
 
 可选参数：`--target`、`--models LogisticRegression RandomForestClassifier`、`--metric accuracy|precision_macro|recall_macro|f1_macro|roc_auc`、`--seed 2021`、`--timeout 600`、`--fixed-params-json`。固定参数的 JSON 结构与 M2 参数映射相同。模型/参数/指标/资源及目标列在提交时验证；冻结数据 SHA256、模型定义和执行配置。M3 仅支持分类和 maximize 指标，不宣称已支持其他任务。
 
-默认 Trial 预算 10，当前限 1–200，且至少每个选定模型一次。每个模型的项目默认配置（叠加显式固定参数）先作为 baseline Trial 入队，**包含在总 Trial 预算内**。后续 Trial 选择模型及模型自己的参数空间，使用名字前缀避免不同模型参数冲突。TPE 启动阶段为 `min(5,max(模型数,总预算//3))`，小预算也能进入自适应搜索；此设置在 Study 和结果中记录。
+未指定搜索预算时，每个模型最多运行 100 个 Trial。可以单独降低每模型上限，或指定较小的整场总预算（四模型最多 400 次）。每个模型的初始 baseline 包含在预算内。后续优先为已分配 Trial 较少的可用模型调参，参数名带模型前缀，由 Optuna 从各自的参数空间采样。TPE 启动配置保存在 Study 和结果中。
+
+默认每个模型连续 10 个有效验证 Trial 没有刷新该模型最佳分数，就停止领取该模型的新 Trial，已开始的 Trial 正常收尾。失败、剪枝仍占用预算，只有成功获得有限验证分数才计入早停。分类高分优先，误差类指标低分优先。Run 会保留最佳结果并记录提前结束原因。需要固定工作量的对照实验可以从 CLI 传 `--no-early-stopping`；内置 Iris 演示的总预算仍为 8。
 
 每个 Trial 创建独立 Pipeline，只 fit 训练分区并评价验证分区。Objective 接口不接收测试分区。搜索结束并根据验证指标选定模型/参数后，分别重新训练该模型的默认配置与最优配置，才评价测试集。这额外的两次最终训练不计为搜索 Trial，事件中标记 `final_default/final_optimized`；不要把 Trial 数当作全部模型 fit 次数。优化后测试指标不保证提升。
 
@@ -314,6 +327,12 @@ Dashboard 可将系列上限设为 2–10 轮，默认 10。每一轮对应一�
 
 迭代期间仅发布验证表现。结束迭代会锁定跨轮最佳配置，评估该配置并保存结果。若历史数据的测试分区已用于选模型，正式实验请另用未参与决策的独立数据。原有 Run 与省略 `iteration_limit` 的直接 API 客户端沿用原流程，已有 Run 的结果可以继续查看。
 
+#### 按轮调整搜索区间
+
+例如，可以在 Dashboard 输入「继续使用直方图梯度提升回归，把 `learning_rate` 搜索范围设为 0.05–0.10」。Agent 可以在方案的 `search_space_overrides` 中为数值参数指定 `low` 和 `high`。注册表提供默认范围，部分参数另有 `search_limits` 执行边界。直方图梯度提升模型的 `learning_rate` 默认是 0.02–0.30，允许申请在 0.005–0.50 内扩展。MCP 校验提议，超出默认范围时须手动确认。审批页显示默认范围、本轮范围及可扩展的边界。
+
+Worker 使用冻结方案里的区间初始化该轮搜索，Optuna 在区间内采样。若注册表默认值落在本轮区间外，基线 Trial 使用区间内距离默认值最近的端点。后续轮次的 Agent 能看到最近两轮的区间调整与最佳参数摘要。
+
 ## 框架扩展契约
 
 Registry 的模型规范包含 `model_name`、`framework`、`task_type`、`adapter`、`parameter_space`、`supported_metrics`、`execution_requirements`。框架适配器只由后端可信注册表选择，禁止接受用户或 LLM 提供的任意导入路径。
@@ -328,7 +347,7 @@ Worker 只接收经验证的 Run 配置，解析 Registry，再调用适配器�
 
 实施顺序为 M0 初始化 → M1 数据集 → M2 Registry → M3 Optuna/Worker → M4 Qwen/ReAct/MCP → M5 审批/Orchestrator → M6 结果 → M7 PostgreSQL/多 Worker → M8 MatPool。
 
-当前四类任务支持 PostgreSQL 下的本地多 Worker。单个 Run 最多选择同任务的四种模型，共用一个 Study 和 Trial 预算。SQLite 可作单 Worker 兼容方式。M8 已验证 MatPool MCP 本机市场查询，远程 Worker 另行验收。
+当前四类任务支持 PostgreSQL 下的本地多 Worker。单个 Run 最多选择同任务的四种模型，共用一个 Study 和 Trial 预算。SQLite 可作单 Worker 兼容方式。M8 已验证 MatPool MCP 本机市场查询、矩池云端到端训练，以及同一实例最多 8 个 Worker 并发。
 
 商用模型通过阿里云百炼 API 调用，模型与凭据由本机后端配置。后续性能实验优先使用 CPU Worker。MatPool 租赁、扣费和释放需要分别展示配置与影响并取得明确确认。
 

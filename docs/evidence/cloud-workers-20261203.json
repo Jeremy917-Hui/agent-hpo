@@ -1,0 +1,63 @@
+{
+  "instance_id": 2155020,
+  "host": "qK4jAV",
+  "cpu_affinity": 8,
+  "dataset": "scikit-learn digits",
+  "rows": 1797,
+  "features": 64,
+  "per_run_trial_budget": 32,
+  "seed": 2021,
+  "metric": "f1_macro",
+  "fixed_parameters": {
+    "n_estimators": 250,
+    "max_depth": null,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "class_weight": null
+  },
+  "early_stopping": null,
+  "serial_order": [
+    1,
+    4
+  ],
+  "runs": [
+    {
+      "run_id": "run_000006_20261203T144600Z_50af9517",
+      "workers": 1,
+      "completed_trials": 32,
+      "remote_pids": [
+        579
+      ],
+      "peak_parallel_fits": 1,
+      "dashboard_peak_busy_workers": 1,
+      "remote_search_seconds": 38.49874544143677,
+      "run_wall_seconds": 114.980979,
+      "validation_macro_f1": 0.9637956359566235,
+      "test_macro_f1": 0.9549104229639633,
+      "result_path": "data\\runs\\run_000006_20261203T144600Z_50af9517\\attempt_2622c2ea2ca047c2a0862311fa073430\\results.json"
+    },
+    {
+      "run_id": "run_000007_20261203T144757Z_8c15785a",
+      "workers": 4,
+      "completed_trials": 32,
+      "remote_pids": [
+        587,
+        591,
+        595,
+        599
+      ],
+      "peak_parallel_fits": 4,
+      "dashboard_peak_busy_workers": 4,
+      "remote_search_seconds": 9.881884813308716,
+      "run_wall_seconds": 86.909448,
+      "validation_macro_f1": 0.9637956359566235,
+      "test_macro_f1": 0.9549104229639633,
+      "result_path": "data\\runs\\run_000007_20261203T144757Z_8c15785a\\attempt_49520555b3534cc59fd05455bf721677\\results.json"
+    }
+  ],
+  "dataset_id": "dataset_85291dd5ce2e4d629288c777ac5d84f8",
+  "dataset_sha256": "eca5c9d130b59c78d8cfd620d9eddfcf8071b75182d306e96476c350d6f0474d",
+  "wall_speedup": 1.3229974605292627,
+  "search_speedup": 3.8958909326272924
+}

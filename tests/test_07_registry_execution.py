@@ -12,7 +12,7 @@ from sklearn.datasets import make_blobs, make_classification, make_regression
 from app.hpo import sample_parameters
 from app.models.base import DataPartition, DatasetInput, ExecutionConfig, ModelError, TaskType
 from app.models.registry import DEFAULT_METRIC, get_adapter, list_models, metric_direction, validate_config
-from app.runs import RunStore, build_plan
+from app.runs import MAX_MODELS_PER_RUN, RunStore, build_plan
 from app.worker import ensure_worker
 from test_00_foundation import isolated_settings
 
@@ -54,11 +54,13 @@ def test_every_registered_estimator_runs_in_a_real_worker():
     store.initialize()
     runs = {}
     for task in TaskType:
-        specs = list_models(task)
-        assert len(specs) == 4
-        plan = build_plan(settings, ingest(store, task), models=tuple(spec.model_name for spec in specs),
-                          total_trials=4, task_type=task)
-        runs[store.submit(plan)["run_id"]] = (task, plan)
+        names = tuple(spec.model_name for spec in list_models(task))
+        assert names
+        dataset_id = ingest(store, task)
+        for start in range(0, len(names), MAX_MODELS_PER_RUN):
+            batch = names[start:start + MAX_MODELS_PER_RUN]
+            plan = build_plan(settings, dataset_id, models=batch, total_trials=len(batch), task_type=task)
+            runs[store.submit(plan)["run_id"]] = (task, plan)
     ensure_worker(settings)
     try:
         deadline = time.monotonic() + 100
@@ -87,7 +89,7 @@ def test_every_registered_estimator_runs_in_a_real_worker():
 def test_all_search_spaces_can_be_sampled_and_bad_parameters_are_rejected(task):
     study = optuna.create_study()
     for spec in list_models(task):
-        assert spec.estimator_class.startswith("sklearn.") and spec.supported_metrics
+        assert spec.estimator_class.startswith(f"{spec.framework}.") and spec.supported_metrics
         trial = study.ask()
         parameters = sample_parameters(trial, spec.model_name, {})
         assert parameters == validate_config(spec.model_name, task, parameters)

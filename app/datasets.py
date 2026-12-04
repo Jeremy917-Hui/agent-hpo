@@ -3,6 +3,7 @@
 No training, code execution, or LLM access occurs here. Original bytes are preserved.
 """
 
+import codecs
 import csv
 import hashlib
 import json
@@ -10,6 +11,7 @@ import math
 import re
 from collections import Counter
 from datetime import datetime, timezone
+from itertools import islice
 from pathlib import Path
 from uuid import uuid4
 
@@ -18,7 +20,9 @@ from app.db import connect, lock_metadata_writes
 
 MISSING = {"", "na", "n/a", "nan", "null", "none"}
 DATASET_ID = re.compile(r"dataset_[0-9a-f]{32}\Z")
-csv.field_size_limit(1_048_576)
+CSV_DELIMITERS = {"comma": ",", "semicolon": ";", "tab": "\t", "pipe": "|"}
+# Upload size is enforced while streaming. Avoid a separate cutoff for a single cell.
+csv.field_size_limit(2_147_483_647)
 
 
 class DatasetError(Exception):
@@ -102,20 +106,53 @@ class ColumnAccumulator:
         }
 
 
-def inspect_csv(path: Path, settings: Settings):
+def read_header(reader):
+    return next((row for row in reader if row), None)
+
+
+def detect_delimiter(source):
+    candidates = []
+    for delimiter in CSV_DELIMITERS.values():
+        source.seek(0)
+        reader = csv.reader(source, delimiter=delimiter, strict=True)
+        try:
+            header = read_header(reader)
+        except csv.Error:
+            continue
+        if not header or len(header) < 2:
+            continue
+        try:
+            widths = [len(row) for row in islice((row for row in reader if row), 10)]
+            consistent = bool(widths) and all(width == len(header) for width in widths)
+        except csv.Error:
+            consistent = False
+        candidates.append((consistent, len(header), delimiter))
+    source.seek(0)
+    return max(candidates, key=lambda item: item[:2])[2] if candidates else ","
+
+
+def inspect_csv(path: Path, settings: Settings, delimiter: str | None = None):
     """Scan full file, keeping only 20 preview rows, hashes and bounded counters."""
-    for encoding in ("utf-8-sig", "gb18030"):
+    with path.open("rb") as raw:
+        prefix = raw.read(4)
+    encodings = ("utf-8-sig", "gb18030")
+    if prefix.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        encodings = ("utf-32",)
+    elif prefix.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        encodings = ("utf-16",)
+    for encoding in encodings:
         try:
             with path.open(encoding=encoding, newline="") as source:
-                reader = csv.reader(source, strict=True)
-                header = next(reader, None)
+                separator = delimiter or detect_delimiter(source)
+                reader = csv.reader(source, delimiter=separator, strict=True)
+                header = read_header(reader)
                 if not header or not any(item.strip() for item in header):
                     raise DatasetError("CSV 为空或缺少表头。")
                 if any(not item.strip() or "\x00" in item or len(item) > 256 for item in header):
                     raise DatasetError("列名不能为空、包含空字符或超过 256 个字符。")
                 if len(set(header)) != len(header):
                     raise DatasetError("CSV 存在重复列名，请先明确区分各列。")
-                if len(header) > settings.max_dataset_columns:
+                if settings.max_dataset_columns is not None and len(header) > settings.max_dataset_columns:
                     raise DatasetError(f"列数超过限制：{settings.max_dataset_columns}。", 413)
                 columns = [ColumnAccumulator(name) for name in header]
                 preview, seen = [], set()
@@ -128,7 +165,7 @@ def inspect_csv(path: Path, settings: Settings):
                     if any("\x00" in value for value in row):
                         raise DatasetError("CSV 含有空字符，可能不是有效的文本文件。")
                     rows += 1
-                    if rows > settings.max_dataset_rows:
+                    if settings.max_dataset_rows is not None and rows > settings.max_dataset_rows:
                         raise DatasetError(f"行数超过限制：{settings.max_dataset_rows}。", 413)
                     digest = hashlib.sha256(json.dumps(row, ensure_ascii=False).encode("utf-8")).digest()
                     duplicates += digest in seen
@@ -141,7 +178,7 @@ def inspect_csv(path: Path, settings: Settings):
                     raise DatasetError("CSV 只有表头，没有数据行。")
                 summaries = [column.summary(rows) for column in columns]
                 return {
-                    "encoding": encoding, "row_count": rows, "column_count": len(header),
+                    "encoding": encoding, "delimiter": separator, "row_count": rows, "column_count": len(header),
                     "columns": summaries, "duplicate_rows": duplicates,
                     "duplicate_definition": "all raw parsed cell values match (SHA256 comparison)",
                     "numeric_column_count": sum(column["dtype"] == "numeric" for column in summaries),
@@ -153,8 +190,8 @@ def inspect_csv(path: Path, settings: Settings):
         except UnicodeDecodeError:
             continue
         except csv.Error as error:
-            raise DatasetError("CSV 格式错误或单个字段超过 1 MiB。") from error
-    raise DatasetError("无法读取编码，请使用 UTF-8 或 GB18030 编码的 CSV。")
+            raise DatasetError(f"CSV 第 {reader.line_num} 行附近的引号格式有误，请检查双引号是否成对。") from error
+    raise DatasetError("无法读取编码，请另存为 UTF-8、GB18030 或带 BOM 的 UTF-16/32。")
 
 
 class DatasetStore:
@@ -208,8 +245,8 @@ class DatasetStore:
             if not column["unique_count_is_lower_bound"] and column["unique_count"] <= 50:
                 counts = Counter()
                 with (self.settings.datasets_dir / dataset_id / "original.csv").open(encoding=detail["encoding"], newline="") as source:
-                    reader = csv.reader(source, strict=True)
-                    index = next(reader).index(target)
+                    reader = csv.reader(source, delimiter=detail.get("delimiter", ","), strict=True)
+                    index = read_header(reader).index(target)
                     for row in reader:
                         if row and not is_missing(row[index]):
                             counts[row[index]] += 1
@@ -225,9 +262,9 @@ class DatasetStore:
             detail["target_summary"] = None
         return detail
 
-    def accept(self, staged: Path, filename, size_bytes, sha256):
+    def accept(self, staged: Path, filename, size_bytes, sha256, delimiter=None):
         self.settings.check_disk()
-        summary = inspect_csv(staged, self.settings)
+        summary = inspect_csv(staged, self.settings, delimiter)
         dataset_id = "dataset_" + uuid4().hex
         folder = self.settings.datasets_dir / dataset_id
         # Verify both absolute paths before moving a generated staged upload.

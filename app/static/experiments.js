@@ -10,6 +10,8 @@ let runSequence = 0;
 let followup = null;
 let shownRun = null;
 let llmConfigured = false;
+let cloudWorkerLimit = 1;
+let cloudMemoryMib = null;
 const demoText = "对该数据集的 target 做分类，对比逻辑回归和随机森林，总共 8 个 Trial，以 f1_macro 为指标。";
 const modelNames = {LogisticRegression: "逻辑回归", RandomForestClassifier: "随机森林"};
 const runLabels = {QUEUED: "排队中", RUNNING: "训练中", CANCELLING: "正在取消", COMPLETED: "已完成", FAILED: "失败", CANCELLED: "已取消"};
@@ -17,6 +19,7 @@ const trialLabels = {WAITING: "等待", RUNNING: "运行", COMPLETE: "成功", F
 const targetErrors = new Set(["TARGET_CONFIRMATION_REQUIRED", "TARGET_MISMATCH", "INVALID_CLASSIFICATION_TARGET", "INSUFFICIENT_CLASS_SAMPLES", "NUMERIC_TARGET_REQUIRED", "EXTERNAL_LABELS_REQUIRED"]);
 const showScore = value => value == null ? "—" : Number(value).toFixed(4);
 const showModel = value => modelNames[value] || value || "—";
+const showMemory = mib => mib % 1024 === 0 ? `${mib / 1024} GiB` : `${mib} MiB`;
 
 function operatorHeaders(extra = {}) {
   const token = byId("operator-token").value.trim();
@@ -35,26 +38,56 @@ async function perform(button, status, fn) {
   }
 }
 
+function searchRangeText(range, log) {
+  return range.low + " – " + range.high + (log ? "（对数）" : "");
+}
+
+function changedSearchRanges(plan) {
+  return Object.entries(plan.search_space_overrides || {}).flatMap(([model, overrides]) =>
+    Object.entries(overrides).map(([parameter, requested]) => {
+      const spec = plan.model_specs[model];
+      const original = spec.parameter_space[parameter];
+      return {model, parameter, requested, original,
+        expanded: requested.low < original.low || requested.high > original.high};
+    }));
+}
+
 function showPlan(result) {
   approval = null;
   byId("approval-panel").hidden = true;
   message("plan-message", result.message, result.status !== "PLAN_READY");
   if (targetErrors.has(result.error?.code)) byId("target-guide").hidden = false;
-  renderTable("trace-table", ["轮次", "工具", "结果", "错误码", "耗时（ms）"], result.trace
+  renderTable("trace-table", ["规划步骤", "工具", "结果", "错误码", "耗时（ms）"], result.trace
     .filter(item => item.event === "tool_result")
     .map(item => [item.round, item.tool_name, item.result.ok ? "通过" : item.result.error.message,
       item.result.error?.code || "—", item.duration_ms]));
   byId("trace-panel").hidden = !result.tool_calls;
   if (!result.approval || !result.plan) return;
   const plan = result.plan.run_plan;
+  const parallelTrials = Math.min(plan.cloud_workers || 1, plan.total_trials);
+  const memoryBudget = plan.execution.memory_limit_mb;
+  const changedRanges = changedSearchRanges(plan);
   approval = {...result.approval, datasetId: plan.dataset_id, target: plan.target_column, iteration: plan.iteration, key: crypto.randomUUID()};
-  byId("approval-policy").textContent = approval.requested_policy !== approval.effective_policy
-    ? "本次方案超过自动提交范围，需要手动确认。" : approval.effective_policy === "automatic" ? "本次方案符合自动提交条件。" : "等待操作员确认。";
+  const requiresExpansionApproval = changedRanges.some(range => range.expanded);
+  byId("approval-policy").textContent = requiresExpansionApproval ? "本轮包含超出默认范围的区间，需要手动确认。"
+    : plan.cloud_target ? "确认后会把本轮数据交给所选云端 Worker。"
+    : approval.requested_policy !== approval.effective_policy ? "本次方案超过自动提交范围，需要手动确认。"
+    : approval.effective_policy === "automatic" ? "本次方案符合自动提交条件。" : "等待操作员确认。";
   renderTable("plan-table", ["设置", "值"], [
     ["数据集", plan.dataset_id], ["任务", tasks[result.plan.task_type]], ["目标 / 参考标签", plan.target_column || "无"],
     ["候选模型", plan.models.map(showModel).join("、")],
-    ...(plan.iteration ? [["验证轮次", `第 ${plan.iteration.number} 轮 / 最多 ${plan.iteration.limit} 轮`]] : []),
+    ["训练位置", plan.cloud_target ? `${plan.cloud_target.label} · 实例 ${plan.cloud_target.instance_id}` : "本机 Worker"],
+    ["每 Trial 资源", `CPU · ${plan.execution.cpu_threads} 线程 · ${showMemory(memoryBudget)} 内存估算预算`],
+    ...(plan.execution.feature_selection_k ? [["特征选择", `最多保留 ${plan.execution.feature_selection_k} 个编码后特征`]] : []),
+    ...(plan.cloud_target ? [
+      ["云端并发上限", `${plan.cloud_workers || 1} 个 Worker · 最多同时跑 ${parallelTrials} 个 Trial`],
+      ["并发内存预算合计", `${showMemory(parallelTrials * memoryBudget)}${cloudMemoryMib ? ` · 实例配额 ${showMemory(cloudMemoryMib)}` : ""}`],
+    ] : []),
+    ...(plan.iteration ? [["实验迭代", `第 ${plan.iteration.number} 轮 / 最多 ${plan.iteration.limit} 轮`]] : []),
+    ["本次规划请求", result.mode === "scripted" ? "离线演示 · 0 次 LLM 请求" : `${result.rounds} 次 LLM 请求`],
     ["优化指标", `${metricLabels[plan.metric] || plan.metric}（${plan.direction === "minimize" ? "越低越好" : "越高越好"}）`], ["Trial 总预算", plan.total_trials],
+    ...(plan.trial_budget ? [["每模型 Trial 上限", plan.trial_budget.per_model], ["早停", plan.trial_budget.early_stopping_patience == null
+      ? "关闭" : `连续 ${plan.trial_budget.early_stopping_patience} 个有效 Trial 未改善`]] : []),
     ["随机种子", plan.execution.random_seed], ["搜索时限", plan.timeout_seconds + " 秒"],
     ["训练 / 验证 / 测试", [1 - plan.execution.validation_fraction - plan.execution.test_fraction,
       plan.execution.validation_fraction, plan.execution.test_fraction].map(x => (x * 100).toFixed(0) + "%").join(" / ")],
@@ -64,17 +97,32 @@ function showPlan(result) {
   renderTable("fixed-table", ["模型", "固定参数", "审批值"], fixed);
   byId("fixed-table").hidden = !fixed.length;
   const spaces = Object.entries(plan.model_specs).flatMap(([model, spec]) =>
-    Object.entries(spec.parameter_space).map(([key, value]) => [
-      showModel(model), key, value.kind === "categorical"
+    Object.entries(spec.parameter_space).map(([key, value]) => {
+      const original = value.kind === "categorical"
         ? value.choices.map(item => item === null ? "None" : item).join("、")
-        : value.low + " – " + value.high + (value.log ? "（对数）" : ""),
-    ]));
-  renderTable("space-table", ["模型", "超参数", "搜索范围"], spaces);
+        : searchRangeText(value, value.log);
+      const change = changedRanges.find(range => range.model === model && range.parameter === key);
+      const effective = change ? searchRangeText(change.requested, value.log) + (change.expanded ? " · 超出默认" : "") : "沿用默认";
+      const limit = spec.search_limits?.[key];
+      return [showModel(model), key, original, plan.fixed_parameters[model]?.[key] !== undefined ? "固定值" : effective,
+        limit ? searchRangeText(limit, value.log) : "—"];
+    }));
+  renderTable("space-table", ["模型", "超参数", "默认范围", "本轮方案", "允许扩展至"], spaces);
+  byId("plan-space-panel").open = changedRanges.length > 0;
   byId("approval-panel").hidden = false;
+}
+
+function syncFeatureSelection() {
+  const task = followup?.plan?.task_type || byId("plan-task").value;
+  const disabled = ["clustering", "dimensionality_reduction"].includes(task);
+  byId("feature-selection-option").hidden = disabled;
+  byId("feature-selection-k").disabled = disabled;
 }
 
 function setFollowup(run) {
   followup = run;
+  if (run) byId("feature-selection-k").value = run.plan.execution.feature_selection_k ?? "";
+  syncFeatureSelection();
   approval = null;
   byId("approval-panel").hidden = true;
   byId("trace-panel").hidden = true;
@@ -141,11 +189,28 @@ byId("agent-mode").addEventListener("change", event => {
 });
 
 byId("plan-task").addEventListener("change", () => {
+  syncFeatureSelection();
   if (byId("plan-task").value !== "classification" && byId("agent-mode").value === "scripted") {
     byId("agent-mode").value = "qwen";
     if (byId("task-message").value === demoText) byId("task-message").value = "";
     syncSkillsToggle();
   }
+  approval = null;
+  byId("approval-panel").hidden = true;
+});
+
+byId("feature-selection-k").addEventListener("input", () => {
+  approval = null;
+  byId("approval-panel").hidden = true;
+});
+
+byId("execution-location").addEventListener("change", () => {
+  byId("cloud-worker-count-option").hidden = byId("execution-location").value !== "cloud";
+  approval = null;
+  byId("approval-panel").hidden = true;
+});
+
+byId("cloud-worker-count").addEventListener("change", () => {
   approval = null;
   byId("approval-panel").hidden = true;
 });
@@ -157,6 +222,11 @@ byId("plan-form").addEventListener("submit", event => {
     if ((byId("target-column").value || null) !== selectedTarget) throw new Error("请先保存新目标列，再生成方案。");
     if (targetIssue) throw new Error(targetIssue.message);
     const draftDataset = selectedId, draftTarget = selectedTarget, task = byId("plan-task").value;
+    const executionLocation = byId("execution-location").value;
+    const cloudWorkers = executionLocation === "cloud" ? Number(byId("cloud-worker-count").value) : 1;
+    const featureInput = byId("feature-selection-k");
+    const featureCount = featureInput.disabled || featureInput.value === "" ? null : featureInput.valueAsNumber;
+    const featureInputValue = featureInput.value;
     const parent = followup?.run_id || null;
     approval = null;
     byId("approval-panel").hidden = true;
@@ -166,6 +236,9 @@ byId("plan-form").addEventListener("submit", event => {
       method: "POST", headers: operatorHeaders(), body: JSON.stringify({
         dataset_id: draftDataset, mode: byId("agent-mode").value, message: byId("task-message").value.trim(),
         task_type: task || null,
+        execution_location: executionLocation,
+        cloud_workers: cloudWorkers,
+        feature_selection_k: featureCount,
         approval_policy: byId("manual-approval").checked ? "manual" : "automatic",
         skills_enabled: !byId("skills-enabled").disabled && byId("skills-enabled").checked,
         ...(parent ? {parent_run_id: parent} : {iteration_limit: Number(byId("iteration-limit").value)}),
@@ -174,9 +247,10 @@ byId("plan-form").addEventListener("submit", event => {
       if (targetErrors.has(error.code)) byId("target-guide").hidden = false;
       throw error;
     });
-    if (parent !== (followup?.run_id || null) || draftDataset !== selectedId || draftTarget !== selectedTarget || task !== byId("plan-task").value || (byId("target-column").value || null) !== draftTarget) {
+    if (parent !== (followup?.run_id || null) || draftDataset !== selectedId || draftTarget !== selectedTarget || task !== byId("plan-task").value || (byId("target-column").value || null) !== draftTarget || executionLocation !== byId("execution-location").value || (executionLocation === "cloud" && cloudWorkers !== Number(byId("cloud-worker-count").value))) {
       throw new Error("数据集或目标列已变化。请保存目标列并重新生成方案。");
     }
+    if (featureInputValue !== featureInput.value) throw new Error("特征选择已变化，请重新生成方案。");
     showPlan(result);
     if (approval?.effective_policy === "automatic" && !byId("manual-approval").checked) {
       approval.automaticAttempted = true;
@@ -215,14 +289,26 @@ async function loadRuntime() {
   try {
     const state = await api("/api/experiments/runtime");
     const worker = state.active_worker;
-    const trainers = state.storage === "PostgreSQL" ? state.trial_workers.filter(item => item.state === "BUSY").length : Number(worker?.state === "BUSY");
-    message("runtime-status", `${state.storage} · Worker 上限 ${state.worker_limit} · ${trainers} 正在训练${worker ? "" : " · 等待实验"}`);
+    const busy = state.trial_workers.filter(item => item.state === "BUSY");
+    const cloud = busy.filter(item => item.location === "cloud").length;
+    const local = state.storage === "PostgreSQL" ? busy.length - cloud : Number(worker?.state === "BUSY");
+    message("runtime-status", `${state.storage} · 训练中 ${local} 个本机 / ${cloud} 个云端 Worker`);
   } catch (error) { message("runtime-status", error.message, true); }
 }
 
+function workerLocation(worker) {
+  return `${worker.hostname} · 进程 ${worker.worker_pid}`;
+}
+
 function showRunContext(run) {
+  const target = run.plan.cloud_target;
+  const cloud = run.cloud_worker;
+  const cloudTrials = run.cloud_trial_workers || {};
   const facts = [
     ["Optuna Study", run.study_name], ["Run 协调进程", run.worker_id || "等待分配"],
+    ["训练位置", target ? `${target.label} · 实例 ${target.instance_id}` : "本机 Worker"],
+    ...(target ? [["云端并发上限", `${run.plan.cloud_workers || 1} 个 Worker`]] : []),
+    ...(cloud ? [[Object.keys(cloudTrials).length ? "云端重训 Worker" : "云端 Worker", workerLocation(cloud)]] : []),
     ["协调进程状态", workerLabels[run.worker?.state] || run.worker?.state || "—"],
     ["Worker 更新", localDate(run.worker?.updated_at)], ["创建时间", localDate(run.created_at)],
     ["Trial 分布", `${run.completed_trials} 成功 · ${run.failed_trials} 失败 · ${run.pruned_trials} 剪枝`],
@@ -234,7 +320,7 @@ function showRunContext(run) {
   const workers = run.trial_workers || [];
   byId("trial-worker-panel").hidden = !workers.length;
   if (workers.length) renderTable("trial-workers-table", ["Worker", "状态", "Trial", "最后心跳"],
-    workers.map(worker => [worker.worker_id.slice(-8), workerLabels[worker.state] || worker.state,
+    workers.map(worker => [cloudTrials[worker.worker_id] ? workerLocation(cloudTrials[worker.worker_id]) : worker.worker_id.slice(-8), workerLabels[worker.state] || worker.state,
       worker.trial_number ?? "—", localDate(worker.updated_at * 1000)]));
   const audit = run.approval;
   byId("audit-panel").hidden = !audit;
@@ -299,6 +385,12 @@ async function refreshRun(id, sequence) {
     if (option) option.textContent = runOptionText(run);
     byId("run-title").textContent = id;
     showRunContext(run);
+    const changes = changedSearchRanges(run.plan);
+    byId("run-space-panel").hidden = !changes.length;
+    if (changes.length) renderTable("run-space-table", ["模型", "超参数", "默认范围", "审批范围"], changes.map(range => [
+      showModel(range.model), range.parameter, searchRangeText(range.original, range.original.log),
+      searchRangeText(range.requested, range.original.log),
+    ]));
     showIteration(run.iteration);
     byId("run-context").textContent = describeRun(run);
     byId("run-status").textContent = (runLabels[run.status] || run.status) + " · " +
@@ -307,8 +399,11 @@ async function refreshRun(id, sequence) {
     progress.max = run.total_trials;
     progress.value = run.finished_trials;
     byId("cancel-button").hidden = !["QUEUED", "RUNNING"].includes(run.status);
-    renderTable("trials-table", ["Trial", "模型", "状态", "验证分数", "训练（秒）", "Worker"], data.trials.map(row =>
-      [row.number, showModel(row.model_name), trialLabels[row.state] || row.state, showScore(row.value), showScore(row.fit_seconds), row.worker_id ? row.worker_id.slice(-8) : "—"]));
+    renderTable("trials-table", ["Trial", "模型", "状态", "验证分数", "训练（秒）", "Worker"], data.trials.map(row => {
+      const cloud = row.cloud_fit || run.cloud_trial_workers?.[row.worker_id] || run.cloud_worker;
+      return [row.number, showModel(row.model_name), trialLabels[row.state] || row.state, showScore(row.value), showScore(row.fit_seconds),
+        row.worker_id ? (cloud ? workerLocation(cloud) : row.worker_id.slice(-8)) : "—"];
+    }));
     message("run-message", run.error?.message || "", Boolean(run.error));
     if (live) pollTimer = setTimeout(() => refreshRun(id, sequence), 1500);
     if (run.status === "COMPLETED") {
@@ -342,6 +437,18 @@ byId("continue-round").addEventListener("click", event => perform(event.currentT
   byId("plan-task").value = run.plan.task_type;
   byId("agent-mode").value = "qwen";
   byId("manual-approval").checked = true;
+  if (run.plan.cloud_target && !byId("execution-location").options[1].disabled) {
+    byId("execution-location").value = "cloud";
+    byId("cloud-worker-count-option").hidden = false;
+    const counts = byId("cloud-worker-count");
+    const previous = run.plan.cloud_workers || 1;
+    if (previous <= cloudWorkerLimit) {
+      if (!Array.from(counts.options).some(option => Number(option.value) === previous)) {
+        counts.add(new Option(`${previous} 个（沿用上轮）`, String(previous)));
+      }
+      counts.value = String(previous);
+    }
+  }
   syncSkillsToggle();
   await showDataset(run.plan.dataset_id);
   if (selectedId !== run.plan.dataset_id || selectedTarget !== run.plan.target_column) {
@@ -374,7 +481,11 @@ byId("show-final-run").addEventListener("click", async () => {
 function showReport(payload) {
   const result = payload.summary;
   byId("result-panel").hidden = false;
-  byId("report-conclusion").textContent = result.conclusion;
+  const stopped = result.early_stopped_models || [];
+  const reason = result.completion_reason === "EARLY_STOPPING"
+    ? `连续无改善，已提前结束搜索（完成 ${result.finished_trials} / ${result.trial_budget} 个 Trial）。`
+    : "";
+  byId("report-conclusion").textContent = [reason, stopped.length ? `触发早停的模型：${stopped.map(showModel).join("、")}。` : "", result.conclusion].filter(Boolean).join(" ");
   const summary = [showModel(result.model), `${metricLabels[result.metric] || result.metric}（${result.direction === "minimize" ? "↓" : "↑"}）`, showScore(result.validation_score)];
   const titles = ["入选模型", "指标", "最优验证分数"];
   if (result.final_evaluation) { titles.push("最终测试分数"); summary.push(showScore(result.final_evaluation.score)); }
@@ -386,6 +497,12 @@ function showReport(payload) {
   renderTable("compare-table", ["候选模型", "成功 Trial", "最优验证分数"], result.model_comparison.map(model =>
     [showModel(model.model), model.completed_trials, showScore(model.best_validation_score)]));
   renderTable("params-table", ["参数", "取值"], Object.entries(result.best_parameters));
+  const selection = result.feature_selection;
+  byId("selected-features-panel").hidden = !selection;
+  if (selection) {
+    byId("selected-features-title").textContent = `保留的特征 · ${selection.features.length} / ${selection.input_count}`;
+    byId("selected-features").textContent = selection.features.join("、");
+  }
   byId("agent-analysis").textContent = payload.analysis ? payload.analysis.text : "";
 }
 
@@ -412,6 +529,18 @@ api("/api/experiments/capabilities").then(flags => {
   llmConfigured = flags.qwen_configured;
   if (shownRun) showIteration(shownRun.iteration);
   const label = byId("agent-mode").options[0];
+  const cloudOption = byId("execution-location").options[1];
+  byId("iteration-help").textContent += ` 自然语言模式下，每次生成方案最多请求 LLM ${flags.planning_model_call_limit} 次。`;
+  if (flags.cloud_target) {
+    cloudOption.disabled = false;
+    cloudOption.textContent = `${flags.cloud_target.label} · 实例 ${flags.cloud_target.instance_id}`;
+    cloudWorkerLimit = flags.cloud_worker_limit || 1;
+    cloudMemoryMib = flags.cloud_memory_mib;
+    const options = Array.from(byId("cloud-worker-count").options);
+    for (const option of options) option.disabled = Number(option.value) > cloudWorkerLimit;
+    byId("cloud-worker-count").value = options.filter(option => !option.disabled && Number(option.value) <= 4).at(-1).value;
+    if (cloudMemoryMib) byId("cloud-worker-help").textContent += ` 实例内存配额 ${showMemory(cloudMemoryMib)}。`;
+  }
   label.textContent = (flags.llm_model || "商用模型 API") + " · 自然语言";
   byId("analyze-button").disabled = !flags.qwen_configured;
   trackingEnabled = flags.tracking_enabled;

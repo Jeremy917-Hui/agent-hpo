@@ -123,7 +123,9 @@ def summarize(result):
         "default_test_score": baseline, "optimized_test_score": optimized,
         "test_score_change": optimized - baseline if optimized is not None and baseline is not None else None,
         "finished_trials": result["finished_trials"], "trial_budget": result["total_trial_budget"],
+        "completion_reason": result.get("completion_reason"), "early_stopped_models": result.get("early_stopped_models", []),
         "best_parameters": evaluations["optimized"]["parameters"], "model_comparison": comparisons,
+        "feature_selection": evaluations["optimized"].get("feature_selection"),
         "conclusion": conclusion, "iteration": result.get("iteration"), "final_evaluation": final,
     }
 

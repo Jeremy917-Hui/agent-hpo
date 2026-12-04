@@ -22,6 +22,8 @@ from app.agent.qwen import AgentCallError, AssistantTurn, QwenClient, parse_argu
 from app.agent.react import run_agent
 from app.agent.tools import ToolService, tool_definitions
 from app.datasets import DatasetStore
+from app.models.base import TaskType
+from app.models.registry import list_models
 from app.runs import RunPlan
 from test_00_foundation import isolated_settings
 
@@ -110,7 +112,7 @@ def test_real_mcp_discovery_contracts_scope_and_server_validation():
             for task in ("classification", "regression", "clustering", "dimensionality_reduction"):
                 ranked = await runtime.invoke("list_models", {"task_type": task},
                                               request_id="request", tool_call_id=task)
-                assert ranked.ok and len(ranked.data["models"]) == 4
+                assert ranked.ok and len(ranked.data["models"]) == len(list_models(TaskType(task)))
             configured = await runtime.invoke("validate_model_config", {"model_name": "SVR", "task_type": "regression"},
                                                request_id="request", tool_call_id="model_config")
             assert configured.ok and configured.data["metrics"]["rmse"] == "minimize"
@@ -152,7 +154,9 @@ def test_missing_user_target_returns_needs_input_without_plan():
     ({"total_trials": 1}, "INVALID_RUN_BUDGET"),
     ({"total_trials": True}, "INVALID_TOOL_ARGUMENTS"),
     ({"total_trials": "8"}, "INVALID_TOOL_ARGUMENTS"),
-    ({"total_trials": 201}, "INVALID_TOOL_ARGUMENTS"),
+    ({"total_trials": 201}, "INVALID_RUN_BUDGET"),
+    ({"total_trials": 401}, "INVALID_TOOL_ARGUMENTS"),
+    ({"trials_per_model": 101}, "INVALID_TOOL_ARGUMENTS"),
     ({"dataset_sha256": "0" * 64}, "DATASET_CHANGED"),
     ({"target_column": "x"}, "TARGET_MISMATCH"),
     ({"task_type": "regression"}, "TASK_MISMATCH"),

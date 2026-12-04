@@ -1,8 +1,9 @@
 """Allowlist and parameter contracts. No estimator classes or user import paths."""
 
 from copy import deepcopy
+from importlib.util import find_spec
 
-from app.models.base import (ExecutionConfig, ExecutionRequirements, ModelError, ModelSpec, ParameterSpec,
+from app.models.base import (ExecutionConfig, ExecutionRequirements, ModelError, ModelSpec, NumericSearchRange, ParameterSpec,
                              PreprocessingRequirements, TaskType)
 
 METRICS = ("accuracy", "precision_macro", "recall_macro", "f1_macro", "roc_auc")
@@ -65,10 +66,11 @@ def choice(default, *options, active_when=None):
 
 
 def register(name, module, task, description, parameters, metrics, capabilities, *, standardize=False,
-             sparse=False, nonnegative=False, rows=None, pairwise=False, rules=()):
+             sparse=False, nonnegative=False, rows=None, pairwise=False, rules=(), framework="sklearn"):
+    module_path = f"sklearn.{module}" if framework == "sklearn" else module
     _SPECS[name] = ModelSpec(
-        model_name=name, framework="sklearn", task_type=task, adapter="ScikitLearnAdapter",
-        estimator_class=f"sklearn.{module}.{name}", description=description, parameter_space=parameters,
+        model_name=name, framework=framework, task_type=task, adapter="ScikitLearnAdapter",
+        estimator_class=f"{module_path}.{name}", description=description, parameter_space=parameters,
         supported_metrics=metrics, capabilities=(*CORE, *capabilities), validation_rules=rules,
         preprocessing_requirements=PreprocessingRequirements(standardize=standardize, sparse_encoding=sparse,
                                                               nonnegative=nonnegative),
@@ -142,6 +144,33 @@ register("KernelPCA", "decomposition", REDUCE, "核主成分分析；支持近�
           "alpha": real(0.01, 5, 1.0, log=True)}, _EMBEDDING, ("transform", "inverse_transform"), standardize=True,
          rows=2000, pairwise=True, rules=("近似逆变换用于重建误差；线性核不使用 gamma。",))
 
+BOOSTING_PACKAGES = {"xgboost": "xgboost-cpu", "lightgbm": "lightgbm"}
+_BOOST = {"n_estimators": integer(30, 500, 100), "learning_rate": real(0.01, 0.3, 0.1, log=True),
+          "max_depth": integer(2, 12, 6), "colsample_bytree": real(0.5, 1, 1.0),
+          "reg_lambda": real(0, 10, 1.0)}
+for _module, _prefix, _space in (
+    ("xgboost", "XGB", {**_BOOST, "min_child_weight": real(1, 20, 1.0)}),
+    ("lightgbm", "LGBM", {**_BOOST, "num_leaves": integer(7, 63, 31), "min_child_samples": integer(5, 80, 20)}),
+):
+    if find_spec(_module) is None:
+        continue
+    register(f"{_prefix}Classifier", _module, CLASS, f"{_module} 梯度提升树分类。", _space,
+             CLASS_METRICS, ("predict", "predict_proba", "sparse_input"), sparse=True, framework=_module)
+    register(f"{_prefix}Regressor", _module, REG, f"{_module} 梯度提升树回归。", _space,
+             REG_METRICS, ("predict", "sparse_input"), sparse=True, framework=_module)
+
+# Reviewed extensions to the default search ranges. Other numeric parameters can narrow their default ranges.
+for _names, _limits in (
+    (("LogisticRegression",), {"C": (0.000001, 10000)}),
+    (("RandomForestClassifier", "RandomForestRegressor"), {"n_estimators": (5, 800)}),
+    (("HistGradientBoostingClassifier", "HistGradientBoostingRegressor"),
+     {"learning_rate": (0.005, 0.5), "max_iter": (10, 300)}),
+):
+    for _name in _names:
+        _SPECS[_name] = _SPECS[_name].model_copy(update={
+            "search_limits": {key: NumericSearchRange(low=low, high=high) for key, (low, high) in _limits.items()},
+        })
+
 
 def list_models(task_type: TaskType | None = None) -> list[ModelSpec]:
     return [spec.model_copy(deep=True) for spec in _SPECS.values() if task_type is None or spec.task_type == task_type]
@@ -154,11 +183,38 @@ def get_model_spec(model_name: str) -> ModelSpec:
 
 
 def spec_snapshot_matches(model_name, snapshot):
-    return snapshot == get_model_spec(model_name).model_dump(mode="json") or snapshot == _LEGACY_SPECS.get(model_name)
+    current = get_model_spec(model_name).model_dump(mode="json")
+    if "search_limits" not in snapshot:
+        current.pop("search_limits", None)
+    return snapshot == current or snapshot == _LEGACY_SPECS.get(model_name)
 
 
-def validate_model_params(model_name: str, parameters: dict | None = None) -> dict:
-    spec = get_model_spec(model_name)
+def model_search_spec(spec, overrides, fixed=None):
+    if not overrides:
+        return spec
+    fixed = fixed or {}
+    space = spec.parameter_space.copy()
+    for name, requested in overrides.items():
+        definition = space.get(name)
+        if definition is None or definition.kind == "categorical" or name in fixed:
+            raise ModelError("INVALID_SEARCH_PARAMETER", f"{spec.model_name}.{name} 需为未固定的数值参数。")
+        if any(parent in fixed and fixed[parent] not in choices for parent, choices in definition.active_when.items()):
+            raise ModelError("INACTIVE_PARAMETER", f"当前模型配置不使用参数 {name}。")
+        bounds = NumericSearchRange.model_validate(requested)
+        limits = spec.search_limits.get(name)
+        lower, upper = (limits.low, limits.high) if limits else (definition.low, definition.high)
+        if not lower <= bounds.low <= bounds.high <= upper:
+            raise ModelError("SEARCH_RANGE_OUT_OF_LIMITS", f"{spec.model_name}.{name} 的执行范围为 {lower:g}–{upper:g}。",
+                             {"model_name": spec.model_name, "parameter": name, "low": lower, "high": upper})
+        if definition.kind == "int" and (type(bounds.low) is not int or type(bounds.high) is not int):
+            raise ModelError("SEARCH_RANGE_INTEGER_REQUIRED", f"{spec.model_name}.{name} 的区间端点必须为整数。")
+        default = min(max(definition.default, bounds.low), bounds.high)
+        space[name] = definition.model_copy(update={"low": bounds.low, "high": bounds.high, "default": default})
+    return spec.model_copy(update={"parameter_space": space})
+
+
+def validate_model_params(model_name: str | ModelSpec, parameters: dict | None = None) -> dict:
+    spec = model_name if isinstance(model_name, ModelSpec) else get_model_spec(model_name)
     parameters = {} if parameters is None else parameters
     unknown = set(parameters) - spec.parameter_space.keys()
     if unknown:
@@ -179,16 +235,18 @@ def validate_fixed_parameters(spec, parameters):
             raise ModelError("CONDITIONAL_PARAMETER", f"固定 {name} 时也须固定决定其是否生效的参数。")
 
 
-def validate_config(model_name: str, task_type: TaskType, parameters: dict | None = None,
+def validate_config(model_name: str | ModelSpec, task_type: TaskType, parameters: dict | None = None,
                     metrics: tuple[str, ...] | None = None, execution: ExecutionConfig | None = None):
-    spec = get_model_spec(model_name)
+    spec = model_name if isinstance(model_name, ModelSpec) else get_model_spec(model_name)
     if spec.task_type != task_type:
         raise ModelError("TASK_MISMATCH", "模型与任务类型不匹配。")
-    resolved = validate_model_params(model_name, parameters)
+    resolved = validate_model_params(spec, parameters)
     if metrics is not None and (not metrics or set(metrics) - set(spec.supported_metrics)):
         raise ModelError("UNSUPPORTED_METRIC", "评价指标不在模型支持范围内。")
     execution = execution or ExecutionConfig()
     requirements = spec.execution_requirements
+    if execution.feature_selection_k is not None and task_type not in {TaskType.CLASSIFICATION, TaskType.REGRESSION}:
+        raise ModelError("FEATURE_SELECTION_REQUIRES_TARGET", "按目标列选择特征适用于分类和回归。")
     if execution.device not in requirements.supported_devices or execution.cpu_threads != requirements.cpu_threads:
         raise ModelError("UNSUPPORTED_RESOURCE", "当前 sklearn 适配器仅允许 CPU、每 Trial 一个计算线程。")
     if execution.memory_limit_mb < requirements.minimum_memory_mb:
@@ -198,7 +256,7 @@ def validate_config(model_name: str, task_type: TaskType, parameters: dict | Non
 
 def get_adapter(framework: str):
     # Only trusted, explicit factories. No dynamic imports derived from user input.
-    if framework == "sklearn":
+    if framework == "sklearn" or framework in BOOSTING_PACKAGES:
         from app.models.sklearn_adapter import ScikitLearnAdapter
         return ScikitLearnAdapter()
     if framework == "pytorch":
