@@ -1,0 +1,134 @@
+{
+  "task": "santander-customer-transaction-prediction",
+  "group": "B",
+  "repeat": 1,
+  "seed": 2021,
+  "trial_budget": 80,
+  "compliant": true,
+  "llm_tokens": 85931,
+  "planning_ms": 8122.598,
+  "run_id": "run_000036_20261204T114113Z_5e5297e4",
+  "instance_id": 2155020,
+  "status": "COMPLETED",
+  "elapsed_seconds": 1492.697,
+  "failure_reason": null,
+  "completed_trials": 80,
+  "valid_submission": true,
+  "terminal_trials": 80,
+  "failed_trials": 0,
+  "best_validation_at": {
+    "20": 0.8906521267361112,
+    "40": 0.8944349934895834,
+    "80": 0.8944349934895834
+  },
+  "ledger_matches_optuna": true,
+  "best_model": "HistGradientBoostingClassifier",
+  "best_validation_score": 0.8944349934895834,
+  "stopping_reason": "TRIAL_BUDGET_REACHED",
+  "cloud_worker": {
+    "instance_id": 2155020,
+    "label": "矩池云 CPU Worker",
+    "hostname": "qK4jAV",
+    "worker_pid": 4441,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "lightgbm": "4.6.0",
+      "xgboost-cpu": "3.2.0"
+    },
+    "input_frames": 0,
+    "input_frame_bytes": 0,
+    "prepare_seconds": 78.94107770000119,
+    "prepare_peak_rss_bytes": 4992978944,
+    "dataset_cache": true
+  },
+  "cloud_trial_workers": {
+    "trial_worker_1192d997079d4cecb1ac2f5b7c6f8f14": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4437,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 80.60400759999175,
+      "prepare_peak_rss_bytes": 5029515264,
+      "dataset_cache": true
+    },
+    "trial_worker_74cd9f72e8ac4d9da79f182527d179f7": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4433,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 80.65292109991424,
+      "prepare_peak_rss_bytes": 5000929280,
+      "dataset_cache": true
+    },
+    "trial_worker_992733bf20ae4392bdf5a4569bc8f17c": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4429,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 79.54578839999158,
+      "prepare_peak_rss_bytes": 4997488640,
+      "dataset_cache": true
+    },
+    "trial_worker_ec202a97034a411f91aabf306255554e": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4425,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 80.3694752000738,
+      "prepare_peak_rss_bytes": 4996632576,
+      "dataset_cache": true
+    }
+  },
+  "test_metrics": null,
+  "official_score": 0.8839045278014335,
+  "submission_rows": 40000,
+  "official_evaluator": {
+    "url": "https://raw.githubusercontent.com/LiqiangJing/DSBench/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/santander-customer-transaction-prediction_eval.py",
+    "sha256": "ca3f057c4aa1eeeb18ebe428545f3514cc54285e26589a2524981058c4e79eac",
+    "path": "tmp/benchmark-scorers-20261204/santander-customer-transaction-prediction.py"
+  },
+  "evaluator_compatibility": null
+}

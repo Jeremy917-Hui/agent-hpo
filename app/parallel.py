@@ -106,7 +106,7 @@ def trial_worker(settings, plan, prepared, run_id, coordinator, study_name, work
             db.execute("INSERT INTO trial_workers VALUES(?,?,?,?,?,?,NULL)",
                        (worker_id, run_id, os.getpid(), coordinator, "IDLE", time.time()))
         heartbeat.start()
-        if not gate.wait(135 if cloud_data is not None else 30):
+        if not gate.wait(660 if cloud_data is not None else 30):
             return
         objective = Objective(plan, adapter, prepared.schema, prepared.train, prepared.validation,
                               worker_id, events, store, run_id, sync_progress=False, cloud_receipt=cloud_receipt)
@@ -182,7 +182,7 @@ def optimize_parallel(settings, plan, prepared, run_id, coordinator, study, even
     try:
         for _ in range(limit):
             start_worker()
-        boot_deadline = time.monotonic() + (125 if cloud_data is not None else 20)
+        boot_deadline = time.monotonic() + (600 if cloud_data is not None else 20)
         while time.monotonic() < boot_deadline:
             ready = {row["worker_id"] for row in store.trial_workers(run_id) if row["state"] == "IDLE"}
             if all(key in ready or not process.is_alive() for key, process in processes.items()):

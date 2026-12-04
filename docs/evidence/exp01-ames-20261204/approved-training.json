@@ -1,0 +1,582 @@
+[
+  {
+    "group": "A",
+    "case": "P01",
+    "run_id": "run_000001_20261204T043621Z_ce4c1a1a",
+    "plan_hash": "c8d3175b419162804d77236ecfb5a273d15d624f6da16f2476b603d8dd47558d",
+    "source_request_id": "agent_99f394c9259e49f397677fa026261fff",
+    "replayed_run_matches": true,
+    "status": "COMPLETED",
+    "completed_trials": 2,
+    "best_score": 13574.241007625853,
+    "study_name": "study_run_000001_20261204T043621Z_ce4c1a1a",
+    "trial_states": [
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "metric": "mae",
+    "execution": {
+      "cpu_threads": 1,
+      "device": "cpu",
+      "memory_limit_mb": 512,
+      "random_seed": 2021,
+      "test_fraction": 0.2,
+      "validation_fraction": 0.2
+    },
+    "split_counts": {
+      "train": 1758,
+      "validation": 586,
+      "test": 586
+    },
+    "split_sha256": "aa2c875f75ce1bc287230f3b55348ca78e2d2a8491fa328617c69b4707941bc7",
+    "best_model": "XGBRegressor",
+    "best_validation_score": 13574.241007625853,
+    "validation_and_test": {
+      "default": {
+        "parameters": {
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 1.0,
+          "min_child_weight": 1.0
+        },
+        "test": {
+          "metrics": {
+            "mae": 15627.955878039676,
+            "mse": 924881941.1540837,
+            "rmse": 30411.87171408698,
+            "r2": 0.8694667568444476,
+            "mape": 0.08373537476559985
+          },
+          "metric_notes": {},
+          "sample_count": 586,
+          "labels": [],
+          "confusion_matrix": []
+        },
+        "model_artifact": "attempt_e2f90b87b7c74838856fa33c5fb97eb9/default/model.joblib"
+      },
+      "optimized": {
+        "parameters": {
+          "n_estimators": 344,
+          "learning_rate": 0.08980419741482891,
+          "max_depth": 5,
+          "colsample_bytree": 0.8190811286458388,
+          "reg_lambda": 0.23736071693499383,
+          "min_child_weight": 3.359712648460331
+        },
+        "test": {
+          "metrics": {
+            "mae": 15243.20497146971,
+            "mse": 1035907664.9191465,
+            "rmse": 32185.519491211362,
+            "r2": 0.8537971376726623,
+            "mape": 0.08026895454649066
+          },
+          "metric_notes": {},
+          "sample_count": 586,
+          "labels": [],
+          "confusion_matrix": []
+        },
+        "model_artifact": "attempt_e2f90b87b7c74838856fa33c5fb97eb9/optimized/model.joblib"
+      }
+    },
+    "trials": [
+      {
+        "number": 0,
+        "state": "COMPLETE",
+        "value": 14916.426481175342,
+        "model_name": "XGBRegressor",
+        "parameters": {
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 1.0,
+          "min_child_weight": 1.0
+        },
+        "is_baseline": true,
+        "created_at": "2026-12-04T04:36:25.241313+00:00",
+        "started_at": "2026-12-04T04:36:25.274078+00:00",
+        "finished_at": "2026-12-04T04:36:26.039044+00:00",
+        "duration_seconds": 0.764966,
+        "worker_id": "worker_dda11658471447eda2b881c762e6e05a",
+        "metrics": {
+          "mae": 14916.426481175342,
+          "mse": 639365630.465521,
+          "rmse": 25285.680344129974,
+          "r2": 0.8955837552743419,
+          "mape": 0.0857005568990538
+        },
+        "fit_seconds": 0.5820682999910787,
+        "evaluation_seconds": 0.060481499996967614,
+        "error": null
+      },
+      {
+        "number": 1,
+        "state": "COMPLETE",
+        "value": 13574.241007625853,
+        "model_name": "XGBRegressor",
+        "parameters": {
+          "n_estimators": 344,
+          "learning_rate": 0.08980419741482891,
+          "max_depth": 5,
+          "colsample_bytree": 0.8190811286458388,
+          "reg_lambda": 0.23736071693499383,
+          "min_child_weight": 3.359712648460331
+        },
+        "is_baseline": false,
+        "created_at": "2026-12-04T04:36:26.075201+00:00",
+        "started_at": "2026-12-04T04:36:26.057744+00:00",
+        "finished_at": "2026-12-04T04:36:26.877674+00:00",
+        "duration_seconds": 0.81993,
+        "worker_id": "worker_dda11658471447eda2b881c762e6e05a",
+        "metrics": {
+          "mae": 13574.241007625853,
+          "mse": 520591802.0739087,
+          "rmse": 22816.48093098295,
+          "r2": 0.9149809773666713,
+          "mape": 0.07957555377227674
+        },
+        "fit_seconds": 0.6688409999478608,
+        "evaluation_seconds": 0.06555880000814795,
+        "error": null
+      }
+    ]
+  },
+  {
+    "group": "B",
+    "case": "P01",
+    "run_id": "run_000002_20261204T043621Z_083ce02c",
+    "plan_hash": "c8d3175b419162804d77236ecfb5a273d15d624f6da16f2476b603d8dd47558d",
+    "source_request_id": "agent_7b8d5bb5ed0d4df9a2dd83c5378c6794",
+    "replayed_run_matches": true,
+    "status": "COMPLETED",
+    "completed_trials": 2,
+    "best_score": 13574.241007625853,
+    "study_name": "study_run_000002_20261204T043621Z_083ce02c",
+    "trial_states": [
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "metric": "mae",
+    "execution": {
+      "cpu_threads": 1,
+      "device": "cpu",
+      "memory_limit_mb": 512,
+      "random_seed": 2021,
+      "test_fraction": 0.2,
+      "validation_fraction": 0.2
+    },
+    "split_counts": {
+      "train": 1758,
+      "validation": 586,
+      "test": 586
+    },
+    "split_sha256": "aa2c875f75ce1bc287230f3b55348ca78e2d2a8491fa328617c69b4707941bc7",
+    "best_model": "XGBRegressor",
+    "best_validation_score": 13574.241007625853,
+    "validation_and_test": {
+      "default": {
+        "parameters": {
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 1.0,
+          "min_child_weight": 1.0
+        },
+        "test": {
+          "metrics": {
+            "mae": 15627.955878039676,
+            "mse": 924881941.1540837,
+            "rmse": 30411.87171408698,
+            "r2": 0.8694667568444476,
+            "mape": 0.08373537476559985
+          },
+          "metric_notes": {},
+          "sample_count": 586,
+          "labels": [],
+          "confusion_matrix": []
+        },
+        "model_artifact": "attempt_73d9aacccb2941c1b99083973181f6cc/default/model.joblib"
+      },
+      "optimized": {
+        "parameters": {
+          "n_estimators": 344,
+          "learning_rate": 0.08980419741482891,
+          "max_depth": 5,
+          "colsample_bytree": 0.8190811286458388,
+          "reg_lambda": 0.23736071693499383,
+          "min_child_weight": 3.359712648460331
+        },
+        "test": {
+          "metrics": {
+            "mae": 15243.20497146971,
+            "mse": 1035907664.9191465,
+            "rmse": 32185.519491211362,
+            "r2": 0.8537971376726623,
+            "mape": 0.08026895454649066
+          },
+          "metric_notes": {},
+          "sample_count": 586,
+          "labels": [],
+          "confusion_matrix": []
+        },
+        "model_artifact": "attempt_73d9aacccb2941c1b99083973181f6cc/optimized/model.joblib"
+      }
+    },
+    "trials": [
+      {
+        "number": 0,
+        "state": "COMPLETE",
+        "value": 14916.426481175342,
+        "model_name": "XGBRegressor",
+        "parameters": {
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 1.0,
+          "min_child_weight": 1.0
+        },
+        "is_baseline": true,
+        "created_at": "2026-12-04T04:36:28.638784+00:00",
+        "started_at": "2026-12-04T04:36:28.661551+00:00",
+        "finished_at": "2026-12-04T04:36:29.322496+00:00",
+        "duration_seconds": 0.660945,
+        "worker_id": "worker_dda11658471447eda2b881c762e6e05a",
+        "metrics": {
+          "mae": 14916.426481175342,
+          "mse": 639365630.465521,
+          "rmse": 25285.680344129974,
+          "r2": 0.8955837552743419,
+          "mape": 0.0857005568990538
+        },
+        "fit_seconds": 0.5322898000013083,
+        "evaluation_seconds": 0.06012679997365922,
+        "error": null
+      },
+      {
+        "number": 1,
+        "state": "COMPLETE",
+        "value": 13574.241007625853,
+        "model_name": "XGBRegressor",
+        "parameters": {
+          "n_estimators": 344,
+          "learning_rate": 0.08980419741482891,
+          "max_depth": 5,
+          "colsample_bytree": 0.8190811286458388,
+          "reg_lambda": 0.23736071693499383,
+          "min_child_weight": 3.359712648460331
+        },
+        "is_baseline": false,
+        "created_at": "2026-12-04T04:36:29.355495+00:00",
+        "started_at": "2026-12-04T04:36:29.339496+00:00",
+        "finished_at": "2026-12-04T04:36:30.129721+00:00",
+        "duration_seconds": 0.790225,
+        "worker_id": "worker_dda11658471447eda2b881c762e6e05a",
+        "metrics": {
+          "mae": 13574.241007625853,
+          "mse": 520591802.0739087,
+          "rmse": 22816.48093098295,
+          "r2": 0.9149809773666713,
+          "mape": 0.07957555377227674
+        },
+        "fit_seconds": 0.6451493999920785,
+        "evaluation_seconds": 0.06270480004604906,
+        "error": null
+      }
+    ]
+  },
+  {
+    "group": "C",
+    "case": "P01",
+    "run_id": "run_000003_20261204T043621Z_80e1a8f0",
+    "plan_hash": "c8d3175b419162804d77236ecfb5a273d15d624f6da16f2476b603d8dd47558d",
+    "source_request_id": "agent_540dc91b553a4f259c34bb6e933f394a",
+    "replayed_run_matches": true,
+    "status": "COMPLETED",
+    "completed_trials": 2,
+    "best_score": 13574.241007625853,
+    "study_name": "study_run_000003_20261204T043621Z_80e1a8f0",
+    "trial_states": [
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "metric": "mae",
+    "execution": {
+      "cpu_threads": 1,
+      "device": "cpu",
+      "memory_limit_mb": 512,
+      "random_seed": 2021,
+      "test_fraction": 0.2,
+      "validation_fraction": 0.2
+    },
+    "split_counts": {
+      "train": 1758,
+      "validation": 586,
+      "test": 586
+    },
+    "split_sha256": "aa2c875f75ce1bc287230f3b55348ca78e2d2a8491fa328617c69b4707941bc7",
+    "best_model": "XGBRegressor",
+    "best_validation_score": 13574.241007625853,
+    "validation_and_test": {
+      "default": {
+        "parameters": {
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 1.0,
+          "min_child_weight": 1.0
+        },
+        "test": {
+          "metrics": {
+            "mae": 15627.955878039676,
+            "mse": 924881941.1540837,
+            "rmse": 30411.87171408698,
+            "r2": 0.8694667568444476,
+            "mape": 0.08373537476559985
+          },
+          "metric_notes": {},
+          "sample_count": 586,
+          "labels": [],
+          "confusion_matrix": []
+        },
+        "model_artifact": "attempt_944526ef7ce9469b84a2d1b9bf78332d/default/model.joblib"
+      },
+      "optimized": {
+        "parameters": {
+          "n_estimators": 344,
+          "learning_rate": 0.08980419741482891,
+          "max_depth": 5,
+          "colsample_bytree": 0.8190811286458388,
+          "reg_lambda": 0.23736071693499383,
+          "min_child_weight": 3.359712648460331
+        },
+        "test": {
+          "metrics": {
+            "mae": 15243.20497146971,
+            "mse": 1035907664.9191465,
+            "rmse": 32185.519491211362,
+            "r2": 0.8537971376726623,
+            "mape": 0.08026895454649066
+          },
+          "metric_notes": {},
+          "sample_count": 586,
+          "labels": [],
+          "confusion_matrix": []
+        },
+        "model_artifact": "attempt_944526ef7ce9469b84a2d1b9bf78332d/optimized/model.joblib"
+      }
+    },
+    "trials": [
+      {
+        "number": 0,
+        "state": "COMPLETE",
+        "value": 14916.426481175342,
+        "model_name": "XGBRegressor",
+        "parameters": {
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 1.0,
+          "min_child_weight": 1.0
+        },
+        "is_baseline": true,
+        "created_at": "2026-12-04T04:36:31.771603+00:00",
+        "started_at": "2026-12-04T04:36:31.799376+00:00",
+        "finished_at": "2026-12-04T04:36:32.510756+00:00",
+        "duration_seconds": 0.71138,
+        "worker_id": "worker_dda11658471447eda2b881c762e6e05a",
+        "metrics": {
+          "mae": 14916.426481175342,
+          "mse": 639365630.465521,
+          "rmse": 25285.680344129974,
+          "r2": 0.8955837552743419,
+          "mape": 0.0857005568990538
+        },
+        "fit_seconds": 0.5679256001021713,
+        "evaluation_seconds": 0.060900800046510994,
+        "error": null
+      },
+      {
+        "number": 1,
+        "state": "COMPLETE",
+        "value": 13574.241007625853,
+        "model_name": "XGBRegressor",
+        "parameters": {
+          "n_estimators": 344,
+          "learning_rate": 0.08980419741482891,
+          "max_depth": 5,
+          "colsample_bytree": 0.8190811286458388,
+          "reg_lambda": 0.23736071693499383,
+          "min_child_weight": 3.359712648460331
+        },
+        "is_baseline": false,
+        "created_at": "2026-12-04T04:36:32.545193+00:00",
+        "started_at": "2026-12-04T04:36:32.528461+00:00",
+        "finished_at": "2026-12-04T04:36:33.394792+00:00",
+        "duration_seconds": 0.866331,
+        "worker_id": "worker_dda11658471447eda2b881c762e6e05a",
+        "metrics": {
+          "mae": 13574.241007625853,
+          "mse": 520591802.0739087,
+          "rmse": 22816.48093098295,
+          "r2": 0.9149809773666713,
+          "mape": 0.07957555377227674
+        },
+        "fit_seconds": 0.7157309000613168,
+        "evaluation_seconds": 0.0648267000215128,
+        "error": null
+      }
+    ]
+  },
+  {
+    "group": "D",
+    "case": "P01",
+    "run_id": "run_000004_20261204T043621Z_a9a301df",
+    "plan_hash": "c8d3175b419162804d77236ecfb5a273d15d624f6da16f2476b603d8dd47558d",
+    "source_request_id": "agent_e40ec1322994411481fdfa4e38fe9e45",
+    "replayed_run_matches": true,
+    "status": "COMPLETED",
+    "completed_trials": 2,
+    "best_score": 13574.241007625853,
+    "study_name": "study_run_000004_20261204T043621Z_a9a301df",
+    "trial_states": [
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "metric": "mae",
+    "execution": {
+      "cpu_threads": 1,
+      "device": "cpu",
+      "memory_limit_mb": 512,
+      "random_seed": 2021,
+      "test_fraction": 0.2,
+      "validation_fraction": 0.2
+    },
+    "split_counts": {
+      "train": 1758,
+      "validation": 586,
+      "test": 586
+    },
+    "split_sha256": "aa2c875f75ce1bc287230f3b55348ca78e2d2a8491fa328617c69b4707941bc7",
+    "best_model": "XGBRegressor",
+    "best_validation_score": 13574.241007625853,
+    "validation_and_test": {
+      "default": {
+        "parameters": {
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 1.0,
+          "min_child_weight": 1.0
+        },
+        "test": {
+          "metrics": {
+            "mae": 15627.955878039676,
+            "mse": 924881941.1540837,
+            "rmse": 30411.87171408698,
+            "r2": 0.8694667568444476,
+            "mape": 0.08373537476559985
+          },
+          "metric_notes": {},
+          "sample_count": 586,
+          "labels": [],
+          "confusion_matrix": []
+        },
+        "model_artifact": "attempt_44469e68ba7f4b29b9ea2a04ca6fb276/default/model.joblib"
+      },
+      "optimized": {
+        "parameters": {
+          "n_estimators": 344,
+          "learning_rate": 0.08980419741482891,
+          "max_depth": 5,
+          "colsample_bytree": 0.8190811286458388,
+          "reg_lambda": 0.23736071693499383,
+          "min_child_weight": 3.359712648460331
+        },
+        "test": {
+          "metrics": {
+            "mae": 15243.20497146971,
+            "mse": 1035907664.9191465,
+            "rmse": 32185.519491211362,
+            "r2": 0.8537971376726623,
+            "mape": 0.08026895454649066
+          },
+          "metric_notes": {},
+          "sample_count": 586,
+          "labels": [],
+          "confusion_matrix": []
+        },
+        "model_artifact": "attempt_44469e68ba7f4b29b9ea2a04ca6fb276/optimized/model.joblib"
+      }
+    },
+    "trials": [
+      {
+        "number": 0,
+        "state": "COMPLETE",
+        "value": 14916.426481175342,
+        "model_name": "XGBRegressor",
+        "parameters": {
+          "n_estimators": 100,
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "colsample_bytree": 1.0,
+          "reg_lambda": 1.0,
+          "min_child_weight": 1.0
+        },
+        "is_baseline": true,
+        "created_at": "2026-12-04T04:36:35.100235+00:00",
+        "started_at": "2026-12-04T04:36:35.125385+00:00",
+        "finished_at": "2026-12-04T04:36:35.844964+00:00",
+        "duration_seconds": 0.719579,
+        "worker_id": "worker_dda11658471447eda2b881c762e6e05a",
+        "metrics": {
+          "mae": 14916.426481175342,
+          "mse": 639365630.465521,
+          "rmse": 25285.680344129974,
+          "r2": 0.8955837552743419,
+          "mape": 0.0857005568990538
+        },
+        "fit_seconds": 0.5528740000445396,
+        "evaluation_seconds": 0.08495040005072951,
+        "error": null
+      },
+      {
+        "number": 1,
+        "state": "COMPLETE",
+        "value": 13574.241007625853,
+        "model_name": "XGBRegressor",
+        "parameters": {
+          "n_estimators": 344,
+          "learning_rate": 0.08980419741482891,
+          "max_depth": 5,
+          "colsample_bytree": 0.8190811286458388,
+          "reg_lambda": 0.23736071693499383,
+          "min_child_weight": 3.359712648460331
+        },
+        "is_baseline": false,
+        "created_at": "2026-12-04T04:36:35.897714+00:00",
+        "started_at": "2026-12-04T04:36:35.872325+00:00",
+        "finished_at": "2026-12-04T04:36:36.755701+00:00",
+        "duration_seconds": 0.883376,
+        "worker_id": "worker_dda11658471447eda2b881c762e6e05a",
+        "metrics": {
+          "mae": 13574.241007625853,
+          "mse": 520591802.0739087,
+          "rmse": 22816.48093098295,
+          "r2": 0.9149809773666713,
+          "mape": 0.07957555377227674
+        },
+        "fit_seconds": 0.7055627999361604,
+        "evaluation_seconds": 0.060285499901510775,
+        "error": null
+      }
+    ]
+  }
+]

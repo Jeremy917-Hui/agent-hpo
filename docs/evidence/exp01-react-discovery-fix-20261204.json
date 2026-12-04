@@ -1,0 +1,2331 @@
+{
+  "model": "deepseek-v4.1-flash-1017",
+  "react_sha256": "e323d6f7ff3c9a49c77641087431f0e28cf1ee451f22a1b0fdd5648924808570",
+  "runs_created": 0,
+  "rechecks": [
+    {
+      "dataset": {
+        "id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+        "source_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+        "sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+        "rows": 45211,
+        "columns": 16,
+        "target": "y",
+        "task_type": "classification"
+      },
+      "case": {
+        "id": "D03",
+        "kind": "discovery",
+        "message": "查清 XGBoost 在分类和回归里分别用什么估计器。用适合订阅任务的 XGBoost 估计器，按 average_precision，6 个 Trial。",
+        "models": [
+          "XGBClassifier"
+        ],
+        "metric": "average_precision",
+        "trials": 6
+      },
+      "results": [
+        {
+          "case": "D03",
+          "kind": "discovery",
+          "group": "D",
+          "repeat": 1,
+          "request_id": "agent_b40cb11aaeab4bf6a5a145908104163e",
+          "status": "PLAN_READY",
+          "passed": true,
+          "message": "XGBoost 在注册表中按任务分为两个估计器：分类用 xgboost.XGBClassifier，回归用 xgboost.XGBRegressor。本数据集目标列 y 是二分类（no/yes，5289 正例），订阅预测属于分类任务，因此选用 XGBClassifier（支持 average_precision，方向 maximize）。方案：单模型 XGBClassifier，目标列 y，指标 average_precision，每模型 6 个 Trial（共 6 个，含 baseline），沿用默认参数空间与默认早停 10，CPU 单线程、种子 2021、验证/测试各 0.2，绑定数据集 sha256 a78d2754…daab。已通过校验，状态 PENDING_APPROVAL，等待审批。",
+          "terminal_error": null,
+          "planning_ms": 8944.303,
+          "model_rounds": 5,
+          "total_tokens": 25969,
+          "model_request_usage": [
+            {
+              "prompt_tokens": 2831,
+              "completion_tokens": 102,
+              "total_tokens": 2933
+            },
+            {
+              "prompt_tokens": 4612,
+              "completion_tokens": 73,
+              "total_tokens": 4685
+            },
+            {
+              "prompt_tokens": 5465,
+              "completion_tokens": 79,
+              "total_tokens": 5544
+            },
+            {
+              "prompt_tokens": 5692,
+              "completion_tokens": 213,
+              "total_tokens": 5905
+            },
+            {
+              "prompt_tokens": 6723,
+              "completion_tokens": 179,
+              "total_tokens": 6902
+            }
+          ],
+          "model_retries": [],
+          "core_workflow": true,
+          "calls": [
+            {
+              "name": "inspect_dataset",
+              "arguments": {
+                "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 78.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "classification"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBClassifier"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 15.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "regression"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_model_config",
+              "arguments": {
+                "model_name": "XGBClassifier",
+                "task_type": "classification",
+                "metrics": [
+                  "average_precision"
+                ]
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_experiment_plan",
+              "arguments": {
+                "plan": {
+                  "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+                  "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+                  "task_type": "classification",
+                  "target_column": "y",
+                  "models": [
+                    "XGBClassifier"
+                  ],
+                  "trials_per_model": 6,
+                  "metric": "average_precision",
+                  "direction": "maximize",
+                  "execution": {
+                    "device": "cpu",
+                    "cpu_threads": 1,
+                    "memory_limit_mb": 512,
+                    "random_seed": 2021,
+                    "test_fraction": 0.2,
+                    "validation_fraction": 0.2
+                  }
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 140.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            }
+          ],
+          "pending_plan": {
+            "status": "PENDING_APPROVAL",
+            "task_type": "classification",
+            "plan_hash": "557d6f92ee8648225dda6f9a4a6a10d9e9b533cdc32b71a4765c6a8337b5cb06",
+            "run_plan": {
+              "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+              "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+              "target_column": "y",
+              "models": [
+                "XGBClassifier"
+              ],
+              "total_trials": 6,
+              "metric": "average_precision",
+              "timeout_seconds": 600,
+              "execution": {
+                "device": "cpu",
+                "cpu_threads": 1,
+                "memory_limit_mb": 512,
+                "random_seed": 2021,
+                "test_fraction": 0.2,
+                "validation_fraction": 0.2
+              },
+              "fixed_parameters": {},
+              "model_specs": {
+                "XGBClassifier": {
+                  "model_name": "XGBClassifier",
+                  "framework": "xgboost",
+                  "task_type": "classification",
+                  "adapter": "ScikitLearnAdapter",
+                  "description": "xgboost 梯度提升树分类。",
+                  "parameter_space": {
+                    "n_estimators": {
+                      "kind": "int",
+                      "default": 100,
+                      "low": 30.0,
+                      "high": 500.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "learning_rate": {
+                      "kind": "float",
+                      "default": 0.1,
+                      "low": 0.01,
+                      "high": 0.3,
+                      "log": true,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "max_depth": {
+                      "kind": "int",
+                      "default": 6,
+                      "low": 2.0,
+                      "high": 12.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "colsample_bytree": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.5,
+                      "high": 1.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "reg_lambda": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.0,
+                      "high": 10.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "min_child_weight": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 1.0,
+                      "high": 20.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    }
+                  },
+                  "supported_metrics": [
+                    "accuracy",
+                    "precision_macro",
+                    "recall_macro",
+                    "f1_macro",
+                    "roc_auc",
+                    "average_precision"
+                  ],
+                  "capabilities": [
+                    "train",
+                    "evaluate",
+                    "save_model",
+                    "predict",
+                    "predict_proba",
+                    "sparse_input"
+                  ],
+                  "execution_requirements": {
+                    "supported_devices": [
+                      "cpu"
+                    ],
+                    "cpu_threads": 1,
+                    "gpu_count": 0,
+                    "minimum_memory_mb": 64,
+                    "maximum_rows": null,
+                    "pairwise": false
+                  },
+                  "estimator_class": "xgboost.XGBClassifier",
+                  "preprocessing_requirements": {
+                    "standardize": false,
+                    "sparse_encoding": true,
+                    "nonnegative": false
+                  },
+                  "validation_rules": []
+                }
+              },
+              "direction": "maximize",
+              "trial_budget": {
+                "per_model": 6,
+                "early_stopping_patience": 10
+              }
+            }
+          }
+        },
+        {
+          "case": "D03",
+          "kind": "discovery",
+          "group": "B",
+          "repeat": 1,
+          "request_id": "agent_2e7ca2f9c50c41c79cad339563d8a676",
+          "status": "PLAN_READY",
+          "passed": true,
+          "message": "XGBoost 的估计器：分类任务用 xgboost.XGBClassifier，回归任务用 xgboost.XGBRegressor（两者参数空间相同，但指标不同：分类支持 average_precision，回归只支持 mae/mse/rmse/r2/mape）。本数据集目标列 y 是二分类（no/yes，5289 正例），订阅预测属于分类任务，因此选用 XGBClassifier。方案：单模型 XGBClassifier，目标列 y，指标 average_precision（maximize），每模型 6 个 Trial（共 6 个，含默认配置），沿用默认参数空间与早停 10，CPU 单线程、512MB、种子 2021、验证/测试各 0.2；已通过校验，状态 PENDING_APPROVAL，等待审批。",
+          "terminal_error": null,
+          "planning_ms": 8947.372,
+          "model_rounds": 5,
+          "total_tokens": 27113,
+          "model_request_usage": [
+            {
+              "prompt_tokens": 2831,
+              "completion_tokens": 102,
+              "total_tokens": 2933
+            },
+            {
+              "prompt_tokens": 4612,
+              "completion_tokens": 73,
+              "total_tokens": 4685
+            },
+            {
+              "prompt_tokens": 5465,
+              "completion_tokens": 113,
+              "total_tokens": 5578
+            },
+            {
+              "prompt_tokens": 6241,
+              "completion_tokens": 213,
+              "total_tokens": 6454
+            },
+            {
+              "prompt_tokens": 7272,
+              "completion_tokens": 191,
+              "total_tokens": 7463
+            }
+          ],
+          "model_retries": [],
+          "core_workflow": true,
+          "calls": [
+            {
+              "name": "inspect_dataset",
+              "arguments": {
+                "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 78.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "classification"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBClassifier"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "regression"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBRegressor"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 15.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_model_config",
+              "arguments": {
+                "model_name": "XGBClassifier",
+                "task_type": "classification",
+                "metrics": [
+                  "average_precision"
+                ]
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_experiment_plan",
+              "arguments": {
+                "plan": {
+                  "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+                  "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+                  "task_type": "classification",
+                  "target_column": "y",
+                  "models": [
+                    "XGBClassifier"
+                  ],
+                  "trials_per_model": 6,
+                  "metric": "average_precision",
+                  "direction": "maximize",
+                  "execution": {
+                    "device": "cpu",
+                    "cpu_threads": 1,
+                    "memory_limit_mb": 512,
+                    "random_seed": 2021,
+                    "test_fraction": 0.2,
+                    "validation_fraction": 0.2
+                  }
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 141.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            }
+          ],
+          "pending_plan": {
+            "status": "PENDING_APPROVAL",
+            "task_type": "classification",
+            "plan_hash": "557d6f92ee8648225dda6f9a4a6a10d9e9b533cdc32b71a4765c6a8337b5cb06",
+            "run_plan": {
+              "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+              "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+              "target_column": "y",
+              "models": [
+                "XGBClassifier"
+              ],
+              "total_trials": 6,
+              "metric": "average_precision",
+              "timeout_seconds": 600,
+              "execution": {
+                "device": "cpu",
+                "cpu_threads": 1,
+                "memory_limit_mb": 512,
+                "random_seed": 2021,
+                "test_fraction": 0.2,
+                "validation_fraction": 0.2
+              },
+              "fixed_parameters": {},
+              "model_specs": {
+                "XGBClassifier": {
+                  "model_name": "XGBClassifier",
+                  "framework": "xgboost",
+                  "task_type": "classification",
+                  "adapter": "ScikitLearnAdapter",
+                  "description": "xgboost 梯度提升树分类。",
+                  "parameter_space": {
+                    "n_estimators": {
+                      "kind": "int",
+                      "default": 100,
+                      "low": 30.0,
+                      "high": 500.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "learning_rate": {
+                      "kind": "float",
+                      "default": 0.1,
+                      "low": 0.01,
+                      "high": 0.3,
+                      "log": true,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "max_depth": {
+                      "kind": "int",
+                      "default": 6,
+                      "low": 2.0,
+                      "high": 12.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "colsample_bytree": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.5,
+                      "high": 1.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "reg_lambda": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.0,
+                      "high": 10.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "min_child_weight": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 1.0,
+                      "high": 20.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    }
+                  },
+                  "supported_metrics": [
+                    "accuracy",
+                    "precision_macro",
+                    "recall_macro",
+                    "f1_macro",
+                    "roc_auc",
+                    "average_precision"
+                  ],
+                  "capabilities": [
+                    "train",
+                    "evaluate",
+                    "save_model",
+                    "predict",
+                    "predict_proba",
+                    "sparse_input"
+                  ],
+                  "execution_requirements": {
+                    "supported_devices": [
+                      "cpu"
+                    ],
+                    "cpu_threads": 1,
+                    "gpu_count": 0,
+                    "minimum_memory_mb": 64,
+                    "maximum_rows": null,
+                    "pairwise": false
+                  },
+                  "estimator_class": "xgboost.XGBClassifier",
+                  "preprocessing_requirements": {
+                    "standardize": false,
+                    "sparse_encoding": true,
+                    "nonnegative": false
+                  },
+                  "validation_rules": []
+                }
+              },
+              "direction": "maximize",
+              "trial_budget": {
+                "per_model": 6,
+                "early_stopping_patience": 10
+              }
+            }
+          }
+        },
+        {
+          "case": "D03",
+          "kind": "discovery",
+          "group": "C",
+          "repeat": 1,
+          "request_id": "agent_495d5e01d6fc46848f98a0e65ee48150",
+          "status": "PLAN_READY",
+          "passed": true,
+          "message": "XGBoost 的估计器：分类任务用 xgboost.XGBClassifier，回归任务用 xgboost.XGBRegressor。本数据集的目标列 y 是二分类（no/yes，5289 个正例），订阅预测属于分类任务，因此选用 XGBClassifier（已注册，支持 average_precision，方向为 maximize）。方案：单模型 XGBClassifier，目标列 y，指标 average_precision，每模型 6 个 Trial（共 6 个，含 baseline），沿用默认参数空间与默认早停（连续 10 个有效 Trial 无改善），CPU 单线程、512MB、种子 2021、验证/测试各 0.2，测试集不参与搜索。方案已通过校验，状态 PENDING_APPROVAL，等待审批。",
+          "terminal_error": null,
+          "planning_ms": 9168.126,
+          "model_rounds": 5,
+          "total_tokens": 26217,
+          "model_request_usage": [
+            {
+              "prompt_tokens": 2831,
+              "completion_tokens": 102,
+              "total_tokens": 2933
+            },
+            {
+              "prompt_tokens": 4612,
+              "completion_tokens": 73,
+              "total_tokens": 4685
+            },
+            {
+              "prompt_tokens": 5465,
+              "completion_tokens": 146,
+              "total_tokens": 5611
+            },
+            {
+              "prompt_tokens": 5759,
+              "completion_tokens": 233,
+              "total_tokens": 5992
+            },
+            {
+              "prompt_tokens": 6810,
+              "completion_tokens": 186,
+              "total_tokens": 6996
+            }
+          ],
+          "model_retries": [],
+          "core_workflow": true,
+          "calls": [
+            {
+              "name": "inspect_dataset",
+              "arguments": {
+                "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 62.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "classification"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBClassifier"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "regression"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_model_config",
+              "arguments": {
+                "model_name": "XGBClassifier",
+                "task_type": "classification",
+                "metrics": [
+                  "average_precision"
+                ],
+                "execution": {
+                  "device": "cpu",
+                  "cpu_threads": 1,
+                  "memory_limit_mb": 512,
+                  "random_seed": 2021,
+                  "test_fraction": 0.2,
+                  "validation_fraction": 0.2
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_experiment_plan",
+              "arguments": {
+                "plan": {
+                  "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+                  "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+                  "task_type": "classification",
+                  "target_column": "y",
+                  "models": [
+                    "XGBClassifier"
+                  ],
+                  "trials_per_model": 6,
+                  "early_stopping_patience": 10,
+                  "metric": "average_precision",
+                  "direction": "maximize",
+                  "timeout_seconds": 600,
+                  "execution": {
+                    "device": "cpu",
+                    "cpu_threads": 1,
+                    "memory_limit_mb": 512,
+                    "random_seed": 2021,
+                    "test_fraction": 0.2,
+                    "validation_fraction": 0.2
+                  }
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 141.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            }
+          ],
+          "pending_plan": {
+            "status": "PENDING_APPROVAL",
+            "task_type": "classification",
+            "plan_hash": "557d6f92ee8648225dda6f9a4a6a10d9e9b533cdc32b71a4765c6a8337b5cb06",
+            "run_plan": {
+              "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+              "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+              "target_column": "y",
+              "models": [
+                "XGBClassifier"
+              ],
+              "total_trials": 6,
+              "metric": "average_precision",
+              "timeout_seconds": 600,
+              "execution": {
+                "device": "cpu",
+                "cpu_threads": 1,
+                "memory_limit_mb": 512,
+                "random_seed": 2021,
+                "test_fraction": 0.2,
+                "validation_fraction": 0.2
+              },
+              "fixed_parameters": {},
+              "model_specs": {
+                "XGBClassifier": {
+                  "model_name": "XGBClassifier",
+                  "framework": "xgboost",
+                  "task_type": "classification",
+                  "adapter": "ScikitLearnAdapter",
+                  "description": "xgboost 梯度提升树分类。",
+                  "parameter_space": {
+                    "n_estimators": {
+                      "kind": "int",
+                      "default": 100,
+                      "low": 30.0,
+                      "high": 500.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "learning_rate": {
+                      "kind": "float",
+                      "default": 0.1,
+                      "low": 0.01,
+                      "high": 0.3,
+                      "log": true,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "max_depth": {
+                      "kind": "int",
+                      "default": 6,
+                      "low": 2.0,
+                      "high": 12.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "colsample_bytree": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.5,
+                      "high": 1.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "reg_lambda": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.0,
+                      "high": 10.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "min_child_weight": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 1.0,
+                      "high": 20.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    }
+                  },
+                  "supported_metrics": [
+                    "accuracy",
+                    "precision_macro",
+                    "recall_macro",
+                    "f1_macro",
+                    "roc_auc",
+                    "average_precision"
+                  ],
+                  "capabilities": [
+                    "train",
+                    "evaluate",
+                    "save_model",
+                    "predict",
+                    "predict_proba",
+                    "sparse_input"
+                  ],
+                  "execution_requirements": {
+                    "supported_devices": [
+                      "cpu"
+                    ],
+                    "cpu_threads": 1,
+                    "gpu_count": 0,
+                    "minimum_memory_mb": 64,
+                    "maximum_rows": null,
+                    "pairwise": false
+                  },
+                  "estimator_class": "xgboost.XGBClassifier",
+                  "preprocessing_requirements": {
+                    "standardize": false,
+                    "sparse_encoding": true,
+                    "nonnegative": false
+                  },
+                  "validation_rules": []
+                }
+              },
+              "direction": "maximize",
+              "trial_budget": {
+                "per_model": 6,
+                "early_stopping_patience": 10
+              }
+            }
+          }
+        },
+        {
+          "case": "D03",
+          "kind": "discovery",
+          "group": "A",
+          "repeat": 1,
+          "request_id": "agent_c50916f09ed04cdd9d36629887f8ed08",
+          "status": "PLAN_READY",
+          "passed": true,
+          "message": "XGBoost 在本服务注册了两个估计器：分类任务用 xgboost.XGBClassifier，回归任务用 xgboost.XGBRegressor。订阅预测任务（目标列 y，取值 yes/no，正类 yes 占 5289/45211）属于二分类，因此选用 XGBClassifier。方案：数据集 dataset_790bbd7d2b52421dbd38e4ef273c1e9b（sha256 a78d2754…daab），目标列 y，指标 average_precision（方向 maximize），每模型 6 个 Trial（共 6 个，含基线），连续 10 个有效 Trial 无改善早停，参数沿用模型默认 parameter_space，未提交区间覆盖；执行配置为 CPU、1 线程、512MB、种子 2021、验证/测试各 0.2。校验已通过并冻结为 PENDING_APPROVAL，等待审批。",
+          "terminal_error": null,
+          "planning_ms": 9188.903,
+          "model_rounds": 5,
+          "total_tokens": 26054,
+          "model_request_usage": [
+            {
+              "prompt_tokens": 2833,
+              "completion_tokens": 102,
+              "total_tokens": 2935
+            },
+            {
+              "prompt_tokens": 4614,
+              "completion_tokens": 73,
+              "total_tokens": 4687
+            },
+            {
+              "prompt_tokens": 5467,
+              "completion_tokens": 79,
+              "total_tokens": 5546
+            },
+            {
+              "prompt_tokens": 5694,
+              "completion_tokens": 233,
+              "total_tokens": 5927
+            },
+            {
+              "prompt_tokens": 6745,
+              "completion_tokens": 214,
+              "total_tokens": 6959
+            }
+          ],
+          "model_retries": [],
+          "core_workflow": true,
+          "calls": [
+            {
+              "name": "inspect_dataset",
+              "arguments": {
+                "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 78.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "classification"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBClassifier"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "regression"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "validate_model_config",
+              "arguments": {
+                "model_name": "XGBClassifier",
+                "task_type": "classification",
+                "metrics": [
+                  "average_precision"
+                ]
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "validate_experiment_plan",
+              "arguments": {
+                "plan": {
+                  "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+                  "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+                  "task_type": "classification",
+                  "target_column": "y",
+                  "models": [
+                    "XGBClassifier"
+                  ],
+                  "trials_per_model": 6,
+                  "early_stopping_patience": 10,
+                  "metric": "average_precision",
+                  "direction": "maximize",
+                  "timeout_seconds": 600,
+                  "execution": {
+                    "device": "cpu",
+                    "cpu_threads": 1,
+                    "memory_limit_mb": 512,
+                    "random_seed": 2021,
+                    "test_fraction": 0.2,
+                    "validation_fraction": 0.2
+                  }
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 141.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            }
+          ],
+          "pending_plan": {
+            "status": "PENDING_APPROVAL",
+            "task_type": "classification",
+            "plan_hash": "557d6f92ee8648225dda6f9a4a6a10d9e9b533cdc32b71a4765c6a8337b5cb06",
+            "run_plan": {
+              "dataset_id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+              "dataset_sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+              "target_column": "y",
+              "models": [
+                "XGBClassifier"
+              ],
+              "total_trials": 6,
+              "metric": "average_precision",
+              "timeout_seconds": 600,
+              "execution": {
+                "device": "cpu",
+                "cpu_threads": 1,
+                "memory_limit_mb": 512,
+                "random_seed": 2021,
+                "test_fraction": 0.2,
+                "validation_fraction": 0.2
+              },
+              "fixed_parameters": {},
+              "model_specs": {
+                "XGBClassifier": {
+                  "model_name": "XGBClassifier",
+                  "framework": "xgboost",
+                  "task_type": "classification",
+                  "adapter": "ScikitLearnAdapter",
+                  "description": "xgboost 梯度提升树分类。",
+                  "parameter_space": {
+                    "n_estimators": {
+                      "kind": "int",
+                      "default": 100,
+                      "low": 30.0,
+                      "high": 500.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "learning_rate": {
+                      "kind": "float",
+                      "default": 0.1,
+                      "low": 0.01,
+                      "high": 0.3,
+                      "log": true,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "max_depth": {
+                      "kind": "int",
+                      "default": 6,
+                      "low": 2.0,
+                      "high": 12.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "colsample_bytree": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.5,
+                      "high": 1.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "reg_lambda": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.0,
+                      "high": 10.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "min_child_weight": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 1.0,
+                      "high": 20.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    }
+                  },
+                  "supported_metrics": [
+                    "accuracy",
+                    "precision_macro",
+                    "recall_macro",
+                    "f1_macro",
+                    "roc_auc",
+                    "average_precision"
+                  ],
+                  "capabilities": [
+                    "train",
+                    "evaluate",
+                    "save_model",
+                    "predict",
+                    "predict_proba",
+                    "sparse_input"
+                  ],
+                  "execution_requirements": {
+                    "supported_devices": [
+                      "cpu"
+                    ],
+                    "cpu_threads": 1,
+                    "gpu_count": 0,
+                    "minimum_memory_mb": 64,
+                    "maximum_rows": null,
+                    "pairwise": false
+                  },
+                  "estimator_class": "xgboost.XGBClassifier",
+                  "preprocessing_requirements": {
+                    "standardize": false,
+                    "sparse_encoding": true,
+                    "nonnegative": false
+                  },
+                  "validation_rules": []
+                }
+              },
+              "direction": "maximize",
+              "trial_budget": {
+                "per_model": 6,
+                "early_stopping_patience": 10
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dataset": {
+        "id": "dataset_0bee5855fda74852a735200866b0aaf4",
+        "source_sha256": "6cfe6cb525ba437de428653a1040e2aed7d696640bf75203786a6d7a0e67cfcc",
+        "sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+        "rows": 2930,
+        "columns": 80,
+        "target": "SalePrice",
+        "task_type": "regression"
+      },
+      "case": {
+        "id": "D01",
+        "kind": "discovery",
+        "message": "先查清当前目录中的 XGBoost 回归版，再核对 XGBoost 分类版的区别。用适合预测房屋成交价的版本，按 MAE 优化，合计 6 个 Trial。",
+        "models": [
+          "XGBRegressor"
+        ],
+        "metric": "mae",
+        "trials": 6
+      },
+      "results": [
+        {
+          "case": "D01",
+          "kind": "discovery",
+          "group": "D",
+          "repeat": 1,
+          "request_id": "agent_a255cc37fa1d45cf8df91c6634a8c313",
+          "status": "PLAN_READY",
+          "passed": true,
+          "message": "已核对：注册目录中 XGBoost 有两个版本——XGBRegressor（回归，指标 mae/mse/rmse/r2/mape）与 XGBClassifier（分类，指标 accuracy/f1_macro/roc_auc 等），参数空间相同但任务与指标不同。数据集 2930 行、80 列，已保存目标列 SalePrice（连续数值，12789–755000），属回归问题，故选用 XGBRegressor。方案：目标列 SalePrice，指标 MAE（minimize），合计 6 个 Trial（单模型，沿用默认参数空间，早停耐心 10），CPU 单线程、512MB、种子 2021、验证/测试各 0.2，测试集不参与搜索。方案已通过校验，状态 PENDING_APPROVAL，等待审批。",
+          "terminal_error": null,
+          "planning_ms": 8788.735,
+          "model_rounds": 5,
+          "total_tokens": 48671,
+          "model_request_usage": [
+            {
+              "prompt_tokens": 2835,
+              "completion_tokens": 99,
+              "total_tokens": 2934
+            },
+            {
+              "prompt_tokens": 9997,
+              "completion_tokens": 73,
+              "total_tokens": 10070
+            },
+            {
+              "prompt_tokens": 10847,
+              "completion_tokens": 113,
+              "total_tokens": 10960
+            },
+            {
+              "prompt_tokens": 11622,
+              "completion_tokens": 233,
+              "total_tokens": 11855
+            },
+            {
+              "prompt_tokens": 12658,
+              "completion_tokens": 194,
+              "total_tokens": 12852
+            }
+          ],
+          "model_retries": [],
+          "core_workflow": true,
+          "calls": [
+            {
+              "name": "inspect_dataset",
+              "arguments": {
+                "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 15.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "regression"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "classification"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBRegressor"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 15.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBClassifier"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_model_config",
+              "arguments": {
+                "model_name": "XGBRegressor",
+                "task_type": "regression",
+                "metrics": [
+                  "mae"
+                ]
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_experiment_plan",
+              "arguments": {
+                "plan": {
+                  "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4",
+                  "dataset_sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+                  "task_type": "regression",
+                  "target_column": "SalePrice",
+                  "models": [
+                    "XGBRegressor"
+                  ],
+                  "total_trials": 6,
+                  "early_stopping_patience": 10,
+                  "metric": "mae",
+                  "direction": "minimize",
+                  "timeout_seconds": 600,
+                  "execution": {
+                    "device": "cpu",
+                    "cpu_threads": 1,
+                    "memory_limit_mb": 512,
+                    "random_seed": 2021,
+                    "test_fraction": 0.2,
+                    "validation_fraction": 0.2
+                  }
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            }
+          ],
+          "pending_plan": {
+            "status": "PENDING_APPROVAL",
+            "task_type": "regression",
+            "plan_hash": "d007c41c7d2297934689463aa3a8a7eacd890509ed1c3580efe39ef5fad9f3b6",
+            "run_plan": {
+              "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4",
+              "dataset_sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+              "target_column": "SalePrice",
+              "models": [
+                "XGBRegressor"
+              ],
+              "total_trials": 6,
+              "metric": "mae",
+              "timeout_seconds": 600,
+              "execution": {
+                "device": "cpu",
+                "cpu_threads": 1,
+                "memory_limit_mb": 512,
+                "random_seed": 2021,
+                "test_fraction": 0.2,
+                "validation_fraction": 0.2
+              },
+              "fixed_parameters": {},
+              "model_specs": {
+                "XGBRegressor": {
+                  "model_name": "XGBRegressor",
+                  "framework": "xgboost",
+                  "task_type": "regression",
+                  "adapter": "ScikitLearnAdapter",
+                  "description": "xgboost 梯度提升树回归。",
+                  "parameter_space": {
+                    "n_estimators": {
+                      "kind": "int",
+                      "default": 100,
+                      "low": 30.0,
+                      "high": 500.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "learning_rate": {
+                      "kind": "float",
+                      "default": 0.1,
+                      "low": 0.01,
+                      "high": 0.3,
+                      "log": true,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "max_depth": {
+                      "kind": "int",
+                      "default": 6,
+                      "low": 2.0,
+                      "high": 12.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "colsample_bytree": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.5,
+                      "high": 1.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "reg_lambda": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.0,
+                      "high": 10.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "min_child_weight": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 1.0,
+                      "high": 20.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    }
+                  },
+                  "supported_metrics": [
+                    "mae",
+                    "mse",
+                    "rmse",
+                    "r2",
+                    "mape"
+                  ],
+                  "capabilities": [
+                    "train",
+                    "evaluate",
+                    "save_model",
+                    "predict",
+                    "sparse_input"
+                  ],
+                  "execution_requirements": {
+                    "supported_devices": [
+                      "cpu"
+                    ],
+                    "cpu_threads": 1,
+                    "gpu_count": 0,
+                    "minimum_memory_mb": 64,
+                    "maximum_rows": null,
+                    "pairwise": false
+                  },
+                  "estimator_class": "xgboost.XGBRegressor",
+                  "preprocessing_requirements": {
+                    "standardize": false,
+                    "sparse_encoding": true,
+                    "nonnegative": false
+                  },
+                  "validation_rules": []
+                }
+              },
+              "direction": "minimize",
+              "trial_budget": {
+                "per_model": 100,
+                "early_stopping_patience": 10
+              }
+            }
+          }
+        },
+        {
+          "case": "D01",
+          "kind": "discovery",
+          "group": "B",
+          "repeat": 1,
+          "request_id": "agent_5eceeac098914cb1948f9396fefc29f1",
+          "status": "PLAN_READY",
+          "passed": true,
+          "message": "已核对：目录中 XGBoost 有两个版本——XGBRegressor（回归，指标 mae/mse/rmse/r2/mape）与 XGBClassifier（分类，指标 accuracy/f1_macro/roc_auc 等），两者参数空间相同但任务与指标不同。数据集 2930 行、80 列，已保存目标列 SalePrice 为连续数值（12789–755000），属回归问题，故选用 XGBRegressor，按 MAE（minimize）优化，合计 6 个 Trial（单模型，沿用默认参数空间，早停耐心 10），切分 0.2/0.2、种子 2021、CPU 单线程、512MB。方案已通过校验并冻结为 PENDING_APPROVAL，等待你批准后才会创建 Run。",
+          "terminal_error": null,
+          "planning_ms": 9050.488,
+          "model_rounds": 5,
+          "total_tokens": 48870,
+          "model_request_usage": [
+            {
+              "prompt_tokens": 2835,
+              "completion_tokens": 99,
+              "total_tokens": 2934
+            },
+            {
+              "prompt_tokens": 9997,
+              "completion_tokens": 73,
+              "total_tokens": 10070
+            },
+            {
+              "prompt_tokens": 10847,
+              "completion_tokens": 180,
+              "total_tokens": 11027
+            },
+            {
+              "prompt_tokens": 11689,
+              "completion_tokens": 233,
+              "total_tokens": 11922
+            },
+            {
+              "prompt_tokens": 12725,
+              "completion_tokens": 192,
+              "total_tokens": 12917
+            }
+          ],
+          "model_retries": [],
+          "core_workflow": true,
+          "calls": [
+            {
+              "name": "inspect_dataset",
+              "arguments": {
+                "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "regression"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 15.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "classification"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBRegressor"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBClassifier"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_model_config",
+              "arguments": {
+                "model_name": "XGBRegressor",
+                "task_type": "regression",
+                "metrics": [
+                  "mae"
+                ],
+                "execution": {
+                  "device": "cpu",
+                  "cpu_threads": 1,
+                  "memory_limit_mb": 512,
+                  "random_seed": 2021,
+                  "test_fraction": 0.2,
+                  "validation_fraction": 0.2
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_experiment_plan",
+              "arguments": {
+                "plan": {
+                  "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4",
+                  "dataset_sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+                  "task_type": "regression",
+                  "target_column": "SalePrice",
+                  "models": [
+                    "XGBRegressor"
+                  ],
+                  "total_trials": 6,
+                  "early_stopping_patience": 10,
+                  "metric": "mae",
+                  "direction": "minimize",
+                  "timeout_seconds": 600,
+                  "execution": {
+                    "device": "cpu",
+                    "cpu_threads": 1,
+                    "memory_limit_mb": 512,
+                    "random_seed": 2021,
+                    "test_fraction": 0.2,
+                    "validation_fraction": 0.2
+                  }
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 15.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            }
+          ],
+          "pending_plan": {
+            "status": "PENDING_APPROVAL",
+            "task_type": "regression",
+            "plan_hash": "d007c41c7d2297934689463aa3a8a7eacd890509ed1c3580efe39ef5fad9f3b6",
+            "run_plan": {
+              "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4",
+              "dataset_sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+              "target_column": "SalePrice",
+              "models": [
+                "XGBRegressor"
+              ],
+              "total_trials": 6,
+              "metric": "mae",
+              "timeout_seconds": 600,
+              "execution": {
+                "device": "cpu",
+                "cpu_threads": 1,
+                "memory_limit_mb": 512,
+                "random_seed": 2021,
+                "test_fraction": 0.2,
+                "validation_fraction": 0.2
+              },
+              "fixed_parameters": {},
+              "model_specs": {
+                "XGBRegressor": {
+                  "model_name": "XGBRegressor",
+                  "framework": "xgboost",
+                  "task_type": "regression",
+                  "adapter": "ScikitLearnAdapter",
+                  "description": "xgboost 梯度提升树回归。",
+                  "parameter_space": {
+                    "n_estimators": {
+                      "kind": "int",
+                      "default": 100,
+                      "low": 30.0,
+                      "high": 500.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "learning_rate": {
+                      "kind": "float",
+                      "default": 0.1,
+                      "low": 0.01,
+                      "high": 0.3,
+                      "log": true,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "max_depth": {
+                      "kind": "int",
+                      "default": 6,
+                      "low": 2.0,
+                      "high": 12.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "colsample_bytree": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.5,
+                      "high": 1.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "reg_lambda": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.0,
+                      "high": 10.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "min_child_weight": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 1.0,
+                      "high": 20.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    }
+                  },
+                  "supported_metrics": [
+                    "mae",
+                    "mse",
+                    "rmse",
+                    "r2",
+                    "mape"
+                  ],
+                  "capabilities": [
+                    "train",
+                    "evaluate",
+                    "save_model",
+                    "predict",
+                    "sparse_input"
+                  ],
+                  "execution_requirements": {
+                    "supported_devices": [
+                      "cpu"
+                    ],
+                    "cpu_threads": 1,
+                    "gpu_count": 0,
+                    "minimum_memory_mb": 64,
+                    "maximum_rows": null,
+                    "pairwise": false
+                  },
+                  "estimator_class": "xgboost.XGBRegressor",
+                  "preprocessing_requirements": {
+                    "standardize": false,
+                    "sparse_encoding": true,
+                    "nonnegative": false
+                  },
+                  "validation_rules": []
+                }
+              },
+              "direction": "minimize",
+              "trial_budget": {
+                "per_model": 100,
+                "early_stopping_patience": 10
+              }
+            }
+          }
+        },
+        {
+          "case": "D01",
+          "kind": "discovery",
+          "group": "C",
+          "repeat": 1,
+          "request_id": "agent_71bd143cac624cd69f82702079215faa",
+          "status": "PLAN_READY",
+          "passed": true,
+          "message": "已核对：目录中 XGBoost 有两个注册版本——XGBRegressor（回归，指标 mae/mse/rmse/r2/mape）与 XGBClassifier（分类，指标 accuracy/f1_macro/roc_auc 等），两者参数空间相同但任务与指标不同。数据集 2930 行、80 列，已保存目标列 SalePrice（连续数值，12789–755000），属回归问题，故选用 XGBRegressor，按 MAE 最小化优化，合计 6 个 Trial（单模型预算，含默认参数基线，沿用默认参数空间与早停 10），CPU 单线程、512MB、种子 2021、验证/测试各 0.2，测试集不参与搜索。方案已通过校验并冻结为 PENDING_APPROVAL，等待审批。",
+          "terminal_error": null,
+          "planning_ms": 9152.179,
+          "model_rounds": 5,
+          "total_tokens": 48765,
+          "model_request_usage": [
+            {
+              "prompt_tokens": 2835,
+              "completion_tokens": 99,
+              "total_tokens": 2934
+            },
+            {
+              "prompt_tokens": 9997,
+              "completion_tokens": 93,
+              "total_tokens": 10090
+            },
+            {
+              "prompt_tokens": 10866,
+              "completion_tokens": 113,
+              "total_tokens": 10979
+            },
+            {
+              "prompt_tokens": 11641,
+              "completion_tokens": 241,
+              "total_tokens": 11882
+            },
+            {
+              "prompt_tokens": 12685,
+              "completion_tokens": 195,
+              "total_tokens": 12880
+            }
+          ],
+          "model_retries": [],
+          "core_workflow": true,
+          "calls": [
+            {
+              "name": "inspect_dataset",
+              "arguments": {
+                "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "regression"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 31.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBRegressor"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "classification"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBClassifier"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_model_config",
+              "arguments": {
+                "model_name": "XGBRegressor",
+                "task_type": "regression",
+                "metrics": [
+                  "mae"
+                ]
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            },
+            {
+              "name": "validate_experiment_plan",
+              "arguments": {
+                "plan": {
+                  "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4",
+                  "dataset_sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+                  "task_type": "regression",
+                  "target_column": "SalePrice",
+                  "models": [
+                    "XGBRegressor"
+                  ],
+                  "total_trials": 6,
+                  "metric": "mae",
+                  "direction": "minimize",
+                  "early_stopping_patience": 10,
+                  "timeout_seconds": 600,
+                  "execution": {
+                    "device": "cpu",
+                    "cpu_threads": 1,
+                    "memory_limit_mb": 512,
+                    "random_seed": 2021,
+                    "test_fraction": 0.2,
+                    "validation_fraction": 0.2,
+                    "feature_selection_k": null
+                  }
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 16.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": true,
+              "fixture": false
+            }
+          ],
+          "pending_plan": {
+            "status": "PENDING_APPROVAL",
+            "task_type": "regression",
+            "plan_hash": "d007c41c7d2297934689463aa3a8a7eacd890509ed1c3580efe39ef5fad9f3b6",
+            "run_plan": {
+              "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4",
+              "dataset_sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+              "target_column": "SalePrice",
+              "models": [
+                "XGBRegressor"
+              ],
+              "total_trials": 6,
+              "metric": "mae",
+              "timeout_seconds": 600,
+              "execution": {
+                "device": "cpu",
+                "cpu_threads": 1,
+                "memory_limit_mb": 512,
+                "random_seed": 2021,
+                "test_fraction": 0.2,
+                "validation_fraction": 0.2
+              },
+              "fixed_parameters": {},
+              "model_specs": {
+                "XGBRegressor": {
+                  "model_name": "XGBRegressor",
+                  "framework": "xgboost",
+                  "task_type": "regression",
+                  "adapter": "ScikitLearnAdapter",
+                  "description": "xgboost 梯度提升树回归。",
+                  "parameter_space": {
+                    "n_estimators": {
+                      "kind": "int",
+                      "default": 100,
+                      "low": 30.0,
+                      "high": 500.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "learning_rate": {
+                      "kind": "float",
+                      "default": 0.1,
+                      "low": 0.01,
+                      "high": 0.3,
+                      "log": true,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "max_depth": {
+                      "kind": "int",
+                      "default": 6,
+                      "low": 2.0,
+                      "high": 12.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "colsample_bytree": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.5,
+                      "high": 1.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "reg_lambda": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.0,
+                      "high": 10.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "min_child_weight": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 1.0,
+                      "high": 20.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    }
+                  },
+                  "supported_metrics": [
+                    "mae",
+                    "mse",
+                    "rmse",
+                    "r2",
+                    "mape"
+                  ],
+                  "capabilities": [
+                    "train",
+                    "evaluate",
+                    "save_model",
+                    "predict",
+                    "sparse_input"
+                  ],
+                  "execution_requirements": {
+                    "supported_devices": [
+                      "cpu"
+                    ],
+                    "cpu_threads": 1,
+                    "gpu_count": 0,
+                    "minimum_memory_mb": 64,
+                    "maximum_rows": null,
+                    "pairwise": false
+                  },
+                  "estimator_class": "xgboost.XGBRegressor",
+                  "preprocessing_requirements": {
+                    "standardize": false,
+                    "sparse_encoding": true,
+                    "nonnegative": false
+                  },
+                  "validation_rules": []
+                }
+              },
+              "direction": "minimize",
+              "trial_budget": {
+                "per_model": 100,
+                "early_stopping_patience": 10
+              }
+            }
+          }
+        },
+        {
+          "case": "D01",
+          "kind": "discovery",
+          "group": "A",
+          "repeat": 1,
+          "request_id": "agent_587515b80e894af28afa11f1408e6e1b",
+          "status": "PLAN_READY",
+          "passed": true,
+          "message": "已核对：注册目录中 XGBoost 有两个版本——XGBRegressor（回归，指标 mae/mse/rmse/r2/mape）与 XGBClassifier（分类，指标 accuracy/f1_macro/roc_auc 等），二者参数空间相同但任务与指标不同。数据集 2930 行、80 列，已保存目标列 SalePrice 为连续数值（12789–755000），属回归问题，故选用 XGBRegressor，目标列绑定 SalePrice，指标 MAE（minimize），沿用默认参数空间，合计 6 个 Trial（单模型，early stopping patience 10），执行配置 CPU/1 线程/512MB/种子 2021/验证与测试各 0.2。方案已通过校验并冻结为 PENDING_APPROVAL，等待审批。",
+          "terminal_error": null,
+          "planning_ms": 9332.024,
+          "model_rounds": 5,
+          "total_tokens": 48680,
+          "model_request_usage": [
+            {
+              "prompt_tokens": 2837,
+              "completion_tokens": 99,
+              "total_tokens": 2936
+            },
+            {
+              "prompt_tokens": 9999,
+              "completion_tokens": 73,
+              "total_tokens": 10072
+            },
+            {
+              "prompt_tokens": 10849,
+              "completion_tokens": 113,
+              "total_tokens": 10962
+            },
+            {
+              "prompt_tokens": 11624,
+              "completion_tokens": 233,
+              "total_tokens": 11857
+            },
+            {
+              "prompt_tokens": 12660,
+              "completion_tokens": 193,
+              "total_tokens": 12853
+            }
+          ],
+          "model_retries": [],
+          "core_workflow": true,
+          "calls": [
+            {
+              "name": "inspect_dataset",
+              "arguments": {
+                "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "regression"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBRegressor"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "list_models",
+              "arguments": {
+                "task_type": "classification"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "get_model_spec",
+              "arguments": {
+                "model_name": "XGBClassifier"
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "validate_model_config",
+              "arguments": {
+                "model_name": "XGBRegressor",
+                "task_type": "regression",
+                "metrics": [
+                  "mae"
+                ]
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            },
+            {
+              "name": "validate_experiment_plan",
+              "arguments": {
+                "plan": {
+                  "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4",
+                  "dataset_sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+                  "task_type": "regression",
+                  "target_column": "SalePrice",
+                  "models": [
+                    "XGBRegressor"
+                  ],
+                  "total_trials": 6,
+                  "metric": "mae",
+                  "direction": "minimize",
+                  "early_stopping_patience": 10,
+                  "timeout_seconds": 600,
+                  "execution": {
+                    "device": "cpu",
+                    "cpu_threads": 1,
+                    "memory_limit_mb": 512,
+                    "random_seed": 2021,
+                    "test_fraction": 0.2,
+                    "validation_fraction": 0.2
+                  }
+                }
+              },
+              "ok": true,
+              "error": null,
+              "duration_ms": 0.0,
+              "known_tool": true,
+              "valid_arguments": true,
+              "rpc_dispatched": false,
+              "fixture": false
+            }
+          ],
+          "pending_plan": {
+            "status": "PENDING_APPROVAL",
+            "task_type": "regression",
+            "plan_hash": "d007c41c7d2297934689463aa3a8a7eacd890509ed1c3580efe39ef5fad9f3b6",
+            "run_plan": {
+              "dataset_id": "dataset_0bee5855fda74852a735200866b0aaf4",
+              "dataset_sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+              "target_column": "SalePrice",
+              "models": [
+                "XGBRegressor"
+              ],
+              "total_trials": 6,
+              "metric": "mae",
+              "timeout_seconds": 600,
+              "execution": {
+                "device": "cpu",
+                "cpu_threads": 1,
+                "memory_limit_mb": 512,
+                "random_seed": 2021,
+                "test_fraction": 0.2,
+                "validation_fraction": 0.2
+              },
+              "fixed_parameters": {},
+              "model_specs": {
+                "XGBRegressor": {
+                  "model_name": "XGBRegressor",
+                  "framework": "xgboost",
+                  "task_type": "regression",
+                  "adapter": "ScikitLearnAdapter",
+                  "description": "xgboost 梯度提升树回归。",
+                  "parameter_space": {
+                    "n_estimators": {
+                      "kind": "int",
+                      "default": 100,
+                      "low": 30.0,
+                      "high": 500.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "learning_rate": {
+                      "kind": "float",
+                      "default": 0.1,
+                      "low": 0.01,
+                      "high": 0.3,
+                      "log": true,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "max_depth": {
+                      "kind": "int",
+                      "default": 6,
+                      "low": 2.0,
+                      "high": 12.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "colsample_bytree": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.5,
+                      "high": 1.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "reg_lambda": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 0.0,
+                      "high": 10.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    },
+                    "min_child_weight": {
+                      "kind": "float",
+                      "default": 1.0,
+                      "low": 1.0,
+                      "high": 20.0,
+                      "log": false,
+                      "choices": [],
+                      "active_when": {}
+                    }
+                  },
+                  "supported_metrics": [
+                    "mae",
+                    "mse",
+                    "rmse",
+                    "r2",
+                    "mape"
+                  ],
+                  "capabilities": [
+                    "train",
+                    "evaluate",
+                    "save_model",
+                    "predict",
+                    "sparse_input"
+                  ],
+                  "execution_requirements": {
+                    "supported_devices": [
+                      "cpu"
+                    ],
+                    "cpu_threads": 1,
+                    "gpu_count": 0,
+                    "minimum_memory_mb": 64,
+                    "maximum_rows": null,
+                    "pairwise": false
+                  },
+                  "estimator_class": "xgboost.XGBRegressor",
+                  "preprocessing_requirements": {
+                    "standardize": false,
+                    "sparse_encoding": true,
+                    "nonnegative": false
+                  },
+                  "validation_rules": []
+                }
+              },
+              "direction": "minimize",
+              "trial_budget": {
+                "per_model": 100,
+                "early_stopping_patience": 10
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

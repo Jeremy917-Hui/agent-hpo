@@ -1,0 +1,134 @@
+{
+  "task": "santander-customer-transaction-prediction",
+  "group": "D",
+  "repeat": 3,
+  "seed": 2023,
+  "trial_budget": 80,
+  "compliant": true,
+  "llm_tokens": 85914,
+  "planning_ms": 7877.891,
+  "run_id": "run_000046_20261204T162026Z_dfb0d36b",
+  "instance_id": 2155020,
+  "status": "COMPLETED",
+  "elapsed_seconds": 1425.011,
+  "failure_reason": null,
+  "completed_trials": 80,
+  "valid_submission": true,
+  "terminal_trials": 80,
+  "failed_trials": 0,
+  "best_validation_at": {
+    "20": 0.896615700954861,
+    "40": 0.896615700954861,
+    "80": 0.896615700954861
+  },
+  "ledger_matches_optuna": true,
+  "best_model": "LGBMClassifier",
+  "best_validation_score": 0.896615700954861,
+  "stopping_reason": "TRIAL_BUDGET_REACHED",
+  "cloud_worker": {
+    "instance_id": 2155020,
+    "label": "矩池云 CPU Worker",
+    "hostname": "qK4jAV",
+    "worker_pid": 4707,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "lightgbm": "4.6.0",
+      "xgboost-cpu": "3.2.0"
+    },
+    "input_frames": 0,
+    "input_frame_bytes": 0,
+    "prepare_seconds": 76.323022400029,
+    "prepare_peak_rss_bytes": 5028519936,
+    "dataset_cache": true
+  },
+  "cloud_trial_workers": {
+    "trial_worker_013c6a720f0f4ba89e1ec646a4d7ffdf": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4697,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 79.72847480000928,
+      "prepare_peak_rss_bytes": 4993650688,
+      "dataset_cache": true
+    },
+    "trial_worker_1ed2b1d637dc4ed8b798ec057aa8829e": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4703,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 78.66790839994792,
+      "prepare_peak_rss_bytes": 4993609728,
+      "dataset_cache": true
+    },
+    "trial_worker_9449a0e93182469bae057a879d979f94": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4691,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 78.06792459997814,
+      "prepare_peak_rss_bytes": 4993527808,
+      "dataset_cache": true
+    },
+    "trial_worker_d82f0d9e70de4f12992b4355ec61c211": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4699,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 79.1396483000135,
+      "prepare_peak_rss_bytes": 4993630208,
+      "dataset_cache": true
+    }
+  },
+  "test_metrics": null,
+  "official_score": 0.8886665859793581,
+  "submission_rows": 40000,
+  "official_evaluator": {
+    "url": "https://raw.githubusercontent.com/LiqiangJing/DSBench/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/santander-customer-transaction-prediction_eval.py",
+    "sha256": "ca3f057c4aa1eeeb18ebe428545f3514cc54285e26589a2524981058c4e79eac",
+    "path": "tmp/benchmark-scorers-20261204/santander-customer-transaction-prediction.py"
+  },
+  "evaluator_compatibility": null
+}

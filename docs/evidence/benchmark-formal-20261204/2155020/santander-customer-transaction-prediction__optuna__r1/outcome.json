@@ -1,0 +1,129 @@
+{
+  "task": "santander-customer-transaction-prediction",
+  "group": "optuna",
+  "repeat": 1,
+  "seed": 2021,
+  "trial_budget": 80,
+  "compliant": true,
+  "llm_tokens": 0,
+  "planning_ms": 0,
+  "run_id": "run_000034_20261204T103905Z_1912d02d",
+  "instance_id": 2155020,
+  "status": "COMPLETED",
+  "elapsed_seconds": 2173.894,
+  "failure_reason": null,
+  "completed_trials": 80,
+  "valid_submission": true,
+  "terminal_trials": 80,
+  "failed_trials": 0,
+  "best_validation_at": {
+    "20": 0.8910294650607639,
+    "40": 0.8928589735243055,
+    "80": 0.8964166178385418
+  },
+  "ledger_matches_optuna": true,
+  "best_model": "XGBClassifier",
+  "best_validation_score": 0.8964166178385418,
+  "stopping_reason": "TRIAL_BUDGET_REACHED",
+  "cloud_worker": {
+    "instance_id": 2155020,
+    "label": "矩池云 CPU Worker",
+    "hostname": "qK4jAV",
+    "worker_pid": 4393,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "xgboost-cpu": "3.2.0"
+    },
+    "input_frames": 0,
+    "input_frame_bytes": 0,
+    "prepare_seconds": 80.6025749000255,
+    "prepare_peak_rss_bytes": 5029355520,
+    "dataset_cache": true
+  },
+  "cloud_trial_workers": {
+    "trial_worker_1739a01d68244e0b8a7e68fe54c685c1": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4382,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 80.83546530001331,
+      "prepare_peak_rss_bytes": 5003161600,
+      "dataset_cache": true
+    },
+    "trial_worker_1def3b239a4a47cebca505b37feadb15": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4374,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 81.39466439990792,
+      "prepare_peak_rss_bytes": 4999573504,
+      "dataset_cache": true
+    },
+    "trial_worker_32701d4834b64dccb49f5035bf38d09e": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4386,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 80.10496749996673,
+      "prepare_peak_rss_bytes": 5029347328,
+      "dataset_cache": true
+    },
+    "trial_worker_3eb68e76b1664e208908384406279358": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4378,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 79.62888550001662,
+      "prepare_peak_rss_bytes": 4999839744,
+      "dataset_cache": true
+    }
+  },
+  "test_metrics": null,
+  "official_score": 0.8896037686389162,
+  "submission_rows": 40000,
+  "official_evaluator": {
+    "url": "https://raw.githubusercontent.com/LiqiangJing/DSBench/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/santander-customer-transaction-prediction_eval.py",
+    "sha256": "ca3f057c4aa1eeeb18ebe428545f3514cc54285e26589a2524981058c4e79eac",
+    "path": "tmp/benchmark-scorers-20261204/santander-customer-transaction-prediction.py"
+  },
+  "evaluator_compatibility": null
+}

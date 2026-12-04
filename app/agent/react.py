@@ -152,7 +152,7 @@ class ReActAgent:
                     if name == "inspect_dataset":
                         dataset_observation = reply.data
                     elif name == "list_models":
-                        model_names = {item["model_name"] for item in reply.data["models"]}
+                        model_names.update(item["model_name"] for item in reply.data["models"])
                     elif name == "get_model_spec":
                         specs[reply.data["model_name"]] = reply.data
                     elif name == "validate_experiment_plan":

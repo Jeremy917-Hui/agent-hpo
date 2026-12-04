@@ -1,0 +1,60 @@
+{
+  "git_head": "5bd883cf3aa2862fca0772e9b4dc093514092ced",
+  "execution_source_sha256": {
+    "scripts/17_run_benchmark.py": "29322ee20a341d84105d42061dd274bbd5c5babf5eaade4f9f22f1a739cd6e08",
+    "scripts/12_tool_suite.py": "a406c6f3877c0d1fa3e2b6a0de9a0e4bc9b8f2a7991f6773de2edc02d220b68e",
+    "app/hpo.py": "89d7b31c979d89a42f541334b76bfe4a0c0ddc806003985de1841e47ea16781b",
+    "app/parallel.py": "6e7ad9f9a0c5030d85a1b40c1155eae47e6fcbaf594e61b5690b333010bc0c65",
+    "app/cloud_worker.py": "93832cc055b9dbf0b154cdd5e8f65b355ed72592d29572c68609f30fe73fe7bd",
+    "app/datasets.py": "81b91969165884225bd9462e120ce3ce65f120cf44f5c1351abbfee289e2c7a7",
+    "app/agent/react.py": "e323d6f7ff3c9a49c77641087431f0e28cf1ee451f22a1b0fdd5648924808570",
+    "app/models/registry.py": "e00fc75c378aaf612a93962a342972bed4e4e628c5ab7ffd96a0bd0a08d14ea6",
+    "app/models/sklearn_adapter.py": "11d1b832fc4c92d8587d00d1efc1d88a8f754e1c398aeaa13cbd6d4db3c085b1"
+  },
+  "benchmark_manifest_sha256": "ec41d7689f98c2e77e49964ea2f3a30259dd9a9de44a6c9f93ce1cf0f534a48e",
+  "formal_tasks": {
+    "2155530": [
+      "house-price",
+      "porto-seguro-safe-driver-prediction",
+      "santander-customer-satisfaction"
+    ],
+    "2155020": [
+      "playground-series-s4e2",
+      "playground-series-s4e4",
+      "santander-customer-transaction-prediction"
+    ]
+  },
+  "groups": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "optuna"
+  ],
+  "trial_budget_per_run": 80,
+  "repeats_per_group": 3,
+  "seeds": [
+    2021,
+    2022,
+    2023
+  ],
+  "expected_runs": 90,
+  "planned_trial_limit": 7200,
+  "validation_trajectory_checkpoints": [
+    20,
+    40,
+    80
+  ],
+  "workers_per_instance": 4,
+  "cpu_threads_per_trial": 1,
+  "early_stopping_patience": null,
+  "skills_enabled": false,
+  "llm_version": "deepseek-v4.1-flash-1017",
+  "selection": "Only validation labels and scores enter model selection",
+  "scoring": "Frozen upstream evaluators receive prediction files and scorer-only test labels",
+  "input_transport": "MatPool same-region private drive, gzip input only, raw CSV SHA-256 verified in instance cache",
+  "smoke_result": "docs/evidence/benchmark-cache-pilot-20261204/2155530-smoke/summary.json",
+  "supplementary_result": "docs/evidence/benchmark-unsupervised-20261204/summary.json",
+  "continuation_log": "tmp/benchmark-formal-launchers-20261204/continuation-r2.out.log",
+  "initial_continuation_log": "tmp/benchmark-formal-launchers-20261204/continuation.out.log"
+}

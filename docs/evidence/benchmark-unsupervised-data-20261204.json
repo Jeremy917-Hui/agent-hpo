@@ -1,0 +1,55 @@
+{
+  "stage": "prepared",
+  "scikit_learn_version": "1.9.1",
+  "seed": 2021,
+  "tasks": {
+    "wine": {
+      "task_type": "clustering",
+      "metric": "silhouette",
+      "models": [
+        "KMeans",
+        "GaussianMixture"
+      ],
+      "split_column": "__benchmark_split",
+      "features": 13,
+      "partitions": {
+        "train": 106,
+        "validation": 36,
+        "test": 36
+      },
+      "agent_input": {
+        "workspace_path": "tmp/benchmark-prepared-unsupervised-20261204/wine/agent-input/input.csv",
+        "bytes": 12170,
+        "sha256": "3f4d42d3c34851b4b7d9ef0398bb0e26bae757fb2a338bb6460e2615e85d5842"
+      },
+      "scorer_only": {
+        "workspace_path": "tmp/benchmark-prepared-unsupervised-20261204/wine/scorer-only/test-classes.csv",
+        "bytes": 217,
+        "sha256": "b30762ad41df9aff7f01e7b68e4bd56c12b37c172ac232369de7c3cf6064591b"
+      },
+      "external_metric": "adjusted_rand_index"
+    },
+    "digits": {
+      "task_type": "dimensionality_reduction",
+      "metric": "trustworthiness",
+      "models": [
+        "PCA",
+        "TruncatedSVD"
+      ],
+      "split_column": "__benchmark_split",
+      "features": 64,
+      "partitions": {
+        "train": 1077,
+        "validation": 360,
+        "test": 360
+      },
+      "agent_input": {
+        "workspace_path": "tmp/benchmark-prepared-unsupervised-20261204/digits/agent-input/input.csv",
+        "bytes": 273998,
+        "sha256": "840188a53da53bfd360578c7a4f8457c1598e59c3abce2bedf1b025a941cf9c9"
+      },
+      "fixed_components": 12,
+      "secondary_metric": "reconstruction_error"
+    }
+  }
+}

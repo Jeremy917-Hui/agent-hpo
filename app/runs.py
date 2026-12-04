@@ -18,7 +18,7 @@ from app.classification import require_task_target
 from app.datasets import DatasetStore
 from app.db import lock_metadata_writes
 from app.models.base import ExecutionConfig, FrozenConfig, ModelError, NumericSearchRange, TaskType
-from app.models.registry import (DEFAULT_METRIC, get_model_spec, metric_direction, model_search_spec,
+from app.models.registry import (DEFAULT_METRIC, PROBABILITY_SUBMISSION_METRICS, get_model_spec, metric_direction, model_search_spec,
                                  validate_config, validate_fixed_parameters)
 from app.telemetry import utc_now
 
@@ -114,11 +114,22 @@ def build_plan(settings, dataset_id, target_column=None, models=("LogisticRegres
     execution = execution or ExecutionConfig()
     task = TaskType(task_type) if task_type is not None else get_model_spec(models[0]).task_type
     metric = metric or DEFAULT_METRIC[task]
+    split = {key: metadata.get(key) for key in ("split_column", "submission_id_column")}
+    if any(getattr(execution, key) not in (None, value) for key, value in split.items()):
+        raise ModelError("DATASET_SPLIT_MISMATCH", "方案须使用数据集登记的划分列和提交 ID 列。")
+    execution = execution.model_copy(update=split)
+    if target is not None and target in split.values():
+        raise ModelError("INVALID_TARGET", "目标列须与划分列和提交 ID 列区分。")
+    if split["submission_id_column"] and (not target or task not in {TaskType.CLASSIFICATION, TaskType.REGRESSION}):
+        raise ModelError("SUBMISSION_REQUIRES_TARGET", "提交导出需要分类或回归目标列。")
     specs = {}
     for name in models:
         spec = get_model_spec(name)
         effective = model_search_spec(spec, search_space_overrides.get(name), fixed_parameters.get(name))
         validate_config(effective, task, fixed_parameters.get(name), (metric,), execution)
+        if split["submission_id_column"] and metric in PROBABILITY_SUBMISSION_METRICS:
+            if "predict_proba" not in spec.capabilities:
+                raise ModelError("SUBMISSION_REQUIRES_PROBABILITY", f"{name} 不提供提交所需的预测概率。")
         validate_fixed_parameters(spec, fixed_parameters.get(name, {}))
         limit = spec.execution_requirements.maximum_rows
         if limit is not None and metadata["row_count"] > limit:

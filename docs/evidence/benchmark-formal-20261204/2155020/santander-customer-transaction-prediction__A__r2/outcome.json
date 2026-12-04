@@ -1,0 +1,134 @@
+{
+  "task": "santander-customer-transaction-prediction",
+  "group": "A",
+  "repeat": 2,
+  "seed": 2022,
+  "trial_budget": 80,
+  "compliant": true,
+  "llm_tokens": 114707,
+  "planning_ms": 15893.326,
+  "run_id": "run_000039_20261204T133020Z_e18d7404",
+  "instance_id": 2155020,
+  "status": "COMPLETED",
+  "elapsed_seconds": 1354.117,
+  "failure_reason": null,
+  "completed_trials": 80,
+  "valid_submission": true,
+  "terminal_trials": 80,
+  "failed_trials": 0,
+  "best_validation_at": {
+    "20": 0.8974406141493056,
+    "40": 0.8978077582465278,
+    "80": 0.8984383355034722
+  },
+  "ledger_matches_optuna": true,
+  "best_model": "LGBMClassifier",
+  "best_validation_score": 0.8984383355034722,
+  "stopping_reason": "TRIAL_BUDGET_REACHED",
+  "cloud_worker": {
+    "instance_id": 2155020,
+    "label": "矩池云 CPU Worker",
+    "hostname": "qK4jAV",
+    "worker_pid": 4513,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "lightgbm": "4.6.0",
+      "xgboost-cpu": "3.2.0"
+    },
+    "input_frames": 0,
+    "input_frame_bytes": 0,
+    "prepare_seconds": 80.98385140008759,
+    "prepare_peak_rss_bytes": 5029711872,
+    "dataset_cache": true
+  },
+  "cloud_trial_workers": {
+    "trial_worker_7d5d08705c5546f7bb92ae19289307d7": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4501,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 80.59877459995914,
+      "prepare_peak_rss_bytes": 4999806976,
+      "dataset_cache": true
+    },
+    "trial_worker_e24f06a8513f45be8ff3c9e799dddb58": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4505,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 80.06337129999883,
+      "prepare_peak_rss_bytes": 5002280960,
+      "dataset_cache": true
+    },
+    "trial_worker_f115cd83838d4d2b94317c6b98aad2d3": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4497,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 80.93159069993999,
+      "prepare_peak_rss_bytes": 4997341184,
+      "dataset_cache": true
+    },
+    "trial_worker_f3913b74562147c0aec226b10a276fca": {
+      "instance_id": 2155020,
+      "label": "矩池云 CPU Worker",
+      "hostname": "qK4jAV",
+      "worker_pid": 4509,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 79.78322370001115,
+      "prepare_peak_rss_bytes": 5029416960,
+      "dataset_cache": true
+    }
+  },
+  "test_metrics": null,
+  "official_score": 0.8891842732680769,
+  "submission_rows": 40000,
+  "official_evaluator": {
+    "url": "https://raw.githubusercontent.com/LiqiangJing/DSBench/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/santander-customer-transaction-prediction_eval.py",
+    "sha256": "ca3f057c4aa1eeeb18ebe428545f3514cc54285e26589a2524981058c4e79eac",
+    "path": "tmp/benchmark-scorers-20261204/santander-customer-transaction-prediction.py"
+  },
+  "evaluator_compatibility": null
+}

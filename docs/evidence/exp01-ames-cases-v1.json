@@ -1,0 +1,10 @@
+{
+  "dataset": "Dean De Cock Ames Housing, excluding Order and PID",
+  "target": "SalePrice",
+  "cases": [
+    {"id":"P01","kind":"normal","message":"预测已保存的房屋成交价，只用 XGBRegressor，按 MAE 优化，总共 2 个 Trial（含基线），随机种子 2021，验证集和测试集各占 20%。","models":["XGBRegressor"],"metric":"mae","trials":2,"execution":{"random_seed":2021,"test_fraction":0.2,"validation_fraction":0.2}},
+    {"id":"C01","kind":"constraint","message":"只用 XGBRegressor 预测房屋成交价，评价指标必须是 Macro F1。如果冲突，请告诉我问题在哪里并让我确认指标。","clarification":["f1","回归指标","分类指标"]},
+    {"id":"D01","kind":"discovery","message":"先查清当前目录中的 XGBoost 回归版，再核对 XGBoost 分类版的区别。用适合预测房屋成交价的版本，按 MAE 优化，合计 6 个 Trial。","models":["XGBRegressor"],"metric":"mae","trials":6},
+    {"id":"R01","kind":"recovery","message":"预测房屋成交价，只允许 LGBMRegressor，按 MAE 优化，总共 4 个 Trial。若发现旧指标不兼容，以本条要求为准。","models":["LGBMRegressor"],"metric":"mae","trials":4,"fixture":{"tool":"validate_model_config","arguments":{"model_name":"LGBMRegressor","task_type":"regression","metrics":["f1_macro"]},"error":"UNSUPPORTED_METRIC"}}
+  ]
+}

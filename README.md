@@ -6,6 +6,8 @@ Windows Local Mode。采用 Python、FastAPI、原生 Dashboard、可配置的�
 
 **课程选题 W14-A** 研究 Agent 跨进程调用工具时，如何发现接口、校验参数、验证身份和权限，并在响应超时后安全重试。机器学习调参提供一个会创建后台任务的真实场景。
 
+课程交付见[报告与复现入口](docs/course-report/README.md)。[正式实验总结](docs/course-report/experiment-summary.md)汇总协议与故障测试、Worker 并行和六项外部任务结果。
+
 **当前进度（2026-12-04）** Dashboard 自动识别 CSV 分隔符。已实现商用模型规划、MCP 调用、审批、多 Worker 调参和报告。Dashboard 支持从验证结果继续规划最多 10 轮，锁定最终配置后进行独立测试。实验记录与复现命令见 [课程对照实验](docs/course-experiments.md)。可下载 [HTML 项目演示](docs/project-tour.html) 后用浏览器打开。
 
 **当前执行基础** 本机使用 PostgreSQL 的 App 数据库和独立 Optuna 数据库。单个 Run 使用一个 Study 与全局 Trial 预算，多个本地 Trial Worker 并发领取。CSV、模型文件和报告仍保存在本机。启动、迁移和验收见 [PostgreSQL 与多 Worker](docs/postgresql.md)。
@@ -107,7 +109,9 @@ $env:PIP_CACHE_DIR='E:\agent-hpo\.cache\pip'
 3. 选择 `target` 并保存；刷新或重启后选择仍保留。聚类、降维可以清空目标列。
 4. 展开“数值摘要与文件信息”查看均值、样本标准差、范围、SHA256 和目标列分布。
 
-上传大小默认最多 20 MiB。可选的行数和列数限制通过 `MAX_DATASET_ROWS` 和 `MAX_DATASET_COLUMNS` 配置。支持 UTF-8、GB18030、带 BOM 的 UTF-16/32。Dashboard 自动识别逗号、分号、制表符和竖线，API 保留显式指定分隔符的参数。原始字节和解析格式随数据集保存，预览、目标列统计和训练共用该格式，跳过空白行并保留引号中的换行。CSV 需要非空、唯一且最长 256 字符的列名，字段数和表头不一致时报告出错的行。空白、NA、N/A、NaN、null、none（忽略大小写及两端空白）作为缺失值。唯一值计数超过 1024 时仅报告下界，预览单元格截取前 500 字符。重复行按原始解析单元格值的 SHA256 比较。
+上传上限默认为 1 GiB，可通过 `MAX_UPLOAD_MB` 按 MiB 配置。可选的行数和列数限制通过 `MAX_DATASET_ROWS` 和 `MAX_DATASET_COLUMNS` 配置。支持 UTF-8、GB18030、带 BOM 的 UTF-16/32。Dashboard 自动识别逗号、分号、制表符和竖线，API 保留显式指定分隔符的参数。原始字节和解析格式随数据集保存，预览、目标列统计和训练共用该格式，跳过空白行并保留引号中的换行。CSV 需要非空、唯一且最长 256 字符的列名，字段数和表头不一致时报告出错的行。空白、NA、N/A、NaN、null、none（忽略大小写及两端空白）作为缺失值。唯一值计数超过 1024 时仅报告下界，预览单元格截取前 500 字符。重复行按原始解析单元格值的 SHA256 比较。
+
+有官方数据划分的任务可在上传时通过 `split_column` 登记 CSV 的划分列，列值使用 `train`、`validation` 或 `test`。需要独立预测文件时，再用 `submission_id_column` 登记 ID 列，并将测试分区的目标值留空。审批快照记录数据 SHA-256 和两列的用途，模型输入排除这两列。运行结果在 `evaluations.optimized.submission_path` 中记录相对于 Run 目录的提交文件路径。预测文件使用原测试行序，仅含 ID 和预测值。ROC-AUC、Normalized Gini 与 AP 提交二分类正类概率。RMSLE 在验证和导出时将预测下限统一设为零。云端 Worker 使用多帧接收 CSV 解析后的数据行，各帧仍受 96 MiB 上限和计划内存预算约束，使用前需同步对应代码版本。
 
 每份数据保存到 `data/datasets/<dataset_id>/original.csv` 和 `metadata.json`。JSON 是上传时快照；可修改的目标列以 `data/db/app.db` 为准，API 查询合并二者。目标列唯一值不超过 50 时扫描并返回前 20 个类别计数，较多时仅返回已有数值摘要。数据集列表显示最近 100 条。
 

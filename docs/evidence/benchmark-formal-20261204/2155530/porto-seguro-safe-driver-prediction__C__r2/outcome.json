@@ -1,0 +1,134 @@
+{
+  "task": "porto-seguro-safe-driver-prediction",
+  "group": "C",
+  "repeat": 2,
+  "seed": 2022,
+  "trial_budget": 80,
+  "compliant": true,
+  "llm_tokens": 52501,
+  "planning_ms": 9876.837,
+  "run_id": "run_000024_20261204T104436Z_79e431e8",
+  "instance_id": 2155530,
+  "status": "COMPLETED",
+  "elapsed_seconds": 938.932,
+  "failure_reason": null,
+  "completed_trials": 60,
+  "valid_submission": true,
+  "terminal_trials": 80,
+  "failed_trials": 20,
+  "best_validation_at": {
+    "20": 0.26937361002638516,
+    "40": 0.2734142293161514,
+    "80": 0.2735342300725534
+  },
+  "ledger_matches_optuna": true,
+  "best_model": "LGBMClassifier",
+  "best_validation_score": 0.2735342300725534,
+  "stopping_reason": "TRIAL_BUDGET_REACHED",
+  "cloud_worker": {
+    "instance_id": 2155530,
+    "label": "矩池云 CPU Worker",
+    "hostname": "q1EgWm",
+    "worker_pid": 1277,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "lightgbm": "4.6.0",
+      "xgboost-cpu": "3.2.0"
+    },
+    "input_frames": 0,
+    "input_frame_bytes": 0,
+    "prepare_seconds": 66.43163959996309,
+    "prepare_peak_rss_bytes": 2887188480,
+    "dataset_cache": true
+  },
+  "cloud_trial_workers": {
+    "trial_worker_113e82c0bebf43e28835ce3a4d3caea0": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 1269,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 58.927436399972066,
+      "prepare_peak_rss_bytes": 2860929024,
+      "dataset_cache": true
+    },
+    "trial_worker_34cc8d25be2b4413b0fa4faaf1686d49": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 1273,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 58.12566030002199,
+      "prepare_peak_rss_bytes": 2888032256,
+      "dataset_cache": true
+    },
+    "trial_worker_b60538e40e584e5da2ea4993ffbd8e27": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 1263,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 57.79302470001858,
+      "prepare_peak_rss_bytes": 2858196992,
+      "dataset_cache": true
+    },
+    "trial_worker_fa36160b573148fca25729f8215b3853": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 1265,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 60.21737069997471,
+      "prepare_peak_rss_bytes": 2858409984,
+      "dataset_cache": true
+    }
+  },
+  "test_metrics": null,
+  "official_score": 0.28304096384363164,
+  "submission_rows": 119043,
+  "official_evaluator": {
+    "url": "https://raw.githubusercontent.com/LiqiangJing/DSBench/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/porto-seguro-safe-driver-prediction_eval.py",
+    "sha256": "8365edefd8836a17c9325fb99fce0ba467e3a1ef251a79cfb6615f91b99fc95e",
+    "path": "tmp/benchmark-scorers-20261204/porto-seguro-safe-driver-prediction.py"
+  },
+  "evaluator_compatibility": null
+}

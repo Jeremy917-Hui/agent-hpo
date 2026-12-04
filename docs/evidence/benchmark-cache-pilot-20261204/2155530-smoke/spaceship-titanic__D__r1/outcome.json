@@ -1,0 +1,130 @@
+{
+  "task": "spaceship-titanic",
+  "group": "D",
+  "repeat": 1,
+  "seed": 2021,
+  "trial_budget": 4,
+  "compliant": true,
+  "llm_tokens": 26014,
+  "planning_ms": 9005.375,
+  "run_id": "run_000002_20261204T083224Z_38c043df",
+  "instance_id": 2155530,
+  "status": "COMPLETED",
+  "elapsed_seconds": 61.574,
+  "failure_reason": null,
+  "completed_trials": 4,
+  "valid_submission": true,
+  "terminal_trials": 4,
+  "failed_trials": 0,
+  "best_validation_at": {},
+  "ledger_matches_optuna": true,
+  "best_model": "XGBClassifier",
+  "best_validation_score": 0.8130841121495327,
+  "stopping_reason": "TRIAL_BUDGET_REACHED",
+  "cloud_worker": {
+    "instance_id": 2155530,
+    "label": "矩池云 CPU Worker",
+    "hostname": "q1EgWm",
+    "worker_pid": 613,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "lightgbm": "4.6.0",
+      "xgboost-cpu": "3.2.0"
+    },
+    "input_frames": 0,
+    "input_frame_bytes": 0,
+    "prepare_seconds": 6.829462199937552,
+    "prepare_peak_rss_bytes": 159436800,
+    "dataset_cache": true
+  },
+  "cloud_trial_workers": {
+    "trial_worker_2bd10d0ada2a4103af4f93c30a6706b2": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 597,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 6.574620799976401,
+      "prepare_peak_rss_bytes": 131190784,
+      "dataset_cache": true
+    },
+    "trial_worker_96691bff1a5c4cd4a07ae914290b9fe9": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 609,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 7.405611099908128,
+      "prepare_peak_rss_bytes": 159678464,
+      "dataset_cache": true
+    },
+    "trial_worker_b9185efa0d54458ba5975198ff4d1f77": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 605,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 6.953427399974316,
+      "prepare_peak_rss_bytes": 137629696,
+      "dataset_cache": true
+    },
+    "trial_worker_cfb09a9ee5214949a6bef4b37a507df9": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 601,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 6.222735299961641,
+      "prepare_peak_rss_bytes": 134565888,
+      "dataset_cache": true
+    }
+  },
+  "test_metrics": null,
+  "official_score": 0.79700977573318,
+  "submission_rows": 1739,
+  "official_evaluator": {
+    "url": "https://raw.githubusercontent.com/snap-stanford/MLAgentBench/5d71205cc20a8e95d43aa7cb7120e89ca3323e31/MLAgentBench/benchmarks/spaceship-titanic/scripts/eval.py",
+    "sha256": "920c95258d924b6bfddead9cef19ab737ab3f839aea6ace9146515ff866e7599",
+    "path": "tmp/benchmark-scorers-20261204/spaceship-titanic.py"
+  },
+  "evaluator_compatibility": "Omitted unused Hugging Face datasets import"
+}

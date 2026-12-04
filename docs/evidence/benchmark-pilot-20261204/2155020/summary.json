@@ -1,0 +1,41 @@
+{
+  "configuration": {
+    "phase": "pilot",
+    "instance": 2155020,
+    "worker_count": 4,
+    "cpu_threads": 1,
+    "trials": 4,
+    "repeats": 1,
+    "groups": [
+      "D"
+    ],
+    "tasks": [
+      "santander-customer-transaction-prediction"
+    ],
+    "llm_version": "deepseek-v4.1-flash-1017",
+    "early_stopping_patience": null,
+    "skills_enabled": false,
+    "seeds": [
+      2021
+    ],
+    "code_sha256": "86b6b8c199741a26222c80fbbe0945746d43102644f347c4c67a8ad9781dc84d",
+    "data_manifest_sha256": "ec41d7689f98c2e77e49964ea2f3a30259dd9a9de44a6c9f93ce1cf0f534a48e",
+    "cloud_release": "c7a2d25e7abef469a224498ee3895d14bdc55e8b1ee0b24de8e3836bf0f32c4b"
+  },
+  "outcomes": [
+    {
+      "task": "santander-customer-transaction-prediction",
+      "group": "D",
+      "repeat": 1,
+      "seed": 2021,
+      "trial_budget": 4,
+      "compliant": false,
+      "llm_tokens": 172871,
+      "planning_ms": 76680.508,
+      "status": "PLANNING_FAILED",
+      "failure_reason": null,
+      "completed_trials": 0,
+      "valid_submission": false
+    }
+  ]
+}

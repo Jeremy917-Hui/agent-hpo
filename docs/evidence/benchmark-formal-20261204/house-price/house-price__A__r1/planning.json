@@ -1,0 +1,250 @@
+{
+  "case": "house-price",
+  "kind": "benchmark",
+  "group": "A",
+  "repeat": 2021,
+  "request_id": "agent_1f6bdc4a427e4d479b64ee01356ac5ff",
+  "status": "ERROR",
+  "passed": false,
+  "message": "无法连接模型服务。",
+  "terminal_error": "QWEN_CONNECTION_ERROR",
+  "planning_ms": 37063.156,
+  "model_rounds": 4,
+  "total_tokens": 27013,
+  "model_request_usage": [
+    {
+      "prompt_tokens": 3171,
+      "total_tokens": 3274,
+      "completion_tokens": 103,
+      "prompt_tokens_details": {
+        "cached_tokens": 768,
+        "image_tokens": 0,
+        "text_tokens": 3171
+      },
+      "completion_tokens_details": {
+        "text_tokens": 103
+      }
+    },
+    {
+      "prompt_tokens": 10429,
+      "total_tokens": 10605,
+      "completion_tokens": 176,
+      "prompt_tokens_details": {
+        "cached_tokens": 3072,
+        "image_tokens": 0,
+        "text_tokens": 10429
+      },
+      "completion_tokens_details": {
+        "text_tokens": 176
+      }
+    },
+    {
+      "prompt_tokens": 12481,
+      "total_tokens": 13134,
+      "completion_tokens": 653,
+      "prompt_tokens_details": {
+        "cached_tokens": 10368,
+        "image_tokens": 0,
+        "text_tokens": 12481
+      },
+      "completion_tokens_details": {
+        "text_tokens": 653
+      }
+    }
+  ],
+  "model_retries": [
+    "QWEN_CONNECTION_ERROR",
+    "QWEN_CONNECTION_ERROR"
+  ],
+  "core_workflow": false,
+  "calls": [
+    {
+      "name": "inspect_dataset",
+      "arguments": {
+        "dataset_id": "dataset_49d670ccd14c4479b55b41ecb44c4760"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 157.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "list_models",
+      "arguments": {
+        "task_type": "regression"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 15.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "XGBRegressor"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "LGBMRegressor"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "HistGradientBoostingRegressor"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "LinearRegression"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "XGBRegressor",
+        "task_type": "regression",
+        "metrics": [
+          "mae"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split"
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "LGBMRegressor",
+        "task_type": "regression",
+        "metrics": [
+          "mae"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split"
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "HistGradientBoostingRegressor",
+        "task_type": "regression",
+        "metrics": [
+          "mae"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split"
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "LinearRegression",
+        "task_type": "regression",
+        "metrics": [
+          "mae"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split"
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    }
+  ],
+  "pending_plan": null,
+  "approved_candidate": null
+}

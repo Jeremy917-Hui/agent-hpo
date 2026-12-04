@@ -1,0 +1,129 @@
+{
+  "task": "house-price",
+  "group": "optuna",
+  "repeat": 2,
+  "seed": 2022,
+  "trial_budget": 80,
+  "compliant": true,
+  "llm_tokens": 0,
+  "planning_ms": 0,
+  "run_id": "run_000010_20261204T084416Z_0f2b1035",
+  "instance_id": 2155530,
+  "status": "COMPLETED",
+  "elapsed_seconds": 53.962,
+  "failure_reason": null,
+  "completed_trials": 80,
+  "valid_submission": true,
+  "terminal_trials": 80,
+  "failed_trials": 0,
+  "best_validation_at": {
+    "20": 14344.126285389957,
+    "40": 13480.36748798077,
+    "80": 13029.541032318377
+  },
+  "ledger_matches_optuna": true,
+  "best_model": "XGBRegressor",
+  "best_validation_score": 13029.541032318377,
+  "stopping_reason": "TRIAL_BUDGET_REACHED",
+  "cloud_worker": {
+    "instance_id": 2155530,
+    "label": "矩池云 CPU Worker",
+    "hostname": "q1EgWm",
+    "worker_pid": 925,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "xgboost-cpu": "3.2.0"
+    },
+    "input_frames": 0,
+    "input_frame_bytes": 0,
+    "prepare_seconds": 6.765667300089262,
+    "prepare_peak_rss_bytes": 156286976,
+    "dataset_cache": true
+  },
+  "cloud_trial_workers": {
+    "trial_worker_77dc9e07071f4f3b8bc66edcb182abcf": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 921,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 6.941027699969709,
+      "prepare_peak_rss_bytes": 156418048,
+      "dataset_cache": true
+    },
+    "trial_worker_94dad8fbd07b4817a64ec1e03ef77faf": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 913,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 7.233066099928692,
+      "prepare_peak_rss_bytes": 130080768,
+      "dataset_cache": true
+    },
+    "trial_worker_972b64c8fc814f94a2fab0e91ee8ebcb": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 915,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 6.997860400006175,
+      "prepare_peak_rss_bytes": 129888256,
+      "dataset_cache": true
+    },
+    "trial_worker_fd256070f479447e956e7ff9bf6b143f": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 919,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 6.773826199932955,
+      "prepare_peak_rss_bytes": 130498560,
+      "dataset_cache": true
+    }
+  },
+  "test_metrics": null,
+  "official_score": 17126.48489672517,
+  "submission_rows": 292,
+  "official_evaluator": {
+    "url": "https://raw.githubusercontent.com/snap-stanford/MLAgentBench/5d71205cc20a8e95d43aa7cb7120e89ca3323e31/MLAgentBench/benchmarks/house-price/scripts/eval.py",
+    "sha256": "610063c5986a5f8674b276db98b97579d481333fdc19563dd1f7b0509b762bb1",
+    "path": "tmp/benchmark-scorers-20261204/house-price.py"
+  },
+  "evaluator_compatibility": null
+}

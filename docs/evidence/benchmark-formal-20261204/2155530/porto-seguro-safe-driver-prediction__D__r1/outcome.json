@@ -1,0 +1,134 @@
+{
+  "task": "porto-seguro-safe-driver-prediction",
+  "group": "D",
+  "repeat": 1,
+  "seed": 2021,
+  "trial_budget": 80,
+  "compliant": true,
+  "llm_tokens": 54743,
+  "planning_ms": 11765.499,
+  "run_id": "run_000021_20261204T094843Z_93623233",
+  "instance_id": 2155530,
+  "status": "COMPLETED",
+  "elapsed_seconds": 957.549,
+  "failure_reason": null,
+  "completed_trials": 60,
+  "valid_submission": true,
+  "terminal_trials": 80,
+  "failed_trials": 20,
+  "best_validation_at": {
+    "20": 0.2747359058000546,
+    "40": 0.2747359058000546,
+    "80": 0.2747359058000546
+  },
+  "ledger_matches_optuna": true,
+  "best_model": "LGBMClassifier",
+  "best_validation_score": 0.2747359058000546,
+  "stopping_reason": "TRIAL_BUDGET_REACHED",
+  "cloud_worker": {
+    "instance_id": 2155530,
+    "label": "矩池云 CPU Worker",
+    "hostname": "q1EgWm",
+    "worker_pid": 1205,
+    "versions": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0",
+      "lightgbm": "4.6.0",
+      "xgboost-cpu": "3.2.0"
+    },
+    "input_frames": 0,
+    "input_frame_bytes": 0,
+    "prepare_seconds": 67.26396599994041,
+    "prepare_peak_rss_bytes": 2887262208,
+    "dataset_cache": true
+  },
+  "cloud_trial_workers": {
+    "trial_worker_0fae8e76e6ea4f32a46d30b234cd85df": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 1201,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 58.59935629996471,
+      "prepare_peak_rss_bytes": 2853007360,
+      "dataset_cache": true
+    },
+    "trial_worker_59e53f1c06f54a8294f38f37e4409680": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 1193,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 57.77686690003611,
+      "prepare_peak_rss_bytes": 2852909056,
+      "dataset_cache": true
+    },
+    "trial_worker_844ebc490405472a9b48eaad871ec2cf": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 1189,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 58.020628300029784,
+      "prepare_peak_rss_bytes": 2851704832,
+      "dataset_cache": true
+    },
+    "trial_worker_8da78685102c4aa29685f9ef1e1c0f7a": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker",
+      "hostname": "q1EgWm",
+      "worker_pid": 1197,
+      "versions": {
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "scipy": "1.17.1",
+        "joblib": "1.6.0",
+        "lightgbm": "4.6.0",
+        "xgboost-cpu": "3.2.0"
+      },
+      "input_frames": 0,
+      "input_frame_bytes": 0,
+      "prepare_seconds": 58.864524199976586,
+      "prepare_peak_rss_bytes": 2852560896,
+      "dataset_cache": true
+    }
+  },
+  "test_metrics": null,
+  "official_score": 0.27638672327061087,
+  "submission_rows": 119043,
+  "official_evaluator": {
+    "url": "https://raw.githubusercontent.com/LiqiangJing/DSBench/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/porto-seguro-safe-driver-prediction_eval.py",
+    "sha256": "8365edefd8836a17c9325fb99fce0ba467e3a1ef251a79cfb6615f91b99fc95e",
+    "path": "tmp/benchmark-scorers-20261204/porto-seguro-safe-driver-prediction.py"
+  },
+  "evaluator_compatibility": null
+}

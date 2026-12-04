@@ -1,0 +1,466 @@
+{
+  "date": "2026-12-04",
+  "status": "data_preparation_only",
+  "cloud_or_formal_runs_started": false,
+  "smoke_test": "spaceship-titanic",
+  "formal_task_count": 6,
+  "revisions": {
+    "mlagentbench_revision": "5d71205cc20a8e95d43aa7cb7120e89ca3323e31",
+    "dsbench_revision": "ba786096137a5108af11c016ad3f09cdb97beefd",
+    "dsbench_data_revision": "1196d6553ec200e1262841efc89cda5954ffe89f"
+  },
+  "openml_scope": {
+    "excluded_at_user_request": [
+      {
+        "name": "HIGGS",
+        "task_id": 52950
+      },
+      {
+        "name": "Nomao",
+        "task_id": 9977
+      }
+    ],
+    "reason": "official fold files unavailable"
+  },
+  "tasks": {
+    "spaceship-titanic": {
+      "task": "spaceship-titanic",
+      "metric": "accuracy",
+      "target_column": "Transported",
+      "split_column": "__benchmark_split",
+      "submission_id_column": "PassengerId",
+      "partition_counts": {
+        "train": 5563,
+        "validation": 1391,
+        "test": 1739
+      },
+      "validation": {
+        "development_fraction": 0.2,
+        "seed": 2021,
+        "stratified": true
+      },
+      "outer_split": "MLAgentBench in original row order, 80/20",
+      "preprocessing": {},
+      "agent_input": {
+        "folder": "agent-input",
+        "path": "input.csv",
+        "bytes": 863640,
+        "sha256": "d3b9048ba62a6ac449e0f39919276768c5a1e8f9f5e12462e46911199a1e6d59",
+        "workspace_path": "tmp/benchmark-prepared-spaceship-20261204/spaceship-titanic/agent-input/input.csv"
+      },
+      "scorer_only": {
+        "folder": "scorer-only",
+        "path": "answer.csv",
+        "bytes": 25282,
+        "sha256": "f9fffb8d05d99ca96124f19ee22c3b4fbcda6f9ff586c6e20bf3378725667914",
+        "workspace_path": "tmp/benchmark-prepared-spaceship-20261204/spaceship-titanic/scorer-only/answer.csv"
+      },
+      "prepare_memory_estimate_bytes": 12517920,
+      "status": "prepared",
+      "source_files": [
+        {
+          "path": "spaceship-titanic.zip",
+          "bytes": 306403,
+          "sha256": "59063effffdda708cc8cba5734a22776cff780abdb7351b2c8f1cc73386617cc",
+          "workspace_path": "tmp/benchmark-preflight-20261204/spaceship-titanic.zip",
+          "train_csv_sha256": "17336d553f49ebdf6ecb266d2b5d3746e5dd308445f7c7864141c4f28d2a88d0",
+          "train_csv_rows": 8693
+        }
+      ],
+      "official_evaluator": "https://github.com/snap-stanford/MLAgentBench/blob/5d71205cc20a8e95d43aa7cb7120e89ca3323e31/MLAgentBench/benchmarks/spaceship-titanic/scripts/eval.py",
+      "role": "smoke_test",
+      "checks": [
+        "file_sha256",
+        "partition_counts",
+        "unique_ids",
+        "holdout_labels_absent_from_agent_input",
+        "holdout_answer_id_order",
+        "original_kaggle_80_20_row_order"
+      ]
+    },
+    "house-price": {
+      "task": "house-price",
+      "metric": "mae",
+      "target_column": "SalePrice",
+      "split_column": "__benchmark_split",
+      "submission_id_column": "Id",
+      "partition_counts": {
+        "train": 934,
+        "validation": 234,
+        "test": 292
+      },
+      "validation": {
+        "development_fraction": 0.2,
+        "seed": 2021,
+        "stratified": false
+      },
+      "outer_split": "MLAgentBench in original row order, 80/20",
+      "preprocessing": {},
+      "agent_input": {
+        "folder": "agent-input",
+        "path": "input.csv",
+        "bytes": 470059,
+        "sha256": "fbb4fa1303b8bdb201a576c437be59b8a56342bd1b6d3d123da5ebe4e89bbc04",
+        "workspace_path": "tmp/benchmark-prepared-house-20261204/house-price/agent-input/input.csv"
+      },
+      "scorer_only": {
+        "folder": "scorer-only",
+        "path": "answer.csv",
+        "bytes": 3792,
+        "sha256": "b40bcad1531d1653190643c117e8cef6164215c5a03113ac85fe7092d000c314",
+        "workspace_path": "tmp/benchmark-prepared-house-20261204/house-price/scorer-only/answer.csv"
+      },
+      "prepare_memory_estimate_bytes": 11493120,
+      "status": "prepared",
+      "source_files": [
+        {
+          "path": "home-data-for-ml-course.zip",
+          "bytes": 395336,
+          "sha256": "4997130a117640e50aecf72b23ff5ba92e8921f39d72fde01f211fa9786b5931",
+          "workspace_path": "tmp/benchmark-preflight-20261204/home-data-for-ml-course.zip",
+          "train_csv_sha256": "1e18addf81e5e4d347cc17ee6075bbe4a42b7fa26b9e5b063e8f692a5f929d41",
+          "train_csv_rows": 1460
+        }
+      ],
+      "official_evaluator": "https://github.com/snap-stanford/MLAgentBench/blob/5d71205cc20a8e95d43aa7cb7120e89ca3323e31/MLAgentBench/benchmarks/house-price/scripts/eval.py",
+      "role": "formal",
+      "checks": [
+        "file_sha256",
+        "partition_counts",
+        "unique_ids",
+        "holdout_labels_absent_from_agent_input",
+        "holdout_answer_id_order",
+        "original_kaggle_80_20_row_order"
+      ]
+    },
+    "playground-series-s4e2": {
+      "task": "playground-series-s4e2",
+      "metric": "accuracy",
+      "target_column": "NObeyesdad",
+      "split_column": "__benchmark_split",
+      "submission_id_column": "id",
+      "partition_counts": {
+        "train": 13284,
+        "validation": 3322,
+        "test": 4152
+      },
+      "validation": {
+        "development_fraction": 0.2,
+        "seed": 2021,
+        "stratified": true
+      },
+      "outer_split": "DSBench data_resplit",
+      "preprocessing": {},
+      "agent_input": {
+        "folder": "agent-input",
+        "path": "input.csv",
+        "bytes": 2818524,
+        "sha256": "ff3c7319be3676b57edb4a0789dcdde8a2c43b1516ee909ecb8b39a02a92f751",
+        "workspace_path": "tmp/benchmark-prepared-20261204/playground-series-s4e2/agent-input/input.csv"
+      },
+      "scorer_only": {
+        "folder": "scorer-only",
+        "path": "answer.csv",
+        "bytes": 97929,
+        "sha256": "b8e8599cb20033b0837b6928b6bceb87e5d9e0c83736176aa24b90f52b6c2fcb",
+        "workspace_path": "tmp/benchmark-prepared-20261204/playground-series-s4e2/scorer-only/answer.csv"
+      },
+      "prepare_memory_estimate_bytes": 37862592,
+      "status": "prepared",
+      "source_files": [
+        {
+          "path": "data_resplit/playground-series-s4e2/train.csv",
+          "bytes": 2182440,
+          "sha256": "3be487c6da40870a5ccf774c4bc45ac5b4fac53b4a867d2aef570ab0adbe09b6"
+        },
+        {
+          "path": "data_resplit/playground-series-s4e2/test.csv",
+          "bytes": 474262,
+          "sha256": "f2560967d22761b746a6d4082f78e913e3ba7e5e2e7c82065a27ce31db8dc552"
+        },
+        {
+          "path": "answers/playground-series-s4e2/test_answer.csv",
+          "bytes": 93776,
+          "sha256": "25d0e835542cf2d70783a9a042fa5dfb65a8dde1acd9afd25a3ce0022aa9a88b"
+        }
+      ],
+      "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/playground-series-s4e2_eval.py",
+      "role": "formal",
+      "checks": [
+        "file_sha256",
+        "partition_counts",
+        "unique_ids",
+        "holdout_labels_absent_from_agent_input",
+        "holdout_answer_id_order",
+        "dsbench_resplit_source_fingerprints"
+      ]
+    },
+    "playground-series-s4e4": {
+      "task": "playground-series-s4e4",
+      "metric": "rmsle",
+      "target_column": "Rings",
+      "split_column": "__benchmark_split",
+      "submission_id_column": "id",
+      "partition_counts": {
+        "train": 57993,
+        "validation": 14499,
+        "test": 18123
+      },
+      "validation": {
+        "development_fraction": 0.2,
+        "seed": 2021,
+        "stratified": false
+      },
+      "outer_split": "DSBench data_resplit",
+      "preprocessing": {},
+      "agent_input": {
+        "folder": "agent-input",
+        "path": "input.csv",
+        "bytes": 5400597,
+        "sha256": "ca90977946d490191dbb4be1e963b44264103c3bf61fd9259f6cd2a956cdb923",
+        "workspace_path": "tmp/benchmark-prepared-20261204/playground-series-s4e4/agent-input/input.csv"
+      },
+      "scorer_only": {
+        "folder": "scorer-only",
+        "path": "answer.csv",
+        "bytes": 168782,
+        "sha256": "469dceb17268058a43c2477c4a32fa38491f2ef2d1b208b291f344c0dd34829f",
+        "workspace_path": "tmp/benchmark-prepared-20261204/playground-series-s4e4/scorer-only/answer.csv"
+      },
+      "prepare_memory_estimate_bytes": 95689440,
+      "status": "prepared",
+      "source_files": [
+        {
+          "path": "data_resplit/playground-series-s4e4/train.csv",
+          "bytes": 3790056,
+          "sha256": "02890b0c756b311782c5a2bfa59ed9d55bf1ba5c5f079c35b9253956aaf166ff"
+        },
+        {
+          "path": "data_resplit/playground-series-s4e4/test.csv",
+          "bytes": 903808,
+          "sha256": "35a1ec7f4cb254c7585514e789d86750aaec6a8f6a1bff9cc5ae6bc1b091e017"
+        },
+        {
+          "path": "answers/playground-series-s4e4/test_answer.csv",
+          "bytes": 150658,
+          "sha256": "b8038e9b951a6a2b3133b02acdf004c9a05984bae58d00a5cb6ab0c47f90e9dc"
+        }
+      ],
+      "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/playground-series-s4e4_eval.py",
+      "role": "formal",
+      "checks": [
+        "file_sha256",
+        "partition_counts",
+        "unique_ids",
+        "holdout_labels_absent_from_agent_input",
+        "holdout_answer_id_order",
+        "dsbench_resplit_source_fingerprints"
+      ]
+    },
+    "porto-seguro-safe-driver-prediction": {
+      "task": "porto-seguro-safe-driver-prediction",
+      "metric": "normalized_gini",
+      "target_column": "target",
+      "split_column": "__benchmark_split",
+      "submission_id_column": "id",
+      "partition_counts": {
+        "train": 380935,
+        "validation": 95234,
+        "test": 119043
+      },
+      "validation": {
+        "development_fraction": 0.2,
+        "seed": 2021,
+        "stratified": true
+      },
+      "outer_split": "DSBench data_resplit",
+      "preprocessing": {
+        "missing_token": "-1",
+        "nominal_columns": [
+          "ps_ind_02_cat",
+          "ps_ind_04_cat",
+          "ps_ind_05_cat",
+          "ps_car_01_cat",
+          "ps_car_02_cat",
+          "ps_car_03_cat",
+          "ps_car_04_cat",
+          "ps_car_05_cat",
+          "ps_car_06_cat",
+          "ps_car_07_cat",
+          "ps_car_08_cat",
+          "ps_car_09_cat",
+          "ps_car_10_cat",
+          "ps_car_11_cat"
+        ],
+        "nominal_prefix": "category_"
+      },
+      "agent_input": {
+        "folder": "agent-input",
+        "path": "input.csv",
+        "bytes": 185245825,
+        "sha256": "bf965817e5af339feb49d924d1d82c2b4c5864a496db4f4012e2b20f551f42f2",
+        "workspace_path": "tmp/benchmark-prepared-20261204/porto-seguro-safe-driver-prediction/agent-input/input.csv"
+      },
+      "scorer_only": {
+        "folder": "scorer-only",
+        "path": "answer.csv",
+        "bytes": 1220587,
+        "sha256": "d77b8ab3130cf8db78c5990af05ddc97b161a53eb3c8398030c8f52470e0a5fc",
+        "workspace_path": "tmp/benchmark-prepared-20261204/porto-seguro-safe-driver-prediction/scorer-only/answer.csv"
+      },
+      "prepare_memory_estimate_bytes": 3428421120,
+      "status": "prepared",
+      "source_files": [
+        {
+          "path": "data_resplit/porto-seguro-safe-driver-prediction/train.csv",
+          "bytes": 90802289,
+          "sha256": "05fbdc17db19ea89cb6d46259d2187dcfb868dbb8dad54805f26c28670c83a36"
+        },
+        {
+          "path": "data_resplit/porto-seguro-safe-driver-prediction/test.csv",
+          "bytes": 22461538,
+          "sha256": "9dca947bf0a461ab5418b4ab2cee442c40b9b25e46ccf592042481a0f024df0f"
+        },
+        {
+          "path": "answers/porto-seguro-safe-driver-prediction/test_answer.csv",
+          "bytes": 1101543,
+          "sha256": "697eb0cfcbbf670540eb6c472da4b3f6c0d7424653dec05e7baaf2d00643a2d9"
+        }
+      ],
+      "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/porto-seguro-safe-driver-prediction_eval.py",
+      "role": "formal",
+      "checks": [
+        "file_sha256",
+        "partition_counts",
+        "unique_ids",
+        "holdout_labels_absent_from_agent_input",
+        "holdout_answer_id_order",
+        "dsbench_resplit_source_fingerprints"
+      ]
+    },
+    "santander-customer-satisfaction": {
+      "task": "santander-customer-satisfaction",
+      "metric": "roc_auc",
+      "target_column": "TARGET",
+      "split_column": "__benchmark_split",
+      "submission_id_column": "ID",
+      "partition_counts": {
+        "train": 48652,
+        "validation": 12164,
+        "test": 15204
+      },
+      "validation": {
+        "development_fraction": 0.2,
+        "seed": 2021,
+        "stratified": true
+      },
+      "outer_split": "DSBench data_resplit",
+      "preprocessing": {},
+      "agent_input": {
+        "folder": "agent-input",
+        "path": "input.csv",
+        "bytes": 76083815,
+        "sha256": "54ec8b80103d19d6f0721b625a8bc72dbb3dd548250badbb58465acc42e152c4",
+        "workspace_path": "tmp/benchmark-prepared-20261204/santander-customer-satisfaction/agent-input/input.csv"
+      },
+      "scorer_only": {
+        "folder": "scorer-only",
+        "path": "answer.csv",
+        "bytes": 140930,
+        "sha256": "4b2594a7e40484f7a74a0d0bd805a3ec2b4f9c54b0bded0ff2554324d9503224",
+        "workspace_path": "tmp/benchmark-prepared-20261204/santander-customer-satisfaction/scorer-only/answer.csv"
+      },
+      "prepare_memory_estimate_bytes": 2714826240,
+      "status": "prepared",
+      "source_files": [
+        {
+          "path": "data_resplit/santander-customer-satisfaction/train.csv",
+          "bytes": 60418561,
+          "sha256": "f2739dedb4b40d7b8acf172f67e00ba3c7e5e84084f12e7f7a991560ccffd539"
+        },
+        {
+          "path": "data_resplit/santander-customer-satisfaction/test.csv",
+          "bytes": 15078804,
+          "sha256": "ba302a9659fecc6da9e35a4213af63ac77f267ef15cb3d6e73bcf7f3150559ee"
+        },
+        {
+          "path": "answers/santander-customer-satisfaction/test_answer.csv",
+          "bytes": 125725,
+          "sha256": "421bce7fe612f2cdad1b8e585566b36b03bbba899a723ac96c1c350333665660"
+        }
+      ],
+      "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/santander-customer-satisfaction_eval.py",
+      "role": "formal",
+      "checks": [
+        "file_sha256",
+        "partition_counts",
+        "unique_ids",
+        "holdout_labels_absent_from_agent_input",
+        "holdout_answer_id_order",
+        "dsbench_resplit_source_fingerprints"
+      ]
+    },
+    "santander-customer-transaction-prediction": {
+      "task": "santander-customer-transaction-prediction",
+      "metric": "roc_auc",
+      "target_column": "target",
+      "split_column": "__benchmark_split",
+      "submission_id_column": "ID_code",
+      "partition_counts": {
+        "train": 128000,
+        "validation": 32000,
+        "test": 40000
+      },
+      "validation": {
+        "development_fraction": 0.2,
+        "seed": 2021,
+        "stratified": true
+      },
+      "outer_split": "DSBench data_resplit",
+      "preprocessing": {},
+      "agent_input": {
+        "folder": "agent-input",
+        "path": "input.csv",
+        "bytes": 303613036,
+        "sha256": "83bc4a1580a560c704419763e14e7216323784cc582176d8ff17adcdd2902cd2",
+        "workspace_path": "tmp/benchmark-prepared-20261204/santander-customer-transaction-prediction/agent-input/input.csv"
+      },
+      "scorer_only": {
+        "folder": "scorer-only",
+        "path": "answer.csv",
+        "bytes": 617801,
+        "sha256": "9361e924b79eef0af7e163b023962ce465f0fe05056fe79c9e7ef1b993415443",
+        "workspace_path": "tmp/benchmark-prepared-20261204/santander-customer-transaction-prediction/scorer-only/answer.csv"
+      },
+      "prepare_memory_estimate_bytes": 3897600000,
+      "status": "prepared",
+      "source_files": [
+        {
+          "path": "data_resplit/santander-customer-transaction-prediction/train.csv",
+          "bytes": 241702945,
+          "sha256": "6760d5416bb3e0e3588984ae5d27d94d5e499ac38ba09e4bb10d310d46983bc2"
+        },
+        {
+          "path": "data_resplit/santander-customer-transaction-prediction/test.csv",
+          "bytes": 60351570,
+          "sha256": "3b9fc7e02a2b6f0cecc7971518fbd309d768ea51e82d636aea3f2f204f67cf02"
+        },
+        {
+          "path": "answers/santander-customer-transaction-prediction/test_answer.csv",
+          "bytes": 577800,
+          "sha256": "e12eb4fe3fb195006a68bab55b260f969d68b956b9f781918e18d7614810b16c"
+        }
+      ],
+      "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/santander-customer-transaction-prediction_eval.py",
+      "role": "formal",
+      "checks": [
+        "file_sha256",
+        "partition_counts",
+        "unique_ids",
+        "holdout_labels_absent_from_agent_input",
+        "holdout_answer_id_order",
+        "dsbench_resplit_source_fingerprints"
+      ]
+    }
+  }
+}

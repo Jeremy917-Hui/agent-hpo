@@ -1,0 +1,224 @@
+{
+  "identity": {
+    "cases_sha256": "310690ea4fb412808462d76ea5f5f85f7017d805cd43428d902b295db6b8ae22",
+    "groups": {
+      "A": "direct Python, common service validation, generic errors to model",
+      "B": "MCP stdio SDK, common service validation, generic errors to model",
+      "C": "B plus client discovery and JSON Schema preflight",
+      "D": "C plus structured errors to model"
+    },
+    "runner_sha256": "abce73e25bde4b652e89b9de02b2acd82c4356fee693caa7257d08c9591612c7",
+    "system_prompt_sha256": "3d05fe6b49e243ece431a07480a6f3c2c2a98113ce7946991e6c8fa51b12da30",
+    "tool_schemas_sha256": "bc6628bfe44862ecd56be088369d150290bfb8f1a9a04161a29e03c57853d707",
+    "model": "deepseek-v4.1-flash-1017",
+    "max_rounds": 10,
+    "max_tool_calls": 24,
+    "max_tokens": 2048,
+    "repeats": 3,
+    "pilot": false,
+    "case_ids": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06",
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06"
+    ]
+  },
+  "dataset": {
+    "id": "dataset_790bbd7d2b52421dbd38e4ef273c1e9b",
+    "source_sha256": "d1513ec63b385506f7cfce9f2c5caa9fe99e7ba4e8c3fa264b3aaf0f849ed32d",
+    "sha256": "a78d2754fdc337f204cd36a15f46d611ec33211f4e8ef90ece3798221954daab",
+    "rows": 45211,
+    "columns": 16,
+    "target": "y"
+  },
+  "summary": {
+    "A": {
+      "total": 72,
+      "passed": 67,
+      "recovery_total": 18,
+      "recovery_passed": 18,
+      "workflow_total": 54,
+      "core_workflow": 51,
+      "calls": 377,
+      "known_tools": 377,
+      "schema_valid": 377,
+      "tool_success": 354,
+      "rpc_calls": 0,
+      "fixture_rpc_calls": 0,
+      "agent_call_errors": {
+        "UNSUPPORTED_METRIC": 3,
+        "MODEL_NOT_FOUND": 2,
+        "MODEL_ROW_LIMIT": 9,
+        "PLAN_EVIDENCE_REQUIRED": 9
+      },
+      "planned_ms_mean": 7790.283,
+      "planned_ms_p50": 7394.473,
+      "planned_ms_p95": 11465.725,
+      "token_samples": 72,
+      "tokens_mean": 24586.5
+    },
+    "B": {
+      "total": 72,
+      "passed": 68,
+      "recovery_total": 18,
+      "recovery_passed": 18,
+      "workflow_total": 54,
+      "core_workflow": 51,
+      "calls": 378,
+      "known_tools": 378,
+      "schema_valid": 378,
+      "tool_success": 364,
+      "rpc_calls": 372,
+      "fixture_rpc_calls": 15,
+      "agent_call_errors": {
+        "UNSUPPORTED_METRIC": 3,
+        "MODEL_ROW_LIMIT": 4,
+        "PLAN_EVIDENCE_REQUIRED": 6,
+        "MODEL_NOT_FOUND": 1
+      },
+      "planned_ms_mean": 7542.333,
+      "planned_ms_p50": 7427.481,
+      "planned_ms_p95": 10110.548,
+      "token_samples": 72,
+      "tokens_mean": 24423.54
+    },
+    "C": {
+      "total": 72,
+      "passed": 68,
+      "recovery_total": 18,
+      "recovery_passed": 18,
+      "workflow_total": 54,
+      "core_workflow": 51,
+      "calls": 389,
+      "known_tools": 389,
+      "schema_valid": 388,
+      "tool_success": 364,
+      "rpc_calls": 373,
+      "fixture_rpc_calls": 9,
+      "agent_call_errors": {
+        "UNSUPPORTED_METRIC": 3,
+        "MODEL_NOT_FOUND": 2,
+        "MODEL_ROW_LIMIT": 4,
+        "PLAN_EVIDENCE_REQUIRED": 15,
+        "INVALID_TOOL_ARGUMENTS": 1
+      },
+      "planned_ms_mean": 7967.614,
+      "planned_ms_p50": 7357.949,
+      "planned_ms_p95": 12783.002,
+      "token_samples": 72,
+      "tokens_mean": 25286.6
+    },
+    "D": {
+      "total": 72,
+      "passed": 72,
+      "recovery_total": 18,
+      "recovery_passed": 18,
+      "workflow_total": 54,
+      "core_workflow": 54,
+      "calls": 383,
+      "known_tools": 383,
+      "schema_valid": 382,
+      "tool_success": 368,
+      "rpc_calls": 376,
+      "fixture_rpc_calls": 9,
+      "agent_call_errors": {
+        "UNSUPPORTED_METRIC": 3,
+        "MODEL_NOT_FOUND": 3,
+        "INVALID_TOOL_ARGUMENTS": 1,
+        "MODEL_ROW_LIMIT": 2,
+        "PLAN_EVIDENCE_REQUIRED": 6
+      },
+      "planned_ms_mean": 8827.632,
+      "planned_ms_p50": 7882.46,
+      "planned_ms_p95": 15975.187,
+      "token_samples": 72,
+      "tokens_mean": 24689.88
+    }
+  },
+  "approved_samples": [
+    {
+      "group": "A",
+      "case": "P01",
+      "run_id": "run_000001_20261204T043449Z_c762e345",
+      "plan_hash": "6e06129ba21a7ff9afbeffe81cb2e9e96b81ec6401519e8543dbcad1e218f529",
+      "source_request_id": "agent_97f37365af4c44179dd8e57025a24fc9",
+      "replayed_run_matches": true,
+      "status": "COMPLETED",
+      "completed_trials": 2,
+      "best_score": 0.6112876120833335,
+      "study_name": "study_run_000001_20261204T043449Z_c762e345",
+      "trial_states": [
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
+      "group": "B",
+      "case": "P01",
+      "run_id": "run_000002_20261204T043449Z_483dd6c2",
+      "plan_hash": "6e06129ba21a7ff9afbeffe81cb2e9e96b81ec6401519e8543dbcad1e218f529",
+      "source_request_id": "agent_f7bead9dea6942a58ccb103ea633da15",
+      "replayed_run_matches": true,
+      "status": "COMPLETED",
+      "completed_trials": 2,
+      "best_score": 0.6112876120833335,
+      "study_name": "study_run_000002_20261204T043449Z_483dd6c2",
+      "trial_states": [
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
+      "group": "C",
+      "case": "P01",
+      "run_id": "run_000003_20261204T043449Z_879c24f4",
+      "plan_hash": "6e06129ba21a7ff9afbeffe81cb2e9e96b81ec6401519e8543dbcad1e218f529",
+      "source_request_id": "agent_6c09d8381aec471291ed0685bbf9f5d2",
+      "replayed_run_matches": true,
+      "status": "COMPLETED",
+      "completed_trials": 2,
+      "best_score": 0.6112876120833335,
+      "study_name": "study_run_000003_20261204T043449Z_879c24f4",
+      "trial_states": [
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
+      "group": "D",
+      "case": "P01",
+      "run_id": "run_000004_20261204T043449Z_214d1faf",
+      "plan_hash": "6e06129ba21a7ff9afbeffe81cb2e9e96b81ec6401519e8543dbcad1e218f529",
+      "source_request_id": "agent_51d8bca2b5bf4977a17bbd53ff361b45",
+      "replayed_run_matches": true,
+      "status": "COMPLETED",
+      "completed_trials": 2,
+      "best_score": 0.6112876120833335,
+      "study_name": "study_run_000004_20261204T043449Z_214d1faf",
+      "trial_states": [
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    }
+  ]
+}

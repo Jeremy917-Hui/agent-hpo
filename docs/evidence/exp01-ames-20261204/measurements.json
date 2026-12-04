@@ -1,0 +1,194 @@
+{
+  "identity": {
+    "cases_sha256": "8a6d109ce49e6a2e2eb347963903965bd4c022bd33d3f89bd00c7ed604f17af2",
+    "source_sha256": "6cfe6cb525ba437de428653a1040e2aed7d696640bf75203786a6d7a0e67cfcc",
+    "groups": {
+      "A": "direct Python, common service validation, generic errors to model",
+      "B": "MCP stdio SDK, common service validation, generic errors to model",
+      "C": "B plus client discovery and JSON Schema preflight",
+      "D": "C plus structured errors to model"
+    },
+    "runner_sha256": "a406c6f3877c0d1fa3e2b6a0de9a0e4bc9b8f2a7991f6773de2edc02d220b68e",
+    "system_prompt_sha256": "3d05fe6b49e243ece431a07480a6f3c2c2a98113ce7946991e6c8fa51b12da30",
+    "tool_schemas_sha256": "bc6628bfe44862ecd56be088369d150290bfb8f1a9a04161a29e03c57853d707",
+    "model": "deepseek-v4.1-flash-1017",
+    "max_rounds": 10,
+    "max_tool_calls": 24,
+    "max_tokens": 2048,
+    "repeats": 1,
+    "pilot": false,
+    "case_ids": [
+      "P01",
+      "C01",
+      "D01",
+      "R01"
+    ]
+  },
+  "dataset": {
+    "id": "dataset_0bee5855fda74852a735200866b0aaf4",
+    "source_sha256": "6cfe6cb525ba437de428653a1040e2aed7d696640bf75203786a6d7a0e67cfcc",
+    "sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+    "rows": 2930,
+    "columns": 80,
+    "target": "SalePrice",
+    "task_type": "regression"
+  },
+  "summary": {
+    "A": {
+      "total": 4,
+      "passed": 3,
+      "recovery_total": 1,
+      "recovery_passed": 1,
+      "workflow_total": 3,
+      "core_workflow": 2,
+      "calls": 25,
+      "known_tools": 25,
+      "schema_valid": 25,
+      "tool_success": 18,
+      "rpc_calls": 0,
+      "fixture_rpc_calls": 0,
+      "agent_call_errors": {
+        "PLAN_EVIDENCE_REQUIRED": 7
+      },
+      "planned_ms_mean": 8592.967,
+      "planned_ms_p50": 6523.892,
+      "planned_ms_p95": 15418.254,
+      "token_samples": 4,
+      "tokens_mean": 54734.75
+    },
+    "B": {
+      "total": 4,
+      "passed": 3,
+      "recovery_total": 1,
+      "recovery_passed": 1,
+      "workflow_total": 3,
+      "core_workflow": 2,
+      "calls": 26,
+      "known_tools": 26,
+      "schema_valid": 26,
+      "tool_success": 19,
+      "rpc_calls": 19,
+      "fixture_rpc_calls": 1,
+      "agent_call_errors": {
+        "PLAN_EVIDENCE_REQUIRED": 7
+      },
+      "planned_ms_mean": 9911.112,
+      "planned_ms_p50": 9110.555,
+      "planned_ms_p95": 15601.503,
+      "token_samples": 4,
+      "tokens_mean": 57662.25
+    },
+    "C": {
+      "total": 4,
+      "passed": 3,
+      "recovery_total": 1,
+      "recovery_passed": 1,
+      "workflow_total": 3,
+      "core_workflow": 2,
+      "calls": 27,
+      "known_tools": 27,
+      "schema_valid": 27,
+      "tool_success": 20,
+      "rpc_calls": 21,
+      "fixture_rpc_calls": 1,
+      "agent_call_errors": {
+        "UNSUPPORTED_METRIC": 1,
+        "PLAN_EVIDENCE_REQUIRED": 6
+      },
+      "planned_ms_mean": 9158.551,
+      "planned_ms_p50": 7507.86,
+      "planned_ms_p95": 14034.977,
+      "token_samples": 4,
+      "tokens_mean": 62542.5
+    },
+    "D": {
+      "total": 4,
+      "passed": 4,
+      "recovery_total": 1,
+      "recovery_passed": 1,
+      "workflow_total": 3,
+      "core_workflow": 3,
+      "calls": 23,
+      "known_tools": 23,
+      "schema_valid": 23,
+      "tool_success": 20,
+      "rpc_calls": 21,
+      "fixture_rpc_calls": 1,
+      "agent_call_errors": {
+        "UNSUPPORTED_METRIC": 1,
+        "PLAN_EVIDENCE_REQUIRED": 2
+      },
+      "planned_ms_mean": 7942.498,
+      "planned_ms_p50": 6667.721,
+      "planned_ms_p95": 12111.956,
+      "token_samples": 4,
+      "tokens_mean": 51418.5
+    }
+  },
+  "approved_samples": [
+    {
+      "group": "A",
+      "case": "P01",
+      "run_id": "run_000001_20261204T043621Z_ce4c1a1a",
+      "plan_hash": "c8d3175b419162804d77236ecfb5a273d15d624f6da16f2476b603d8dd47558d",
+      "source_request_id": "agent_99f394c9259e49f397677fa026261fff",
+      "replayed_run_matches": true,
+      "status": "COMPLETED",
+      "completed_trials": 2,
+      "best_score": 13574.241007625853,
+      "study_name": "study_run_000001_20261204T043621Z_ce4c1a1a",
+      "trial_states": [
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
+      "group": "B",
+      "case": "P01",
+      "run_id": "run_000002_20261204T043621Z_083ce02c",
+      "plan_hash": "c8d3175b419162804d77236ecfb5a273d15d624f6da16f2476b603d8dd47558d",
+      "source_request_id": "agent_7b8d5bb5ed0d4df9a2dd83c5378c6794",
+      "replayed_run_matches": true,
+      "status": "COMPLETED",
+      "completed_trials": 2,
+      "best_score": 13574.241007625853,
+      "study_name": "study_run_000002_20261204T043621Z_083ce02c",
+      "trial_states": [
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
+      "group": "C",
+      "case": "P01",
+      "run_id": "run_000003_20261204T043621Z_80e1a8f0",
+      "plan_hash": "c8d3175b419162804d77236ecfb5a273d15d624f6da16f2476b603d8dd47558d",
+      "source_request_id": "agent_540dc91b553a4f259c34bb6e933f394a",
+      "replayed_run_matches": true,
+      "status": "COMPLETED",
+      "completed_trials": 2,
+      "best_score": 13574.241007625853,
+      "study_name": "study_run_000003_20261204T043621Z_80e1a8f0",
+      "trial_states": [
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
+      "group": "D",
+      "case": "P01",
+      "run_id": "run_000004_20261204T043621Z_a9a301df",
+      "plan_hash": "c8d3175b419162804d77236ecfb5a273d15d624f6da16f2476b603d8dd47558d",
+      "source_request_id": "agent_e40ec1322994411481fdfa4e38fe9e45",
+      "replayed_run_matches": true,
+      "status": "COMPLETED",
+      "completed_trials": 2,
+      "best_score": 13574.241007625853,
+      "study_name": "study_run_000004_20261204T043621Z_a9a301df",
+      "trial_states": [
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    }
+  ]
+}

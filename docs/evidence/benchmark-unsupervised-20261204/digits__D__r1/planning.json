@@ -1,0 +1,529 @@
+{
+  "case": "digits",
+  "kind": "benchmark",
+  "group": "D",
+  "repeat": 2021,
+  "request_id": "agent_942a1c8f9a5c4e8b9ed3e9ff9f73cb3a",
+  "status": "PLAN_READY",
+  "passed": true,
+  "message": "降维方案已通过校验（PENDING_APPROVAL，待审批）。数据集 digits（1797 行 × 64 个像素特征，sha256 840188a5…cf9c9），无监督任务不设目标列，沿用已保存的 __benchmark_split 划分。模型为 PCA 与 TruncatedSVD，均固定 n_components=12（在注册表 search_limits 1–12 内），其余参数沿用默认搜索空间（TruncatedSVD 的 n_iter 4–12）。优化指标 trustworthiness（maximize）。预算：每模型 12 个 Trial、整场 total_trials=12，early_stopping_patience=null（关闭早停）。timeout_seconds=14400，device=cpu、cpu_threads=1、memory_limit_mb=512、random_seed=2021，不做额外特征筛选。",
+  "terminal_error": null,
+  "planning_ms": 10209.016,
+  "model_rounds": 5,
+  "total_tokens": 50538,
+  "model_request_usage": [
+    {
+      "prompt_tokens": 3158,
+      "total_tokens": 3258,
+      "completion_tokens": 100,
+      "prompt_tokens_details": {
+        "cached_tokens": 2944,
+        "image_tokens": 0,
+        "text_tokens": 3158
+      },
+      "completion_tokens_details": {
+        "text_tokens": 100
+      }
+    },
+    {
+      "prompt_tokens": 10519,
+      "total_tokens": 10595,
+      "completion_tokens": 76,
+      "prompt_tokens_details": {
+        "cached_tokens": 3072,
+        "image_tokens": 0,
+        "text_tokens": 10519
+      },
+      "completion_tokens_details": {
+        "text_tokens": 76
+      }
+    },
+    {
+      "prompt_tokens": 11190,
+      "total_tokens": 11556,
+      "completion_tokens": 366,
+      "prompt_tokens_details": {
+        "cached_tokens": 10496,
+        "image_tokens": 0,
+        "text_tokens": 11190
+      },
+      "completion_tokens_details": {
+        "text_tokens": 366
+      }
+    },
+    {
+      "prompt_tokens": 11710,
+      "total_tokens": 12011,
+      "completion_tokens": 301,
+      "prompt_tokens_details": {
+        "cached_tokens": 11136,
+        "image_tokens": 0,
+        "text_tokens": 11710
+      },
+      "completion_tokens_details": {
+        "text_tokens": 301
+      }
+    },
+    {
+      "prompt_tokens": 12911,
+      "total_tokens": 13118,
+      "completion_tokens": 207,
+      "prompt_tokens_details": {
+        "cached_tokens": 11648,
+        "image_tokens": 0,
+        "text_tokens": 12911
+      },
+      "completion_tokens_details": {
+        "text_tokens": 207
+      }
+    }
+  ],
+  "model_retries": [],
+  "core_workflow": true,
+  "calls": [
+    {
+      "name": "inspect_dataset",
+      "arguments": {
+        "dataset_id": "dataset_10786a4f87874562867007f632437ebf"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 31.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "list_models",
+      "arguments": {
+        "task_type": "dimensionality_reduction"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "PCA"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "TruncatedSVD"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "PCA",
+        "task_type": "dimensionality_reduction",
+        "parameters": {
+          "n_components": 12
+        },
+        "metrics": [
+          "trustworthiness"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 512,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split"
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 31.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "TruncatedSVD",
+        "task_type": "dimensionality_reduction",
+        "parameters": {
+          "n_components": 12
+        },
+        "metrics": [
+          "trustworthiness"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 512,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split"
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 15.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_experiment_plan",
+      "arguments": {
+        "plan": {
+          "dataset_id": "dataset_10786a4f87874562867007f632437ebf",
+          "dataset_sha256": "840188a53da53bfd360578c7a4f8457c1598e59c3abce2bedf1b025a941cf9c9",
+          "task_type": "dimensionality_reduction",
+          "target_column": null,
+          "models": [
+            "PCA",
+            "TruncatedSVD"
+          ],
+          "trials_per_model": 12,
+          "total_trials": 12,
+          "early_stopping_patience": null,
+          "metric": "trustworthiness",
+          "direction": "maximize",
+          "timeout_seconds": 14400,
+          "execution": {
+            "device": "cpu",
+            "cpu_threads": 1,
+            "memory_limit_mb": 512,
+            "random_seed": 2021,
+            "test_fraction": 0.2,
+            "validation_fraction": 0.2,
+            "feature_selection_k": null,
+            "split_column": "__benchmark_split"
+          },
+          "fixed_parameters": {
+            "PCA": {
+              "n_components": 12
+            },
+            "TruncatedSVD": {
+              "n_components": 12
+            }
+          },
+          "search_space_overrides": {}
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 47.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    }
+  ],
+  "pending_plan": {
+    "status": "PENDING_APPROVAL",
+    "task_type": "dimensionality_reduction",
+    "plan_hash": "60f2c0694f4685711ff0f8ecaf54d8a987a608cf643ed56d082145715db7cc2b",
+    "run_plan": {
+      "dataset_id": "dataset_10786a4f87874562867007f632437ebf",
+      "dataset_sha256": "840188a53da53bfd360578c7a4f8457c1598e59c3abce2bedf1b025a941cf9c9",
+      "target_column": null,
+      "models": [
+        "PCA",
+        "TruncatedSVD"
+      ],
+      "total_trials": 12,
+      "metric": "trustworthiness",
+      "timeout_seconds": 14400,
+      "execution": {
+        "device": "cpu",
+        "cpu_threads": 1,
+        "memory_limit_mb": 512,
+        "random_seed": 2021,
+        "test_fraction": 0.2,
+        "validation_fraction": 0.2,
+        "split_column": "__benchmark_split"
+      },
+      "fixed_parameters": {
+        "PCA": {
+          "n_components": 12
+        },
+        "TruncatedSVD": {
+          "n_components": 12
+        }
+      },
+      "model_specs": {
+        "PCA": {
+          "model_name": "PCA",
+          "framework": "sklearn",
+          "task_type": "dimensionality_reduction",
+          "adapter": "ScikitLearnAdapter",
+          "description": "对经过预处理的稠密特征做主成分分析。",
+          "parameter_space": {
+            "n_components": {
+              "kind": "int",
+              "default": 1,
+              "low": 1.0,
+              "high": 12.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            }
+          },
+          "supported_metrics": [
+            "explained_variance_ratio",
+            "reconstruction_error",
+            "trustworthiness"
+          ],
+          "capabilities": [
+            "train",
+            "evaluate",
+            "save_model",
+            "transform",
+            "inverse_transform"
+          ],
+          "execution_requirements": {
+            "supported_devices": [
+              "cpu"
+            ],
+            "cpu_threads": 1,
+            "gpu_count": 0,
+            "minimum_memory_mb": 64,
+            "maximum_rows": null,
+            "pairwise": false
+          },
+          "estimator_class": "sklearn.decomposition.PCA",
+          "preprocessing_requirements": {
+            "standardize": true,
+            "sparse_encoding": false,
+            "nonnegative": false
+          },
+          "validation_rules": []
+        },
+        "TruncatedSVD": {
+          "model_name": "TruncatedSVD",
+          "framework": "sklearn",
+          "task_type": "dimensionality_reduction",
+          "adapter": "ScikitLearnAdapter",
+          "description": "对稀疏编码矩阵做截断奇异值分解。",
+          "parameter_space": {
+            "n_components": {
+              "kind": "int",
+              "default": 1,
+              "low": 1.0,
+              "high": 12.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "n_iter": {
+              "kind": "int",
+              "default": 6,
+              "low": 4.0,
+              "high": 12.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            }
+          },
+          "supported_metrics": [
+            "explained_variance_ratio",
+            "reconstruction_error",
+            "trustworthiness"
+          ],
+          "capabilities": [
+            "train",
+            "evaluate",
+            "save_model",
+            "transform",
+            "inverse_transform",
+            "sparse_input"
+          ],
+          "execution_requirements": {
+            "supported_devices": [
+              "cpu"
+            ],
+            "cpu_threads": 1,
+            "gpu_count": 0,
+            "minimum_memory_mb": 64,
+            "maximum_rows": null,
+            "pairwise": false
+          },
+          "estimator_class": "sklearn.decomposition.TruncatedSVD",
+          "preprocessing_requirements": {
+            "standardize": false,
+            "sparse_encoding": true,
+            "nonnegative": false
+          },
+          "validation_rules": []
+        }
+      },
+      "direction": "maximize",
+      "trial_budget": {
+        "per_model": 12,
+        "early_stopping_patience": null
+      }
+    }
+  },
+  "approved_candidate": {
+    "dataset_id": "dataset_10786a4f87874562867007f632437ebf",
+    "dataset_sha256": "840188a53da53bfd360578c7a4f8457c1598e59c3abce2bedf1b025a941cf9c9",
+    "target_column": null,
+    "models": [
+      "PCA",
+      "TruncatedSVD"
+    ],
+    "total_trials": 12,
+    "metric": "trustworthiness",
+    "timeout_seconds": 14400,
+    "execution": {
+      "device": "cpu",
+      "cpu_threads": 1,
+      "memory_limit_mb": 512,
+      "random_seed": 2021,
+      "test_fraction": 0.2,
+      "validation_fraction": 0.2,
+      "split_column": "__benchmark_split"
+    },
+    "fixed_parameters": {
+      "PCA": {
+        "n_components": 12
+      },
+      "TruncatedSVD": {
+        "n_components": 12
+      }
+    },
+    "model_specs": {
+      "PCA": {
+        "model_name": "PCA",
+        "framework": "sklearn",
+        "task_type": "dimensionality_reduction",
+        "adapter": "ScikitLearnAdapter",
+        "description": "对经过预处理的稠密特征做主成分分析。",
+        "parameter_space": {
+          "n_components": {
+            "kind": "int",
+            "default": 1,
+            "low": 1.0,
+            "high": 12.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          }
+        },
+        "supported_metrics": [
+          "explained_variance_ratio",
+          "reconstruction_error",
+          "trustworthiness"
+        ],
+        "capabilities": [
+          "train",
+          "evaluate",
+          "save_model",
+          "transform",
+          "inverse_transform"
+        ],
+        "execution_requirements": {
+          "supported_devices": [
+            "cpu"
+          ],
+          "cpu_threads": 1,
+          "gpu_count": 0,
+          "minimum_memory_mb": 64,
+          "maximum_rows": null,
+          "pairwise": false
+        },
+        "estimator_class": "sklearn.decomposition.PCA",
+        "preprocessing_requirements": {
+          "standardize": true,
+          "sparse_encoding": false,
+          "nonnegative": false
+        },
+        "validation_rules": []
+      },
+      "TruncatedSVD": {
+        "model_name": "TruncatedSVD",
+        "framework": "sklearn",
+        "task_type": "dimensionality_reduction",
+        "adapter": "ScikitLearnAdapter",
+        "description": "对稀疏编码矩阵做截断奇异值分解。",
+        "parameter_space": {
+          "n_components": {
+            "kind": "int",
+            "default": 1,
+            "low": 1.0,
+            "high": 12.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "n_iter": {
+            "kind": "int",
+            "default": 6,
+            "low": 4.0,
+            "high": 12.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          }
+        },
+        "supported_metrics": [
+          "explained_variance_ratio",
+          "reconstruction_error",
+          "trustworthiness"
+        ],
+        "capabilities": [
+          "train",
+          "evaluate",
+          "save_model",
+          "transform",
+          "inverse_transform",
+          "sparse_input"
+        ],
+        "execution_requirements": {
+          "supported_devices": [
+            "cpu"
+          ],
+          "cpu_threads": 1,
+          "gpu_count": 0,
+          "minimum_memory_mb": 64,
+          "maximum_rows": null,
+          "pairwise": false
+        },
+        "estimator_class": "sklearn.decomposition.TruncatedSVD",
+        "preprocessing_requirements": {
+          "standardize": false,
+          "sparse_encoding": true,
+          "nonnegative": false
+        },
+        "validation_rules": []
+      }
+    },
+    "direction": "maximize",
+    "trial_budget": {
+      "per_model": 12,
+      "early_stopping_patience": null
+    }
+  }
+}

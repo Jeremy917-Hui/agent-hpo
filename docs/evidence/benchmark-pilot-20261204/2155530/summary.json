@@ -1,0 +1,62 @@
+{
+  "configuration": {
+    "phase": "pilot",
+    "instance": 2155530,
+    "worker_count": 4,
+    "cpu_threads": 1,
+    "trials": 4,
+    "repeats": 1,
+    "groups": [
+      "D"
+    ],
+    "tasks": [
+      "spaceship-titanic",
+      "porto-seguro-safe-driver-prediction"
+    ],
+    "llm_version": "deepseek-v4.1-flash-1017",
+    "early_stopping_patience": null,
+    "skills_enabled": false,
+    "seeds": [
+      2021
+    ],
+    "code_sha256": "86b6b8c199741a26222c80fbbe0945746d43102644f347c4c67a8ad9781dc84d",
+    "data_manifest_sha256": "ec41d7689f98c2e77e49964ea2f3a30259dd9a9de44a6c9f93ce1cf0f534a48e",
+    "cloud_release": "c7a2d25e7abef469a224498ee3895d14bdc55e8b1ee0b24de8e3836bf0f32c4b"
+  },
+  "outcomes": [
+    {
+      "task": "spaceship-titanic",
+      "group": "D",
+      "repeat": 1,
+      "seed": 2021,
+      "trial_budget": 4,
+      "compliant": true,
+      "llm_tokens": 36247,
+      "planning_ms": 16520.369,
+      "run_id": "run_000001_20261204T082426Z_cf6c1c52",
+      "instance_id": 2155530,
+      "status": "FAILED",
+      "elapsed_seconds": 149.715,
+      "failure_reason": {
+        "code": "CLOUD_WORKER_TIMEOUT",
+        "message": "等待云端 Worker 响应超时。"
+      },
+      "completed_trials": 0,
+      "valid_submission": false
+    },
+    {
+      "task": "porto-seguro-safe-driver-prediction",
+      "group": "D",
+      "repeat": 1,
+      "seed": 2021,
+      "trial_budget": 4,
+      "compliant": false,
+      "llm_tokens": 51990,
+      "planning_ms": 25023.493,
+      "status": "PLANNING_FAILED",
+      "failure_reason": "BENCHMARK_PLAN_MISMATCH",
+      "completed_trials": 0,
+      "valid_submission": false
+    }
+  ]
+}

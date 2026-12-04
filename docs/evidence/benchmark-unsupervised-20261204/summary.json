@@ -1,0 +1,94 @@
+{
+  "configuration": {
+    "phase": "unsupervised",
+    "instance": null,
+    "worker_count": 1,
+    "cpu_threads": 1,
+    "trials": 12,
+    "repeats": 1,
+    "groups": [
+      "D"
+    ],
+    "tasks": [
+      "wine",
+      "digits"
+    ],
+    "llm_version": "deepseek-v4.1-flash-1017",
+    "early_stopping_patience": null,
+    "skills_enabled": false,
+    "seeds": [
+      2021
+    ],
+    "code_sha256": "86b6b8c199741a26222c80fbbe0945746d43102644f347c4c67a8ad9781dc84d",
+    "data_manifest_sha256": "4e44c0f76de600e39f79f9ae7f37fc0d7b162d3347b8dbd44c6ca3f06b07bdf2",
+    "cloud_release": null
+  },
+  "outcomes": [
+    {
+      "task": "wine",
+      "group": "D",
+      "repeat": 1,
+      "seed": 2021,
+      "trial_budget": 12,
+      "compliant": true,
+      "llm_tokens": 29296,
+      "planning_ms": 9509.523,
+      "run_id": "run_000001_20261204T082511Z_999ef6bb",
+      "instance_id": null,
+      "status": "COMPLETED",
+      "elapsed_seconds": 24.604,
+      "failure_reason": null,
+      "completed_trials": 12,
+      "valid_submission": false,
+      "terminal_trials": 12,
+      "failed_trials": 0,
+      "best_validation_at": {},
+      "ledger_matches_optuna": true,
+      "best_model": "KMeans",
+      "best_validation_score": 0.3130394627253182,
+      "stopping_reason": "TRIAL_BUDGET_REACHED",
+      "cloud_worker": null,
+      "cloud_trial_workers": null,
+      "test_metrics": {
+        "silhouette": 0.2617910936504027,
+        "calinski_harabasz": 13.707884520813009,
+        "davies_bouldin": 1.4763523063892576,
+        "ari": null,
+        "nmi": null
+      },
+      "ari": 0.36507936507936506,
+      "test_silhouette": 0.2617910936504027
+    },
+    {
+      "task": "digits",
+      "group": "D",
+      "repeat": 1,
+      "seed": 2021,
+      "trial_budget": 12,
+      "compliant": true,
+      "llm_tokens": 50538,
+      "planning_ms": 10209.016,
+      "run_id": "run_000002_20261204T082543Z_ab3c73b3",
+      "instance_id": null,
+      "status": "COMPLETED",
+      "elapsed_seconds": 19.389,
+      "failure_reason": null,
+      "completed_trials": 12,
+      "valid_submission": false,
+      "terminal_trials": 12,
+      "failed_trials": 0,
+      "best_validation_at": {},
+      "ledger_matches_optuna": true,
+      "best_model": "TruncatedSVD",
+      "best_validation_score": 0.9963620580808081,
+      "stopping_reason": "TRIAL_BUDGET_REACHED",
+      "cloud_worker": null,
+      "cloud_trial_workers": null,
+      "test_metrics": {
+        "explained_variance_ratio": 0.7748155238312039,
+        "reconstruction_error": 4.2170929110817825,
+        "trustworthiness": 0.9960227272727272
+      }
+    }
+  ]
+}

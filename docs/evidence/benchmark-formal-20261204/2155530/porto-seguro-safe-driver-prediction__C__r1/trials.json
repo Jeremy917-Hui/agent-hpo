@@ -1,0 +1,2762 @@
+[
+  {
+    "number": 0,
+    "state": "COMPLETE",
+    "value": 0.25917589375100425,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 100,
+      "learning_rate": 0.1,
+      "max_depth": 6,
+      "colsample_bytree": 1.0,
+      "reg_lambda": 1.0,
+      "min_child_weight": 1.0
+    },
+    "is_baseline": true,
+    "created_at": "2026-12-04T09:34:13.333571+00:00",
+    "started_at": "2026-12-04T09:35:16.472291+00:00",
+    "finished_at": "2026-12-04T09:35:46.301725+00:00",
+    "duration_seconds": 29.829434,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6295879484492413,
+      "average_precision": 0.06070206581799197,
+      "normalized_gini": 0.25917589375100425
+    },
+    "fit_seconds": 24.621736958622932,
+    "evaluation_seconds": 4.789524400024675,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796376916.739473,
+      "finished_at": 1796376941.361208
+    }
+  },
+  {
+    "number": 1,
+    "state": "COMPLETE",
+    "value": 0.2660659817703598,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 100,
+      "learning_rate": 0.1,
+      "max_depth": 6,
+      "colsample_bytree": 1.0,
+      "reg_lambda": 1.0,
+      "num_leaves": 31,
+      "min_child_samples": 20
+    },
+    "is_baseline": true,
+    "created_at": "2026-12-04T09:34:13.382606+00:00",
+    "started_at": "2026-12-04T09:35:16.599783+00:00",
+    "finished_at": "2026-12-04T09:35:49.866766+00:00",
+    "duration_seconds": 33.266983,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636579372913036,
+      "precision_macro": 0.9818287778396144,
+      "recall_macro": 0.5001444251877527,
+      "f1_macro": 0.4910350036966974,
+      "roc_auc": 0.6330329908851798,
+      "average_precision": 0.06154791769311657,
+      "normalized_gini": 0.2660659817703598
+    },
+    "fit_seconds": 27.79031626880169,
+    "evaluation_seconds": 5.122623899951577,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796376916.8121498,
+      "finished_at": 1796376944.6024642
+    }
+  },
+  {
+    "number": 2,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.1,
+      "max_iter": 100,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 10,
+      "l2_regularization": 0.0
+    },
+    "is_baseline": true,
+    "created_at": "2026-12-04T09:34:13.400525+00:00",
+    "started_at": "2026-12-04T09:35:16.709450+00:00",
+    "finished_at": "2026-12-04T09:35:17.238047+00:00",
+    "duration_seconds": 0.528597,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 3,
+    "state": "COMPLETE",
+    "value": 0.24880239710937616,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 1.0,
+      "max_iter": 500,
+      "class_weight": null
+    },
+    "is_baseline": true,
+    "created_at": "2026-12-04T09:34:13.415117+00:00",
+    "started_at": "2026-12-04T09:35:16.819544+00:00",
+    "finished_at": "2026-12-04T09:35:41.182884+00:00",
+    "duration_seconds": 24.36334,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.624401198554688,
+      "average_precision": 0.06017833537293109,
+      "normalized_gini": 0.24880239710937616
+    },
+    "fit_seconds": 19.96089893579483,
+    "evaluation_seconds": 4.147179900086485,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796376916.9176598,
+      "finished_at": 1796376936.878558
+    }
+  },
+  {
+    "number": 4,
+    "state": "COMPLETE",
+    "value": 0.21982306110995245,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 181,
+      "learning_rate": 0.206662619185638,
+      "max_depth": 8,
+      "colsample_bytree": 0.5632980467521456,
+      "reg_lambda": 1.4134122257485238,
+      "min_child_weight": 9.890016253222452
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:35:17.438642+00:00",
+    "started_at": "2026-12-04T09:35:17.345614+00:00",
+    "finished_at": "2026-12-04T09:35:55.846102+00:00",
+    "duration_seconds": 38.500488,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636264359367452,
+      "precision_macro": 0.4818233366935484,
+      "recall_macro": 0.49998910343024017,
+      "f1_macro": 0.49073816602853415,
+      "roc_auc": 0.6099115462923675,
+      "average_precision": 0.05499452511869945,
+      "normalized_gini": 0.21982306110995245
+    },
+    "fit_seconds": 32.845010071992874,
+    "evaluation_seconds": 5.233168500009924,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796376917.6177604,
+      "finished_at": 1796376950.4627686
+    }
+  },
+  {
+    "number": 5,
+    "state": "COMPLETE",
+    "value": 0.2361666504634486,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 34,
+      "learning_rate": 0.054597015089275,
+      "max_depth": 3,
+      "colsample_bytree": 0.5249870090888152,
+      "reg_lambda": 6.854075942430917,
+      "num_leaves": 34,
+      "min_child_samples": 73
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:35:41.392883+00:00",
+    "started_at": "2026-12-04T09:35:41.292867+00:00",
+    "finished_at": "2026-12-04T09:36:06.902855+00:00",
+    "duration_seconds": 25.609988,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.618083758009986,
+      "average_precision": 0.05917031205578365,
+      "normalized_gini": 0.2361666504634486
+    },
+    "fit_seconds": 21.485104858875275,
+    "evaluation_seconds": 3.760556299937889,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796376941.5205352,
+      "finished_at": 1796376963.0056388
+    }
+  },
+  {
+    "number": 6,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.10320856805004767,
+      "max_iter": 155,
+      "max_leaf_nodes": 14,
+      "min_samples_leaf": 11,
+      "l2_regularization": 1.9944865626806374
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:35:46.455539+00:00",
+    "started_at": "2026-12-04T09:35:46.382875+00:00",
+    "finished_at": "2026-12-04T09:35:46.603437+00:00",
+    "duration_seconds": 0.220562,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 7,
+    "state": "COMPLETE",
+    "value": 0.2427779852175787,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.000789108330034454,
+      "max_iter": 578,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:35:46.743911+00:00",
+    "started_at": "2026-12-04T09:35:46.673380+00:00",
+    "finished_at": "2026-12-04T09:36:09.333814+00:00",
+    "duration_seconds": 22.660434,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6213889926087894,
+      "average_precision": 0.059247313337527585,
+      "normalized_gini": 0.2427779852175787
+    },
+    "fit_seconds": 18.77163778245449,
+    "evaluation_seconds": 3.5751230999594554,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796376946.7380037,
+      "finished_at": 1796376965.5096393
+    }
+  },
+  {
+    "number": 8,
+    "state": "COMPLETE",
+    "value": 0.2664040650009154,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 306,
+      "learning_rate": 0.10781231972472119,
+      "max_depth": 4,
+      "colsample_bytree": 0.5219042818734324,
+      "reg_lambda": 2.050189523942888,
+      "min_child_weight": 3.0151946150490487
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:35:50.154724+00:00",
+    "started_at": "2026-12-04T09:35:50.073341+00:00",
+    "finished_at": "2026-12-04T09:36:27.763305+00:00",
+    "duration_seconds": 37.689964,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6332020293529793,
+      "average_precision": 0.06282291176772631,
+      "normalized_gini": 0.2664040650009154
+    },
+    "fit_seconds": 32.8200703561306,
+    "evaluation_seconds": 4.522675300016999,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796376950.2801378,
+      "finished_at": 1796376983.1002064
+    }
+  },
+  {
+    "number": 9,
+    "state": "COMPLETE",
+    "value": 0.26622076216161045,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 40,
+      "learning_rate": 0.11865141889009621,
+      "max_depth": 7,
+      "colsample_bytree": 0.7724676194052451,
+      "reg_lambda": 4.56373260425773,
+      "num_leaves": 35,
+      "min_child_samples": 34
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:35:56.127264+00:00",
+    "started_at": "2026-12-04T09:35:55.934492+00:00",
+    "finished_at": "2026-12-04T09:36:23.853212+00:00",
+    "duration_seconds": 27.91872,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6331103810808053,
+      "average_precision": 0.06241641688611972,
+      "normalized_gini": 0.26622076216161045
+    },
+    "fit_seconds": 23.43369486927986,
+    "evaluation_seconds": 4.055507499957457,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796376956.2247775,
+      "finished_at": 1796376979.658471
+    }
+  },
+  {
+    "number": 10,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.11547626187354464,
+      "max_iter": 183,
+      "max_leaf_nodes": 48,
+      "min_samples_leaf": 26,
+      "l2_regularization": 1.6551361376436096
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:07.137224+00:00",
+    "started_at": "2026-12-04T09:36:07.075776+00:00",
+    "finished_at": "2026-12-04T09:36:07.265296+00:00",
+    "duration_seconds": 0.18952,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 11,
+    "state": "COMPLETE",
+    "value": 0.2509561031781649,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 68.40015540022073,
+      "max_iter": 2874,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:07.404661+00:00",
+    "started_at": "2026-12-04T09:36:07.337290+00:00",
+    "finished_at": "2026-12-04T09:36:34.745602+00:00",
+    "duration_seconds": 27.408312,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.6191906251968835,
+      "precision_macro": 0.5128357358684282,
+      "recall_macro": 0.5867203472862053,
+      "f1_macro": 0.4270679671083386,
+      "roc_auc": 0.6254780515890824,
+      "average_precision": 0.060332647575140355,
+      "normalized_gini": 0.2509561031781649
+    },
+    "fit_seconds": 23.524162381887436,
+    "evaluation_seconds": 3.6855774999130517,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796376967.3944974,
+      "finished_at": 1796376990.9186568
+    }
+  },
+  {
+    "number": 12,
+    "state": "COMPLETE",
+    "value": 0.248573468425115,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 399,
+      "learning_rate": 0.013903520183858506,
+      "max_depth": 2,
+      "colsample_bytree": 0.9811979951051959,
+      "reg_lambda": 6.165574438945741,
+      "min_child_weight": 2.645969263722396
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:09.486331+00:00",
+    "started_at": "2026-12-04T09:36:09.422116+00:00",
+    "finished_at": "2026-12-04T09:36:49.405686+00:00",
+    "duration_seconds": 39.98357,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6242867027377748,
+      "average_precision": 0.060468540559518044,
+      "normalized_gini": 0.248573468425115
+    },
+    "fit_seconds": 35.25477999448776,
+    "evaluation_seconds": 4.526032000081614,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796376969.478054,
+      "finished_at": 1796377004.732833
+    }
+  },
+  {
+    "number": 13,
+    "state": "COMPLETE",
+    "value": 0.24895399225262071,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 101,
+      "learning_rate": 0.034123721942378976,
+      "max_depth": 3,
+      "colsample_bytree": 0.6689793465293958,
+      "reg_lambda": 1.8032328075988824,
+      "num_leaves": 29,
+      "min_child_samples": 7
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:23.997147+00:00",
+    "started_at": "2026-12-04T09:36:23.930835+00:00",
+    "finished_at": "2026-12-04T09:36:56.485089+00:00",
+    "duration_seconds": 32.554254,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6244770842557018,
+      "average_precision": 0.06156316936430148,
+      "normalized_gini": 0.24895399225262071
+    },
+    "fit_seconds": 27.90066373348236,
+    "evaluation_seconds": 4.449258600012399,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796376983.9910429,
+      "finished_at": 1796377011.8917103
+    }
+  },
+  {
+    "number": 14,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.14332791126328187,
+      "max_iter": 146,
+      "max_leaf_nodes": 34,
+      "min_samples_leaf": 15,
+      "l2_regularization": 0.03821389574493206
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:27.905136+00:00",
+    "started_at": "2026-12-04T09:36:27.841873+00:00",
+    "finished_at": "2026-12-04T09:36:28.041528+00:00",
+    "duration_seconds": 0.199655,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 15,
+    "state": "COMPLETE",
+    "value": 0.24882403287498248,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 18.54335704071809,
+      "max_iter": 1827,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:28.193298+00:00",
+    "started_at": "2026-12-04T09:36:28.125367+00:00",
+    "finished_at": "2026-12-04T09:36:52.242157+00:00",
+    "duration_seconds": 24.11679,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6244120164374912,
+      "average_precision": 0.06017126481384216,
+      "normalized_gini": 0.24882403287498248
+    },
+    "fit_seconds": 19.991104379296303,
+    "evaluation_seconds": 3.924071199959144,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796376988.1828616,
+      "finished_at": 1796377008.173964
+    }
+  },
+  {
+    "number": 16,
+    "state": "COMPLETE",
+    "value": 0.24630708892932934,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 189,
+      "learning_rate": 0.08221900630113031,
+      "max_depth": 12,
+      "colsample_bytree": 0.5482165388189859,
+      "reg_lambda": 7.4420621225461545,
+      "min_child_weight": 6.557490007812252
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:34.889180+00:00",
+    "started_at": "2026-12-04T09:36:34.826214+00:00",
+    "finished_at": "2026-12-04T09:37:22.901585+00:00",
+    "duration_seconds": 48.075371,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6231535240060558,
+      "average_precision": 0.058317773172805135,
+      "normalized_gini": 0.24630708892932934
+    },
+    "fit_seconds": 40.9598712772131,
+    "evaluation_seconds": 6.786143499892205,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796376995.000404,
+      "finished_at": 1796377035.9602726
+    }
+  },
+  {
+    "number": 17,
+    "state": "COMPLETE",
+    "value": 0.15708802789159265,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 491,
+      "learning_rate": 0.26891711682342023,
+      "max_depth": 11,
+      "colsample_bytree": 0.9967549379257254,
+      "reg_lambda": 9.999109742539556,
+      "num_leaves": 62,
+      "min_child_samples": 80
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:49.583653+00:00",
+    "started_at": "2026-12-04T09:36:49.500931+00:00",
+    "finished_at": "2026-12-04T09:37:59.473621+00:00",
+    "duration_seconds": 69.97269,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9635109309700317,
+      "precision_macro": 0.4818212369120257,
+      "recall_macro": 0.49992917229656103,
+      "f1_macro": 0.490708208328654,
+      "roc_auc": 0.5785440139457964,
+      "average_precision": 0.04890331280884135,
+      "normalized_gini": 0.15708802789159265
+    },
+    "fit_seconds": 61.47561590373516,
+    "evaluation_seconds": 8.05033540003933,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377009.7899609,
+      "finished_at": 1796377071.2655747
+    }
+  },
+  {
+    "number": 18,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.04378731079325475,
+      "max_iter": 81,
+      "max_leaf_nodes": 56,
+      "min_samples_leaf": 19,
+      "l2_regularization": 1.5531124227423718
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:52.400672+00:00",
+    "started_at": "2026-12-04T09:36:52.324237+00:00",
+    "finished_at": "2026-12-04T09:36:52.623207+00:00",
+    "duration_seconds": 0.29897,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 19,
+    "state": "COMPLETE",
+    "value": 0.2445831773128357,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.0001507450783159667,
+      "max_iter": 1538,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:52.788198+00:00",
+    "started_at": "2026-12-04T09:36:52.718545+00:00",
+    "finished_at": "2026-12-04T09:37:16.372718+00:00",
+    "duration_seconds": 23.654173,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.6157569775500347,
+      "precision_macro": 0.5127736921117018,
+      "recall_macro": 0.5866064809649454,
+      "f1_macro": 0.425579263445367,
+      "roc_auc": 0.6222915886564179,
+      "average_precision": 0.05931205794283187,
+      "normalized_gini": 0.2445831773128357
+    },
+    "fit_seconds": 19.435830757021904,
+    "evaluation_seconds": 3.9773302000248805,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377012.8156304,
+      "finished_at": 1796377032.2514591
+    }
+  },
+  {
+    "number": 20,
+    "state": "COMPLETE",
+    "value": 0.2529705585134718,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 491,
+      "learning_rate": 0.015228167123319557,
+      "max_depth": 2,
+      "colsample_bytree": 0.7573898127598035,
+      "reg_lambda": 9.611194653289072,
+      "min_child_weight": 19.21484902214927
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:36:56.653834+00:00",
+    "started_at": "2026-12-04T09:36:56.576093+00:00",
+    "finished_at": "2026-12-04T09:37:40.103447+00:00",
+    "duration_seconds": 43.527354,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6264853154527359,
+      "average_precision": 0.06090127357432764,
+      "normalized_gini": 0.2529705585134718
+    },
+    "fit_seconds": 38.91115926206112,
+    "evaluation_seconds": 4.271107000065967,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377016.765535,
+      "finished_at": 1796377055.6766934
+    }
+  },
+  {
+    "number": 21,
+    "state": "COMPLETE",
+    "value": 0.25707920739849766,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 342,
+      "learning_rate": 0.010605582113371056,
+      "max_depth": 10,
+      "colsample_bytree": 0.7839105997954938,
+      "reg_lambda": 4.82921305507959,
+      "num_leaves": 9,
+      "min_child_samples": 42
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:37:16.627053+00:00",
+    "started_at": "2026-12-04T09:37:16.450501+00:00",
+    "finished_at": "2026-12-04T09:38:24.024637+00:00",
+    "duration_seconds": 67.574136,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6285396336002924,
+      "average_precision": 0.06203574985041619,
+      "normalized_gini": 0.25707920739849766
+    },
+    "fit_seconds": 60.634142607450485,
+    "evaluation_seconds": 6.443179599940777,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377036.6902463,
+      "finished_at": 1796377097.3243873
+    }
+  },
+  {
+    "number": 22,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.021124455016434087,
+      "max_iter": 99,
+      "max_leaf_nodes": 32,
+      "min_samples_leaf": 13,
+      "l2_regularization": 0.2702333735002491
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:37:23.058228+00:00",
+    "started_at": "2026-12-04T09:37:22.981365+00:00",
+    "finished_at": "2026-12-04T09:37:23.276794+00:00",
+    "duration_seconds": 0.295429,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 23,
+    "state": "COMPLETE",
+    "value": 0.25102519032612225,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.06694755432130321,
+      "max_iter": 2908,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:37:23.441290+00:00",
+    "started_at": "2026-12-04T09:37:23.357926+00:00",
+    "finished_at": "2026-12-04T09:37:51.030032+00:00",
+    "duration_seconds": 27.672106,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.6188651111997816,
+      "precision_macro": 0.5128472794282432,
+      "recall_macro": 0.5868294042606734,
+      "f1_macro": 0.42694508529577996,
+      "roc_auc": 0.6255125951630611,
+      "average_precision": 0.060340879179766396,
+      "normalized_gini": 0.25102519032612225
+    },
+    "fit_seconds": 23.616305336356163,
+    "evaluation_seconds": 3.7845494999783114,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377043.4842892,
+      "finished_at": 1796377067.1005921
+    }
+  },
+  {
+    "number": 24,
+    "state": "COMPLETE",
+    "value": 0.25175758333899245,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 313,
+      "learning_rate": 0.03957904036353951,
+      "max_depth": 12,
+      "colsample_bytree": 0.7292560349010251,
+      "reg_lambda": 3.9168603908831328,
+      "min_child_weight": 16.45927545125103
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:37:40.286524+00:00",
+    "started_at": "2026-12-04T09:37:40.197373+00:00",
+    "finished_at": "2026-12-04T09:38:44.691915+00:00",
+    "duration_seconds": 64.494542,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6258787838008006,
+      "average_precision": 0.05964212227163856,
+      "normalized_gini": 0.25175758333899245
+    },
+    "fit_seconds": 56.008728340268135,
+    "evaluation_seconds": 8.197994599933736,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377060.335343,
+      "finished_at": 1796377116.344071
+    }
+  },
+  {
+    "number": 25,
+    "state": "COMPLETE",
+    "value": 0.2034084709417127,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 245,
+      "learning_rate": 0.276941389116858,
+      "max_depth": 6,
+      "colsample_bytree": 0.827712622537951,
+      "reg_lambda": 4.5364925601904105,
+      "num_leaves": 62,
+      "min_child_samples": 50
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:37:51.164243+00:00",
+    "started_at": "2026-12-04T09:37:51.097657+00:00",
+    "finished_at": "2026-12-04T09:38:39.044023+00:00",
+    "duration_seconds": 47.946366,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.7318285870295699,
+      "recall_macro": 0.5001389769028728,
+      "f1_macro": 0.4910321971105038,
+      "roc_auc": 0.6017042354708564,
+      "average_precision": 0.05437955802902202,
+      "normalized_gini": 0.2034084709417127
+    },
+    "fit_seconds": 41.37493085861206,
+    "evaluation_seconds": 6.283895900007337,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377071.2309296,
+      "finished_at": 1796377112.6058586
+    }
+  },
+  {
+    "number": 26,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.03979656366023921,
+      "max_iter": 39,
+      "max_leaf_nodes": 30,
+      "min_samples_leaf": 11,
+      "l2_regularization": 0.4260338315904587
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:37:59.638500+00:00",
+    "started_at": "2026-12-04T09:37:59.567927+00:00",
+    "finished_at": "2026-12-04T09:37:59.808089+00:00",
+    "duration_seconds": 0.240162,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 27,
+    "state": "COMPLETE",
+    "value": 0.2509557128908598,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 759.1850027286248,
+      "max_iter": 1620,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:37:59.945086+00:00",
+    "started_at": "2026-12-04T09:37:59.878813+00:00",
+    "finished_at": "2026-12-04T09:38:27.947854+00:00",
+    "duration_seconds": 28.069041,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.6191801247453641,
+      "precision_macro": 0.5128347979963472,
+      "recall_macro": 0.5867148990013253,
+      "f1_macro": 0.4270626517891941,
+      "roc_auc": 0.62547785644543,
+      "average_precision": 0.06033260247375441,
+      "normalized_gini": 0.2509557128908598
+    },
+    "fit_seconds": 23.777375385165215,
+    "evaluation_seconds": 4.054208600078709,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377079.950693,
+      "finished_at": 1796377103.728066
+    }
+  },
+  {
+    "number": 28,
+    "state": "COMPLETE",
+    "value": 0.20786764189140475,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 304,
+      "learning_rate": 0.23048640372055915,
+      "max_depth": 6,
+      "colsample_bytree": 0.8065648521438702,
+      "reg_lambda": 3.614879053994197,
+      "min_child_weight": 11.76145197512681
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:38:24.165959+00:00",
+    "started_at": "2026-12-04T09:38:24.100653+00:00",
+    "finished_at": "2026-12-04T09:39:07.338040+00:00",
+    "duration_seconds": 43.237387,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636579372913036,
+      "precision_macro": 0.9818287778396144,
+      "recall_macro": 0.5001444251877527,
+      "f1_macro": 0.4910350036966974,
+      "roc_auc": 0.6039338193719632,
+      "average_precision": 0.05608988092616663,
+      "normalized_gini": 0.20786764189140475
+    },
+    "fit_seconds": 37.709438502788544,
+    "evaluation_seconds": 5.266813899972476,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377104.2158124,
+      "finished_at": 1796377141.9252503
+    }
+  },
+  {
+    "number": 29,
+    "state": "COMPLETE",
+    "value": 0.27054622823452673,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 244,
+      "learning_rate": 0.016244068651407522,
+      "max_depth": 8,
+      "colsample_bytree": 0.5183619797225923,
+      "reg_lambda": 9.453810857827573,
+      "num_leaves": 47,
+      "min_child_samples": 40
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:38:28.115528+00:00",
+    "started_at": "2026-12-04T09:38:28.037159+00:00",
+    "finished_at": "2026-12-04T09:39:28.841574+00:00",
+    "duration_seconds": 60.804415,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6352731141172634,
+      "average_precision": 0.06377279283905365,
+      "normalized_gini": 0.27054622823452673
+    },
+    "fit_seconds": 53.174350798130035,
+    "evaluation_seconds": 7.299468999961391,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377108.2245545,
+      "finished_at": 1796377161.3989038
+    }
+  },
+  {
+    "number": 30,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.1536647353441404,
+      "max_iter": 112,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 26,
+      "l2_regularization": 0.849760514256594
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:38:39.193011+00:00",
+    "started_at": "2026-12-04T09:38:39.123563+00:00",
+    "finished_at": "2026-12-04T09:38:39.377553+00:00",
+    "duration_seconds": 0.25399,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 31,
+    "state": "COMPLETE",
+    "value": 0.24851224367786806,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.019293172784768334,
+      "max_iter": 2233,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:38:39.534817+00:00",
+    "started_at": "2026-12-04T09:38:39.459662+00:00",
+    "finished_at": "2026-12-04T09:39:03.329273+00:00",
+    "duration_seconds": 23.869611,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6242561218389341,
+      "average_precision": 0.060327052329185615,
+      "normalized_gini": 0.24851224367786806
+    },
+    "fit_seconds": 19.85353246331215,
+    "evaluation_seconds": 3.7739009000360966,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377119.5603962,
+      "finished_at": 1796377139.4139278
+    }
+  },
+  {
+    "number": 32,
+    "state": "COMPLETE",
+    "value": 0.261262369684013,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 35,
+      "learning_rate": 0.03221554168839253,
+      "max_depth": 9,
+      "colsample_bytree": 0.6415668897206886,
+      "reg_lambda": 4.156402687064656,
+      "min_child_weight": 13.748071677829099
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:38:44.875756+00:00",
+    "started_at": "2026-12-04T09:38:44.782693+00:00",
+    "finished_at": "2026-12-04T09:39:11.339086+00:00",
+    "duration_seconds": 26.556393,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6306311927107022,
+      "average_precision": 0.06111397174601797,
+      "normalized_gini": 0.261262369684013
+    },
+    "fit_seconds": 22.27816705405712,
+    "evaluation_seconds": 3.932481099967845,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377124.9795308,
+      "finished_at": 1796377147.2576973
+    }
+  },
+  {
+    "number": 33,
+    "state": "COMPLETE",
+    "value": 0.26497423486880667,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 120,
+      "learning_rate": 0.09607843505233464,
+      "max_depth": 6,
+      "colsample_bytree": 0.9840523487693195,
+      "reg_lambda": 0.10891529385098675,
+      "num_leaves": 29,
+      "min_child_samples": 18
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:39:03.463835+00:00",
+    "started_at": "2026-12-04T09:39:03.399572+00:00",
+    "finished_at": "2026-12-04T09:39:37.788072+00:00",
+    "duration_seconds": 34.3885,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636579372913036,
+      "precision_macro": 0.9818287778396144,
+      "recall_macro": 0.5001444251877527,
+      "f1_macro": 0.4910350036966974,
+      "roc_auc": 0.6324871174344033,
+      "average_precision": 0.06013330395777124,
+      "normalized_gini": 0.26497423486880667
+    },
+    "fit_seconds": 29.29271386563778,
+    "evaluation_seconds": 4.7985299999127164,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377143.5351298,
+      "finished_at": 1796377172.8278427
+    }
+  },
+  {
+    "number": 34,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.053014109297701825,
+      "max_iter": 96,
+      "max_leaf_nodes": 42,
+      "min_samples_leaf": 4,
+      "l2_regularization": 1.1048502026246312
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:39:07.480077+00:00",
+    "started_at": "2026-12-04T09:39:07.416384+00:00",
+    "finished_at": "2026-12-04T09:39:07.634394+00:00",
+    "duration_seconds": 0.21801,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 35,
+    "state": "COMPLETE",
+    "value": 0.24854024993948662,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.03412455791866081,
+      "max_iter": 120,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:39:07.769605+00:00",
+    "started_at": "2026-12-04T09:39:07.705940+00:00",
+    "finished_at": "2026-12-04T09:39:31.026630+00:00",
+    "duration_seconds": 23.32069,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6242701249697433,
+      "average_precision": 0.06028933151515719,
+      "normalized_gini": 0.24854024993948662
+    },
+    "fit_seconds": 18.92140167951584,
+    "evaluation_seconds": 4.074246499920264,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377147.7781212,
+      "finished_at": 1796377166.6995218
+    }
+  },
+  {
+    "number": 36,
+    "state": "COMPLETE",
+    "value": 0.26266764319068386,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 486,
+      "learning_rate": 0.09286654158074799,
+      "max_depth": 5,
+      "colsample_bytree": 0.8657575665875094,
+      "reg_lambda": 9.87867028753466,
+      "min_child_weight": 6.296083019008837
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:39:11.481167+00:00",
+    "started_at": "2026-12-04T09:39:11.414927+00:00",
+    "finished_at": "2026-12-04T09:40:04.059183+00:00",
+    "duration_seconds": 52.644256,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6313338168741244,
+      "average_precision": 0.06220263438054983,
+      "normalized_gini": 0.26266764319068386
+    },
+    "fit_seconds": 46.41279795765877,
+    "evaluation_seconds": 5.941647700034082,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377151.5415838,
+      "finished_at": 1796377197.9543803
+    }
+  },
+  {
+    "number": 37,
+    "state": "COMPLETE",
+    "value": 0.26687380095241686,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 255,
+      "learning_rate": 0.010659363880968406,
+      "max_depth": 8,
+      "colsample_bytree": 0.5092836247640387,
+      "reg_lambda": 9.954019850693921,
+      "num_leaves": 50,
+      "min_child_samples": 40
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:39:28.985356+00:00",
+    "started_at": "2026-12-04T09:39:28.918779+00:00",
+    "finished_at": "2026-12-04T09:40:34.483291+00:00",
+    "duration_seconds": 65.564512,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6334369004762084,
+      "average_precision": 0.06302863803080716,
+      "normalized_gini": 0.26687380095241686
+    },
+    "fit_seconds": 57.867053508758545,
+    "evaluation_seconds": 7.4059903000015765,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377169.061055,
+      "finished_at": 1796377226.9281092
+    }
+  },
+  {
+    "number": 38,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.03763560082356265,
+      "max_iter": 80,
+      "max_leaf_nodes": 40,
+      "min_samples_leaf": 28,
+      "l2_regularization": 0.03034332360843195
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:39:31.185462+00:00",
+    "started_at": "2026-12-04T09:39:31.112824+00:00",
+    "finished_at": "2026-12-04T09:39:31.355694+00:00",
+    "duration_seconds": 0.24287,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 39,
+    "state": "COMPLETE",
+    "value": 0.25095538555312014,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 1.8142602812756516,
+      "max_iter": 1050,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:39:31.492497+00:00",
+    "started_at": "2026-12-04T09:39:31.426012+00:00",
+    "finished_at": "2026-12-04T09:40:00.263692+00:00",
+    "duration_seconds": 28.83768,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.6191801247453641,
+      "precision_macro": 0.5128551048814651,
+      "recall_macro": 0.5868538759041981,
+      "f1_macro": 0.4270836155273135,
+      "roc_auc": 0.6254776927765601,
+      "average_precision": 0.06033243961100492,
+      "normalized_gini": 0.25095538555312014
+    },
+    "fit_seconds": 24.385115757584572,
+    "evaluation_seconds": 4.179402300040238,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377171.5027146,
+      "finished_at": 1796377195.8878288
+    }
+  },
+  {
+    "number": 40,
+    "state": "COMPLETE",
+    "value": 0.2678819760110286,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 279,
+      "learning_rate": 0.031054837367482532,
+      "max_depth": 4,
+      "colsample_bytree": 0.5050410253325169,
+      "reg_lambda": 0.3436009589285962,
+      "min_child_weight": 5.092319287720831
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:39:37.934576+00:00",
+    "started_at": "2026-12-04T09:39:37.866944+00:00",
+    "finished_at": "2026-12-04T09:40:17.895572+00:00",
+    "duration_seconds": 40.028628,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6339409691206447,
+      "average_precision": 0.06356320851979383,
+      "normalized_gini": 0.2678819760110286
+    },
+    "fit_seconds": 34.614516124129295,
+    "evaluation_seconds": 5.022182099986821,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377177.988065,
+      "finished_at": 1796377212.6025803
+    }
+  },
+  {
+    "number": 41,
+    "state": "COMPLETE",
+    "value": 0.27316805245098796,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 237,
+      "learning_rate": 0.027500770926131728,
+      "max_depth": 8,
+      "colsample_bytree": 0.6337894750861321,
+      "reg_lambda": 7.109729637610966,
+      "num_leaves": 45,
+      "min_child_samples": 57
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:00.445930+00:00",
+    "started_at": "2026-12-04T09:40:00.364882+00:00",
+    "finished_at": "2026-12-04T09:40:58.319902+00:00",
+    "duration_seconds": 57.95502,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.636584026225494,
+      "average_precision": 0.06364361748788086,
+      "normalized_gini": 0.27316805245098796
+    },
+    "fit_seconds": 50.76304438710213,
+    "evaluation_seconds": 6.8479179999558255,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377200.5505805,
+      "finished_at": 1796377251.3136241
+    }
+  },
+  {
+    "number": 42,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.02131529977098318,
+      "max_iter": 124,
+      "max_leaf_nodes": 36,
+      "min_samples_leaf": 19,
+      "l2_regularization": 0.7858773784651212
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:04.347315+00:00",
+    "started_at": "2026-12-04T09:40:04.158313+00:00",
+    "finished_at": "2026-12-04T09:40:04.553974+00:00",
+    "duration_seconds": 0.395661,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 43,
+    "state": "COMPLETE",
+    "value": 0.2455232661215788,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.0017411161332458068,
+      "max_iter": 2314,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:04.743589+00:00",
+    "started_at": "2026-12-04T09:40:04.641260+00:00",
+    "finished_at": "2026-12-04T09:40:29.164601+00:00",
+    "duration_seconds": 24.523341,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6227616330607894,
+      "average_precision": 0.05980183113420662,
+      "normalized_gini": 0.2455232661215788
+    },
+    "fit_seconds": 20.405721619725227,
+    "evaluation_seconds": 3.82081969990395,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377204.7939982,
+      "finished_at": 1796377225.1997192
+    }
+  },
+  {
+    "number": 44,
+    "state": "COMPLETE",
+    "value": 0.2685267117541669,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 297,
+      "learning_rate": 0.03482975048665604,
+      "max_depth": 4,
+      "colsample_bytree": 0.5085040011972095,
+      "reg_lambda": 0.08932508388462779,
+      "min_child_weight": 5.059898877842073
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:18.063026+00:00",
+    "started_at": "2026-12-04T09:40:17.995303+00:00",
+    "finished_at": "2026-12-04T09:40:57.527883+00:00",
+    "duration_seconds": 39.53258,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6342633511558662,
+      "average_precision": 0.06356951187974215,
+      "normalized_gini": 0.2685267117541669
+    },
+    "fit_seconds": 34.66270507872105,
+    "evaluation_seconds": 4.583468200056814,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377218.117476,
+      "finished_at": 1796377252.7801788
+    }
+  },
+  {
+    "number": 45,
+    "state": "COMPLETE",
+    "value": 0.2699752567920504,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 422,
+      "learning_rate": 0.02004822529556219,
+      "max_depth": 8,
+      "colsample_bytree": 0.8376791437226517,
+      "reg_lambda": 3.3712712885638982,
+      "num_leaves": 45,
+      "min_child_samples": 30
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:29.302382+00:00",
+    "started_at": "2026-12-04T09:40:29.237045+00:00",
+    "finished_at": "2026-12-04T09:41:43.055033+00:00",
+    "duration_seconds": 73.817988,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6349876283960252,
+      "average_precision": 0.06358420265686685,
+      "normalized_gini": 0.2699752567920504
+    },
+    "fit_seconds": 64.52925239503384,
+    "evaluation_seconds": 9.023093799944036,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377229.3485606,
+      "finished_at": 1796377293.877811
+    }
+  },
+  {
+    "number": 46,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.15206626053145325,
+      "max_iter": 76,
+      "max_leaf_nodes": 59,
+      "min_samples_leaf": 6,
+      "l2_regularization": 0.8460588849275588
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:34.733295+00:00",
+    "started_at": "2026-12-04T09:40:34.560514+00:00",
+    "finished_at": "2026-12-04T09:40:34.920458+00:00",
+    "duration_seconds": 0.359944,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 47,
+    "state": "COMPLETE",
+    "value": 0.25095571918581644,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 731.8883050581242,
+      "max_iter": 1084,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:35.162601+00:00",
+    "started_at": "2026-12-04T09:40:34.992472+00:00",
+    "finished_at": "2026-12-04T09:41:03.206860+00:00",
+    "duration_seconds": 28.214388,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.6191801247453641,
+      "precision_macro": 0.5128347979963472,
+      "recall_macro": 0.5867148990013253,
+      "f1_macro": 0.4270626517891941,
+      "roc_auc": 0.6254778595929081,
+      "average_precision": 0.060332604309020516,
+      "normalized_gini": 0.25095571918581644
+    },
+    "fit_seconds": 23.853904739022255,
+    "evaluation_seconds": 4.039143600035459,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377235.1609704,
+      "finished_at": 1796377259.0148718
+    }
+  },
+  {
+    "number": 48,
+    "state": "COMPLETE",
+    "value": 0.2676487226916287,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 246,
+      "learning_rate": 0.02933869944571864,
+      "max_depth": 4,
+      "colsample_bytree": 0.6240398571629957,
+      "reg_lambda": 0.44681264992733216,
+      "min_child_weight": 6.564193826624045
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:57.723164+00:00",
+    "started_at": "2026-12-04T09:40:57.633148+00:00",
+    "finished_at": "2026-12-04T09:41:34.888942+00:00",
+    "duration_seconds": 37.255794,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6338243597720752,
+      "average_precision": 0.06357571271061124,
+      "normalized_gini": 0.2676487226916287
+    },
+    "fit_seconds": 32.28954395651817,
+    "evaluation_seconds": 4.674623299972154,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377257.7714818,
+      "finished_at": 1796377290.0610244
+    }
+  },
+  {
+    "number": 49,
+    "state": "COMPLETE",
+    "value": 0.2699258665630869,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 225,
+      "learning_rate": 0.021235333889820657,
+      "max_depth": 9,
+      "colsample_bytree": 0.6351622114994565,
+      "reg_lambda": 7.6324832131035265,
+      "num_leaves": 48,
+      "min_child_samples": 60
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:40:58.504495+00:00",
+    "started_at": "2026-12-04T09:40:58.425226+00:00",
+    "finished_at": "2026-12-04T09:41:57.726541+00:00",
+    "duration_seconds": 59.301315,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6349629332815435,
+      "average_precision": 0.06360441212008736,
+      "normalized_gini": 0.2699258665630869
+    },
+    "fit_seconds": 52.151628375053406,
+    "evaluation_seconds": 6.840135299949907,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377258.5772533,
+      "finished_at": 1796377310.7288806
+    }
+  },
+  {
+    "number": 50,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.044239597577383195,
+      "max_iter": 46,
+      "max_leaf_nodes": 62,
+      "min_samples_leaf": 19,
+      "l2_regularization": 1.8445254104788762
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:41:03.341727+00:00",
+    "started_at": "2026-12-04T09:41:03.277098+00:00",
+    "finished_at": "2026-12-04T09:41:03.611294+00:00",
+    "duration_seconds": 0.334196,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 51,
+    "state": "COMPLETE",
+    "value": 0.2509668801437506,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.44973865799249946,
+      "max_iter": 2436,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:41:03.740848+00:00",
+    "started_at": "2026-12-04T09:41:03.678004+00:00",
+    "finished_at": "2026-12-04T09:41:31.242469+00:00",
+    "duration_seconds": 27.564465,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.6189491148119369,
+      "precision_macro": 0.5127532582045427,
+      "recall_macro": 0.5861781060253486,
+      "f1_macro": 0.4268828484571956,
+      "roc_auc": 0.6254834400718753,
+      "average_precision": 0.06033557663457795,
+      "normalized_gini": 0.2509668801437506
+    },
+    "fit_seconds": 23.455640450119972,
+    "evaluation_seconds": 3.885895400075242,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377263.7380407,
+      "finished_at": 1796377287.193679
+    }
+  },
+  {
+    "number": 52,
+    "state": "COMPLETE",
+    "value": 0.26944902990061553,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 384,
+      "learning_rate": 0.050580266499774054,
+      "max_depth": 3,
+      "colsample_bytree": 0.5003272643491934,
+      "reg_lambda": 0.07150096279801262,
+      "min_child_weight": 8.656460224910761
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:41:31.405454+00:00",
+    "started_at": "2026-12-04T09:41:31.327437+00:00",
+    "finished_at": "2026-12-04T09:42:11.609701+00:00",
+    "duration_seconds": 40.282264,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6347245212452641,
+      "average_precision": 0.06308555393954836,
+      "normalized_gini": 0.26944902990061553
+    },
+    "fit_seconds": 35.69032971560955,
+    "evaluation_seconds": 4.273919199942611,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377291.4716258,
+      "finished_at": 1796377327.161953
+    }
+  },
+  {
+    "number": 53,
+    "state": "COMPLETE",
+    "value": 0.27110908547803125,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 306,
+      "learning_rate": 0.020541467572630603,
+      "max_depth": 11,
+      "colsample_bytree": 0.6332600390025892,
+      "reg_lambda": 7.923826618095102,
+      "num_leaves": 41,
+      "min_child_samples": 58
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:41:35.041958+00:00",
+    "started_at": "2026-12-04T09:41:34.974033+00:00",
+    "finished_at": "2026-12-04T09:42:43.055677+00:00",
+    "duration_seconds": 68.081644,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6355545427390157,
+      "average_precision": 0.06373267811033356,
+      "normalized_gini": 0.27110908547803125
+    },
+    "fit_seconds": 59.91596108675003,
+    "evaluation_seconds": 7.873427799902856,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377295.0991542,
+      "finished_at": 1796377355.015114
+    }
+  },
+  {
+    "number": 54,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.12441739865978481,
+      "max_iter": 174,
+      "max_leaf_nodes": 12,
+      "min_samples_leaf": 3,
+      "l2_regularization": 0.08121300031922096
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:41:43.228778+00:00",
+    "started_at": "2026-12-04T09:41:43.145812+00:00",
+    "finished_at": "2026-12-04T09:41:43.406039+00:00",
+    "duration_seconds": 0.260227,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 55,
+    "state": "COMPLETE",
+    "value": 0.2488241147094174,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 18.02648295002411,
+      "max_iter": 1156,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:41:43.559888+00:00",
+    "started_at": "2026-12-04T09:41:43.484737+00:00",
+    "finished_at": "2026-12-04T09:42:07.688542+00:00",
+    "duration_seconds": 24.203805,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6244120573547087,
+      "average_precision": 0.06017122183479555,
+      "normalized_gini": 0.2488241147094174
+    },
+    "fit_seconds": 20.121273890137672,
+    "evaluation_seconds": 3.839186399942264,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377303.5803545,
+      "finished_at": 1796377323.7016263
+    }
+  },
+  {
+    "number": 56,
+    "state": "COMPLETE",
+    "value": 0.24484157268863105,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 40,
+      "learning_rate": 0.011379906226090728,
+      "max_depth": 10,
+      "colsample_bytree": 0.9166560961869866,
+      "reg_lambda": 7.773142380275141,
+      "min_child_weight": 18.087657135276174
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:41:57.884546+00:00",
+    "started_at": "2026-12-04T09:41:57.803889+00:00",
+    "finished_at": "2026-12-04T09:42:25.041359+00:00",
+    "duration_seconds": 27.23747,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6224208005079678,
+      "average_precision": 0.058652783575668,
+      "normalized_gini": 0.24484157268863105
+    },
+    "fit_seconds": 22.94370909035206,
+    "evaluation_seconds": 4.006885700044222,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377317.938935,
+      "finished_at": 1796377340.8826427
+    }
+  },
+  {
+    "number": 57,
+    "state": "COMPLETE",
+    "value": 0.27111470057925935,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 206,
+      "learning_rate": 0.02125910192908584,
+      "max_depth": 9,
+      "colsample_bytree": 0.6076945090592968,
+      "reg_lambda": 7.739822395323446,
+      "num_leaves": 49,
+      "min_child_samples": 61
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:42:07.825791+00:00",
+    "started_at": "2026-12-04T09:42:07.759445+00:00",
+    "finished_at": "2026-12-04T09:43:04.800643+00:00",
+    "duration_seconds": 57.041198,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6355573502896297,
+      "average_precision": 0.06385904847917842,
+      "normalized_gini": 0.27111470057925935
+    },
+    "fit_seconds": 49.941300854086876,
+    "evaluation_seconds": 6.81388369994238,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377327.8840113,
+      "finished_at": 1796377377.8253112
+    }
+  },
+  {
+    "number": 58,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.06514406576150913,
+      "max_iter": 195,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 13,
+      "l2_regularization": 0.9199077429065229
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:42:11.880386+00:00",
+    "started_at": "2026-12-04T09:42:11.700069+00:00",
+    "finished_at": "2026-12-04T09:42:12.041787+00:00",
+    "duration_seconds": 0.341718,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 59,
+    "state": "COMPLETE",
+    "value": 0.25076386779553866,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.0055199613743069035,
+      "max_iter": 61,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:42:12.233041+00:00",
+    "started_at": "2026-12-04T09:42:12.160277+00:00",
+    "finished_at": "2026-12-04T09:42:39.306951+00:00",
+    "duration_seconds": 27.146674,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.6186551021693932,
+      "precision_macro": 0.5129706040275891,
+      "recall_macro": 0.5876932768831846,
+      "f1_macro": 0.42698522670872585,
+      "roc_auc": 0.6253819338977693,
+      "average_precision": 0.0603386758195563,
+      "normalized_gini": 0.25076386779553866
+    },
+    "fit_seconds": 23.083091154694557,
+    "evaluation_seconds": 3.8244253000011668,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377332.247775,
+      "finished_at": 1796377355.3308642
+    }
+  },
+  {
+    "number": 60,
+    "state": "COMPLETE",
+    "value": 0.2555220114108426,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 394,
+      "learning_rate": 0.06094081891288319,
+      "max_depth": 8,
+      "colsample_bytree": 0.7057872781675116,
+      "reg_lambda": 5.368277530062552,
+      "min_child_weight": 9.535426124964884
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:42:25.231214+00:00",
+    "started_at": "2026-12-04T09:42:25.167981+00:00",
+    "finished_at": "2026-12-04T09:43:21.478202+00:00",
+    "duration_seconds": 56.310221,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6277610088528995,
+      "average_precision": 0.060574256069256364,
+      "normalized_gini": 0.2555220114108426
+    },
+    "fit_seconds": 49.67766314744949,
+    "evaluation_seconds": 6.370954800047912,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377345.2759964,
+      "finished_at": 1796377394.9536572
+    }
+  },
+  {
+    "number": 61,
+    "state": "COMPLETE",
+    "value": 0.27258073930135,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 412,
+      "learning_rate": 0.02043853369261746,
+      "max_depth": 8,
+      "colsample_bytree": 0.704790137790599,
+      "reg_lambda": 8.391524184790342,
+      "num_leaves": 48,
+      "min_child_samples": 63
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:42:39.439314+00:00",
+    "started_at": "2026-12-04T09:42:39.375494+00:00",
+    "finished_at": "2026-12-04T09:44:01.099554+00:00",
+    "duration_seconds": 81.72406,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.636290369650675,
+      "average_precision": 0.06381194324585714,
+      "normalized_gini": 0.27258073930135
+    },
+    "fit_seconds": 71.71223217248917,
+    "evaluation_seconds": 9.70463449996896,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377359.5147412,
+      "finished_at": 1796377431.2269711
+    }
+  },
+  {
+    "number": 62,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.03234664061548908,
+      "max_iter": 83,
+      "max_leaf_nodes": 54,
+      "min_samples_leaf": 6,
+      "l2_regularization": 0.41247161491365103
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:42:43.214680+00:00",
+    "started_at": "2026-12-04T09:42:43.144510+00:00",
+    "finished_at": "2026-12-04T09:42:43.536198+00:00",
+    "duration_seconds": 0.391688,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 63,
+    "state": "COMPLETE",
+    "value": 0.23044591986475008,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.00011325897846825887,
+      "max_iter": 745,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:42:43.711967+00:00",
+    "started_at": "2026-12-04T09:42:43.629457+00:00",
+    "finished_at": "2026-12-04T09:43:05.992585+00:00",
+    "duration_seconds": 22.363128,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6152229599323751,
+      "average_precision": 0.056921306444844916,
+      "normalized_gini": 0.23044591986475008
+    },
+    "fit_seconds": 18.2105670273304,
+    "evaluation_seconds": 3.8870068000396714,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377363.730998,
+      "finished_at": 1796377381.9415636
+    }
+  },
+  {
+    "number": 64,
+    "state": "COMPLETE",
+    "value": 0.26337959018473256,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 108,
+      "learning_rate": 0.020901704686365017,
+      "max_depth": 10,
+      "colsample_bytree": 0.8222488616343586,
+      "reg_lambda": 2.619815296259946,
+      "min_child_weight": 14.660894494303816
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:43:04.967288+00:00",
+    "started_at": "2026-12-04T09:43:04.886296+00:00",
+    "finished_at": "2026-12-04T09:43:43.078022+00:00",
+    "duration_seconds": 38.191726,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6316898061085402,
+      "average_precision": 0.06167015106521434,
+      "normalized_gini": 0.26337959018473256
+    },
+    "fit_seconds": 32.98419813811779,
+    "evaluation_seconds": 4.931350099970587,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377385.0088983,
+      "finished_at": 1796377417.9930954
+    }
+  },
+  {
+    "number": 65,
+    "state": "COMPLETE",
+    "value": 0.2699812495906705,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 204,
+      "learning_rate": 0.019267778906716177,
+      "max_depth": 12,
+      "colsample_bytree": 0.5923264296488223,
+      "reg_lambda": 8.376934940677993,
+      "num_leaves": 43,
+      "min_child_samples": 56
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:43:06.170833+00:00",
+    "started_at": "2026-12-04T09:43:06.090098+00:00",
+    "finished_at": "2026-12-04T09:44:02.581029+00:00",
+    "duration_seconds": 56.490931,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6349906247953352,
+      "average_precision": 0.06367016895180519,
+      "normalized_gini": 0.2699812495906705
+    },
+    "fit_seconds": 49.38450425863266,
+    "evaluation_seconds": 6.781502500060014,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377386.2568626,
+      "finished_at": 1796377435.6413658
+    }
+  },
+  {
+    "number": 66,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.21679719919863047,
+      "max_iter": 44,
+      "max_leaf_nodes": 36,
+      "min_samples_leaf": 18,
+      "l2_regularization": 0.646906573415486
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:43:21.616007+00:00",
+    "started_at": "2026-12-04T09:43:21.548731+00:00",
+    "finished_at": "2026-12-04T09:43:21.771387+00:00",
+    "duration_seconds": 0.222656,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 67,
+    "state": "COMPLETE",
+    "value": 0.25074932644594583,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.17504497239191383,
+      "max_iter": 1966,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:43:21.905925+00:00",
+    "started_at": "2026-12-04T09:43:21.839482+00:00",
+    "finished_at": "2026-12-04T09:43:51.505640+00:00",
+    "duration_seconds": 29.666158,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.6187496062330681,
+      "precision_macro": 0.5127760711124032,
+      "recall_macro": 0.5863525424183758,
+      "f1_macro": 0.42682378473380683,
+      "roc_auc": 0.625374663222973,
+      "average_precision": 0.06028138857015722,
+      "normalized_gini": 0.25074932644594583
+    },
+    "fit_seconds": 25.655872985720634,
+    "evaluation_seconds": 3.7809457998955622,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377401.9082232,
+      "finished_at": 1796377427.5640953
+    }
+  },
+  {
+    "number": 68,
+    "state": "COMPLETE",
+    "value": 0.21406743756718757,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 440,
+      "learning_rate": 0.15679384340655475,
+      "max_depth": 7,
+      "colsample_bytree": 0.9206562867185817,
+      "reg_lambda": 8.512393831197233,
+      "min_child_weight": 12.391908497545254
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:43:43.389042+00:00",
+    "started_at": "2026-12-04T09:43:43.320735+00:00",
+    "finished_at": "2026-12-04T09:44:40.299628+00:00",
+    "duration_seconds": 56.978893,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6070337345209852,
+      "average_precision": 0.05595350571464815,
+      "normalized_gini": 0.21406743756718757
+    },
+    "fit_seconds": 50.1103146225214,
+    "evaluation_seconds": 6.583444199990481,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377423.4438264,
+      "finished_at": 1796377473.5541394
+    }
+  },
+  {
+    "number": 69,
+    "state": "COMPLETE",
+    "value": 0.2724048267410156,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 321,
+      "learning_rate": 0.02741879985291843,
+      "max_depth": 9,
+      "colsample_bytree": 0.5860079656458015,
+      "reg_lambda": 6.661879559660456,
+      "num_leaves": 43,
+      "min_child_samples": 29
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:43:51.764514+00:00",
+    "started_at": "2026-12-04T09:43:51.697617+00:00",
+    "finished_at": "2026-12-04T09:44:56.345723+00:00",
+    "duration_seconds": 64.648106,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6362024133705079,
+      "average_precision": 0.06388945468886573,
+      "normalized_gini": 0.2724048267410156
+    },
+    "fit_seconds": 56.895959973335266,
+    "evaluation_seconds": 7.481581600033678,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377431.817287,
+      "finished_at": 1796377488.7132454
+    }
+  },
+  {
+    "number": 70,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.06611987004922819,
+      "max_iter": 157,
+      "max_leaf_nodes": 59,
+      "min_samples_leaf": 30,
+      "l2_regularization": 0.05977736365411379
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:44:01.354003+00:00",
+    "started_at": "2026-12-04T09:44:01.178331+00:00",
+    "finished_at": "2026-12-04T09:44:01.519302+00:00",
+    "duration_seconds": 0.340971,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 71,
+    "state": "COMPLETE",
+    "value": 0.24881649151705507,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 4.813270957710368,
+      "max_iter": 2606,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:44:01.695150+00:00",
+    "started_at": "2026-12-04T09:44:01.621456+00:00",
+    "finished_at": "2026-12-04T09:44:25.492937+00:00",
+    "duration_seconds": 23.871481,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6244082457585274,
+      "average_precision": 0.060167561275067005,
+      "normalized_gini": 0.24881649151705507
+    },
+    "fit_seconds": 19.64533832669258,
+    "evaluation_seconds": 3.9790165000595152,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377441.7050266,
+      "finished_at": 1796377461.3503635
+    }
+  },
+  {
+    "number": 72,
+    "state": "COMPLETE",
+    "value": 0.15483403057530892,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 201,
+      "learning_rate": 0.28407325370855807,
+      "max_depth": 11,
+      "colsample_bytree": 0.6561510320793932,
+      "reg_lambda": 5.697890087298824,
+      "min_child_weight": 19.90139737335493
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:44:02.859576+00:00",
+    "started_at": "2026-12-04T09:44:02.679959+00:00",
+    "finished_at": "2026-12-04T09:44:49.452176+00:00",
+    "duration_seconds": 46.772217,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9635424323245899,
+      "precision_macro": 0.5929523982897366,
+      "recall_macro": 0.5005014247626921,
+      "f1_macro": 0.4918654070615878,
+      "roc_auc": 0.5774170011240023,
+      "average_precision": 0.050114179591701884,
+      "normalized_gini": 0.15483403057530892
+    },
+    "fit_seconds": 39.84177494049072,
+    "evaluation_seconds": 6.549244499998167,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377442.903136,
+      "finished_at": 1796377482.7449098
+    }
+  },
+  {
+    "number": 73,
+    "state": "COMPLETE",
+    "value": 0.2673303615598932,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 184,
+      "learning_rate": 0.017156266850512417,
+      "max_depth": 12,
+      "colsample_bytree": 0.6356248428668112,
+      "reg_lambda": 8.297742480650518,
+      "num_leaves": 51,
+      "min_child_samples": 60
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:44:25.634431+00:00",
+    "started_at": "2026-12-04T09:44:25.568879+00:00",
+    "finished_at": "2026-12-04T09:45:21.048806+00:00",
+    "duration_seconds": 55.479927,
+    "worker_id": "trial_worker_48fcc12057744dc88929d44ea0ec33d2",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6336651807799466,
+      "average_precision": 0.06317017446564568,
+      "normalized_gini": 0.2673303615598932
+    },
+    "fit_seconds": 48.612528428435326,
+    "evaluation_seconds": 6.5818634000606835,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1165,
+      "started_at": 1796377465.6894102,
+      "finished_at": 1796377514.3019364
+    }
+  },
+  {
+    "number": 74,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.04411068008526131,
+      "max_iter": 179,
+      "max_leaf_nodes": 30,
+      "min_samples_leaf": 27,
+      "l2_regularization": 1.16276996309863
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:44:40.474609+00:00",
+    "started_at": "2026-12-04T09:44:40.396996+00:00",
+    "finished_at": "2026-12-04T09:44:40.647900+00:00",
+    "duration_seconds": 0.250904,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 75,
+    "state": "COMPLETE",
+    "value": 0.24882427837828722,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 90.31236234592508,
+      "max_iter": 1539,
+      "class_weight": null
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:44:40.795924+00:00",
+    "started_at": "2026-12-04T09:44:40.723438+00:00",
+    "finished_at": "2026-12-04T09:45:04.602356+00:00",
+    "duration_seconds": 23.878918,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6244121391891436,
+      "average_precision": 0.06017171653710124,
+      "normalized_gini": 0.24882427837828722
+    },
+    "fit_seconds": 19.945607602596283,
+    "evaluation_seconds": 3.6866425999905914,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377480.805383,
+      "finished_at": 1796377500.7509897
+    }
+  },
+  {
+    "number": 76,
+    "state": "COMPLETE",
+    "value": 0.26728974650033777,
+    "model_name": "XGBClassifier",
+    "parameters": {
+      "n_estimators": 140,
+      "learning_rate": 0.020621050803110948,
+      "max_depth": 7,
+      "colsample_bytree": 0.5795562852338219,
+      "reg_lambda": 4.909329081174844,
+      "min_child_weight": 16.028529731660765
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:44:49.605592+00:00",
+    "started_at": "2026-12-04T09:44:49.535418+00:00",
+    "finished_at": "2026-12-04T09:45:25.998124+00:00",
+    "duration_seconds": 36.462706,
+    "worker_id": "trial_worker_9422511fa69048d598ff4909367e2dbd",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6336448653814731,
+      "average_precision": 0.06271966715555385,
+      "normalized_gini": 0.26728974650033777
+    },
+    "fit_seconds": 31.243203803896904,
+    "evaluation_seconds": 4.950329600018449,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1169,
+      "started_at": 1796377489.646417,
+      "finished_at": 1796377520.8896189
+    }
+  },
+  {
+    "number": 77,
+    "state": "COMPLETE",
+    "value": 0.272650871412092,
+    "model_name": "LGBMClassifier",
+    "parameters": {
+      "n_estimators": 320,
+      "learning_rate": 0.03098517881579764,
+      "max_depth": 9,
+      "colsample_bytree": 0.5952495826209563,
+      "reg_lambda": 6.855005725038648,
+      "num_leaves": 41,
+      "min_child_samples": 67
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:44:56.486490+00:00",
+    "started_at": "2026-12-04T09:44:56.424889+00:00",
+    "finished_at": "2026-12-04T09:45:59.940924+00:00",
+    "duration_seconds": 63.516035,
+    "worker_id": "trial_worker_112b2424ef1844b0ad5d33a30df39a2a",
+    "metrics": {
+      "accuracy": 0.9636474368397842,
+      "precision_macro": 0.4818237184198921,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4907436125044116,
+      "roc_auc": 0.6363254357060459,
+      "average_precision": 0.06417453517078224,
+      "normalized_gini": 0.272650871412092
+    },
+    "fit_seconds": 55.78572003543377,
+    "evaluation_seconds": 7.445609600050375,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1177,
+      "started_at": 1796377496.5438042,
+      "finished_at": 1796377552.3295224
+    }
+  },
+  {
+    "number": 78,
+    "state": "FAIL",
+    "value": null,
+    "model_name": "HistGradientBoostingClassifier",
+    "parameters": {
+      "learning_rate": 0.04352139971442285,
+      "max_iter": 79,
+      "max_leaf_nodes": 62,
+      "min_samples_leaf": 3,
+      "l2_regularization": 0.3695449470649895
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:45:04.733259+00:00",
+    "started_at": "2026-12-04T09:45:04.669015+00:00",
+    "finished_at": "2026-12-04T09:45:04.896482+00:00",
+    "duration_seconds": 0.227467,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {},
+    "fit_seconds": null,
+    "evaluation_seconds": null,
+    "error": {
+      "code": "MODEL_MEMORY_LIMIT",
+      "message": "本次模型输入的内存估算超过预算。"
+    }
+  },
+  {
+    "number": 79,
+    "state": "COMPLETE",
+    "value": 0.24891193564801908,
+    "model_name": "LogisticRegression",
+    "parameters": {
+      "C": 0.000764799770556645,
+      "max_iter": 2021,
+      "class_weight": "balanced"
+    },
+    "is_baseline": false,
+    "created_at": "2026-12-04T09:45:05.034608+00:00",
+    "started_at": "2026-12-04T09:45:04.968879+00:00",
+    "finished_at": "2026-12-04T09:45:32.421116+00:00",
+    "duration_seconds": 27.452237,
+    "worker_id": "trial_worker_d7cc38e23ab04607a1738aacb9d96d8f",
+    "metrics": {
+      "accuracy": 0.6175840561144129,
+      "precision_macro": 0.51277372533435,
+      "recall_macro": 0.5864426673110688,
+      "f1_macro": 0.42633826756242477,
+      "roc_auc": 0.6244559678240095,
+      "average_precision": 0.06008986301955141,
+      "normalized_gini": 0.24891193564801908
+    },
+    "fit_seconds": 23.23532873392105,
+    "evaluation_seconds": 3.9808921000221744,
+    "error": null,
+    "cloud_fit": {
+      "hostname": "q1EgWm",
+      "worker_pid": 1173,
+      "started_at": 1796377505.0453756,
+      "finished_at": 1796377528.2807024
+    }
+  }
+]

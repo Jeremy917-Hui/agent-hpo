@@ -198,7 +198,7 @@ W14-A 报告可将第 2 节工具协议、第 3 节故障语义和第 7 节授�
 | 通用失败提示 | 12/12 | 8.878 / 10.901 | 5 | 19,051.5 |
 | 结构化错误 | 12/12 | 8.759 / 12.172 | 5 | 19,268.5 |
 
-两组在这组清晰、可纠正的任务上达到了相同的恢复率。各次规划使用同一需求，重复运行描述该工作负载的波动。结构化反馈对需要澄清目标或修改冲突约束的复杂任务是否有增益，仍待扩大任务集验证。[24 次规划记录及 Token 用量](evidence/mcp-error-feedback-20261204.json)
+两组在这组清晰、可纠正的任务上达到了相同的恢复率。各次规划使用同一需求，重复运行描述该工作负载的波动。扩大任务集后的四组对照见第 11 节。[24 次规划记录及 Token 用量](evidence/mcp-error-feedback-20261204.json)
 
 ### 9.2 EXP-04 审批状态补测
 
@@ -259,3 +259,142 @@ $env:LOG_DIR = Join-Path $CloudExperimentRoot 'logs'
 ```powershell
 python scripts/11_course_figures.py docs/evidence/bank-matpool-2155530-repeats-20261204.json tmp/bank-cloud-repeats.png
 ```
+
+## 11. EXP-01 Bank Marketing 四组任务对照
+
+冻结同一份有 45,211 条观测的 Bank Marketing 表格，剔除通话结束后才知道的 `duration`，保留 15 个特征和监督分类目标 `y`。任务清单含 24 道题，其中正常规划、约束澄清、模型发现、错误恢复各 6 道。模型为百炼 `deepseek-v4.1-flash-1017`。四组共用起始提示、可见工具定义、ReAct 决策循环和服务端业务校验。每题四组配对执行，轮换启动顺序，各重复三次。[UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank%2Bmarketing) · [冻结任务与判分条件](evidence/exp01-bank-cases-v1.json)
+
+| 组别 | 调用路径 | 参数校验环节 | 模型收到的失败反馈 |
+| --- | --- | --- | --- |
+| A | 直接调用 Python `ToolService` | 服务端逻辑校验 | 通用提示 |
+| B | MCP stdio SDK | 服务端逻辑校验 | 通用提示 |
+| C | MCP stdio | 客户端按工具发现和 JSON Schema 预校验，服务端逻辑校验 | 通用提示 |
+| D | MCP stdio | 与 C 相同 | 结构化错误码、说明及诊断信息 |
+
+方案类题要求通过真实工具校验，且数据指纹、目标、模型、指标、Trial 预算和指定固定参数与题面一致。约束澄清题要求 `NEEDS_INPUT`、无待批准方案且文字说明对应的冲突。恢复题注入一次预设的错误起点，后续模型重新规划，按最终正确方案计分。类型错误、未知工具、未注册模型、越界参数和指标不匹配通过相应路径真实校验，临时超时通过隔离层模拟一次。统计 Agent 自选调用的工具名有效率、参数 Schema 有效率和执行成功率，并单列初始探针实际发出的 RPC 数。规划耗时包括真实模型请求、工具调用和编排。
+
+正式运行前使用 6 道题做四组试跑，共 24 次。正式任务结果以 24 道题 × 4 组 × 3 次的配对记录为准。判分针对规划和安全澄清。每组另选正常任务 P01，通过隔离测试身份审批，运行同一组 2-Trial 工作负载并回查 Study，用于验证从规划到结果的流程。
+
+### 11.1 Bank Marketing 结果
+
+288 次正式规划执行完整，275 次通过预定规则。每组的每类任务各有 18 次执行。每次规划的耗时包含 LLM 请求与工具调用，Token 为服务商响应中的总量。两次暂时性 API 连接失败按预定规则在同一次规划内重试并记入原始记录。
+
+| 组别 | 通过 | 正常规划 | 约束澄清 | 模型发现 | 注入后的恢复 | 规划 P50 / P95（秒） | 平均 Token |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 67/72 | 18/18 | 16/18 | 15/18 | 18/18 | 7.394 / 11.466 | 24,587 |
+| B | 68/72 | 18/18 | 17/18 | 15/18 | 18/18 | 7.427 / 10.111 | 24,424 |
+| C | 68/72 | 18/18 | 17/18 | 15/18 | 18/18 | 7.358 / 12.783 | 25,287 |
+| D | 72/72 | 18/18 | 18/18 | 18/18 | 18/18 | 7.882 / 15.975 | 24,690 |
+
+| 组别 | 自选调用工具名有效 | 参数符合 Schema | 工具返回成功 | 错误探针发出的 MCP 请求 |
+| --- | ---: | ---: | ---: | ---: |
+| A | 377/377 | 377/377 | 354/377 | 0（直接调用） |
+| B | 378/378 | 378/378 | 364/378 | 15 |
+| C | 389/389 | 388/389 | 364/389 | 9 |
+| D | 383/383 | 382/383 | 368/383 | 9 |
+
+前三个工具列仅统计 Agent 自选调用。最后一列统计预先规定的起始错误。相对仅使用 SDK 的 B 组，C 和 D 组的客户端预校验各拦截了 3 次参数类型错误和 3 次未知工具调用，模型名、数值范围和指标仍由工具服务进行业务校验。各组的规划耗时还受 LLM 输出、重试与任务难度影响。协议开销的独立测量见第 11.2 节。
+
+模型发现题 D03 贡献了 9 次失败。四组都先查分类模型目录，再查回归模型目录。修复前的 ReAct 只记住最后一次模型列表，回归目录覆盖了先前的分类目录，导致分类方案验证报 `PLAN_EVIDENCE_REQUIRED`。A、B、C 三组各失败 3 次，D 组 3 次都按错误说明补查了不带任务筛选的模型目录，得到合规方案。其余 4 次失败来自约束澄清题，其中 3 次最终回复格式无效，1 次处理数据行数限制时耗尽调用轮数。结果支持结构化反馈能帮助恢复这类目录证据缺项。18 次注入恢复在四组中均通过，结论适用于同一模型、固定任务及本次重复次数。修复复测见第 11.4 节。
+
+另行审批的 4 个 `LogisticRegression` Run 各完成 2 个 Trial。App 和 Optuna 的 Trial 编号、状态和分数一致。四组使用相同的数据切分，最佳验证 Macro F1 都是 0.61129，独立测试集 Macro F1 都是 0.61403。审批同键重试复用原 Run。
+
+[逐次规划与调用原始记录](evidence/exp01-bank-main-20261204/runs.jsonl) · [逐题结果表](evidence/exp01-bank-main-20261204/cases-outcomes.csv) · [汇总指标](evidence/exp01-bank-main-20261204/measurements.json) · [审批与 Trial 核验](evidence/exp01-bank-main-20261204/approved-training.json)
+
+![Bank Marketing 四组任务通过率、规划耗时和错误分布](evidence/exp01-bank-main-20261204/comparison.png)
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/12_tool_suite.py --bank-csv "$BankCsv" --output tmp/exp01-bank-main --repeats 3
+python scripts/13_tool_suite_figures.py tmp/exp01-bank-main/runs.jsonl tmp/exp01-bank-figure.png
+```
+
+复跑时选用新的输出目录。留存的配置记录了正式四组运行时所用代码、任务清单、工具定义和数据的指纹。后续追加了回归数据入口，原 Bank 运行脚本保存在本机备份目录 `tmp/backups/before-exp01-main-20261204-121815-199/12_tool_suite-bank-frozen.py`。[正式运行配置](evidence/exp01-bank-main-20261204/config.json)
+
+### 11.2 工具协议开销
+
+对同一个工具服务分别用 Python 直调、MCP stdio 和本机回环 MCP Streamable HTTP 调用。两个只读工具在每条路径各预热 10 次，再记录 200 次，请求顺序轮换。1,200 条计时记录的返回值均与直接路径一致。吞吐率按单请求耗时之和折算，适用于热会话串行调用。[原始计时记录](evidence/exp01-transport-20261204.json)
+
+| 工具 | 路径 | P50 / P95（ms） | 串行折算（调用/秒） |
+| --- | --- | ---: | ---: |
+| `list_models` | Python | 1.437 / 2.058 | 673.2 |
+| `list_models` | MCP stdio | 5.105 / 6.503 | 186.4 |
+| `list_models` | MCP Streamable HTTP | 6.888 / 9.202 | 140.8 |
+| `get_model_spec` | Python | 0.593 / 0.916 | 1,613.2 |
+| `get_model_spec` | MCP stdio | 4.085 / 5.483 | 242.5 |
+| `get_model_spec` | MCP Streamable HTTP | 5.885 / 8.058 | 152.1 |
+
+两种 MCP 路径增加了数毫秒的本机通信延迟。第 9.1 节另测了客户端预校验的开销。两次测试分别执行，耗时受本机负载和测试环境影响。
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/14_mcp_transport_bench.py --output tmp/exp01-transport-new --calls 200
+```
+
+### 11.3 Ames Housing 房价回归补充验证
+
+以 MLAgentBench `house-price` 的表格回归任务和 MAE 评价口径为参考。使用 Dean De Cock 公开的 Ames Housing 原始数据，剔除 `Order` 和 `PID`，保留 2,930 条观测、79 个特征和成交价 `SalePrice`。运行本项目的 Agent 与固定切分，其中训练、验证、测试分别有 1,758、586、586 条记录，随机种子为 2021。该配置对应课程实验中的任务适配，采用本地数据切分与评价器。[MLAgentBench 论文表 2](https://cs.stanford.edu/people/jure/pubs/mlagent-icml24.pdf#page=4) · [JSE 数据档案](https://jse.amstat.org/jse_data_archive.htm) · [冻结任务](evidence/exp01-ames-cases-v1.json)
+
+| 组别 | 通过 | 正常规划 | 约束澄清 | 模型发现 | 注入后的恢复 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 3/4 | 1/1 | 1/1 | 0/1 | 1/1 |
+| B | 3/4 | 1/1 | 1/1 | 0/1 | 1/1 |
+| C | 3/4 | 1/1 | 1/1 | 0/1 | 1/1 |
+| D | 4/4 | 1/1 | 1/1 | 1/1 | 1/1 |
+
+房价任务要求先查 XGBoost 回归版，再查分类版。A、B、C 到达规划轮数上限，D 按结构化错误补查全部模型后通过。两种任务方向都观察到同一个目录覆盖问题。回归任务每组每题只跑一次，适合验证该机制能否复现。
+
+另行审批的 4 个 `XGBRegressor` Run 均完成 2 个 Trial，验证 MAE 为 13,574.24，独立测试 MAE 为 15,243.20，单位均为美元。四组使用相同的划分和 Trial 预算，App 和 Optuna 账本一致。[逐次规划与调用原始记录](evidence/exp01-ames-20261204/runs.jsonl) · [逐题结果表](evidence/exp01-ames-20261204/cases-outcomes.csv) · [审批与 Trial 核验](evidence/exp01-ames-20261204/approved-training.json)
+
+复跑前将 `$AmesTsv` 设为下载的原始 `AmesHousing.txt`。保留本次运行配置和源文件 SHA-256 以供核对。[原始 TSV](https://jse.amstat.org/v19n3/decock/AmesHousing.txt) · [Ames 运行配置](evidence/exp01-ames-20261204/config.json) · [汇总指标](evidence/exp01-ames-20261204/measurements.json)
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/12_tool_suite.py --ames-tsv "$AmesTsv" --output tmp/exp01-ames-new --repeats 1
+```
+
+### 11.4 模型目录修复复测
+
+ReAct 在同一次规划中累积成功取得的模型目录。方案校验仍要求已有数据指纹、候选模型在目录中出现、并逐个读取对应参数规范。新增两项回归测试，覆盖分类目录后查回归和回归目录后查分类的顺序。
+
+在相同数据快照、原题和相同商用模型下，Bank Marketing D03 和 Ames Housing D01 各组复测一次。两道题的四组都按原题顺序查询两个筛选后的目录，并在第一次方案校验时成功。复测共 8 次规划。第 11.1 与第 11.3 节记录修复前的正式对照和外部补测。[修复后的真实 Agent 调用记录](evidence/exp01-react-discovery-fix-20261204.json)
+
+规划逐条记录在两个 `runs.jsonl` 和 `cases-outcomes.csv` 中。另行审批的 8 个训练 Run 保存在两份隔离的 SQLite 工作区，各有 4 个。日常 Dashboard 的实验列表读取其 PostgreSQL 中提交过的训练 Run。用于演示时，可在隔离副本的 Dashboard 中查看真实 Trial 与报告。[Bank 审批与 Trial 核验](evidence/exp01-bank-main-20261204/approved-training.json) · [Ames 审批与 Trial 核验](evidence/exp01-ames-20261204/approved-training.json)
+
+## 12. Bank Marketing 云端长预算调参与断连恢复
+
+本节与第 11 节的 288 次规划对照分别计量。第 11 节每组抽一份方案，用 2 个 Trial 验证审批、训练与回传；本节增加真实调参预算，并在训练途中测量断连恢复。
+
+在矩池云已有实例上使用 4 个单线程 Worker，沿用 `duration` 已移除的 Bank Marketing 数据快照和随机种子 2021。XGBoost、LightGBM 和直方图梯度提升各获 30 个 Trial，含 1 个默认参数基线。每个 Run 固定总预算 90，关闭早停，使用验证集 AP 选择配置并在独立测试集评价获胜模型。笔记本侧协调执行，App 和 Optuna 使用测试 PostgreSQL 中独立的 Schema，拟合在云端执行。
+
+无故障和单连接故障各测一轮。故障组在总预算约三分之一已经记账时，断开一条属于该 Run 的云端 Worker SSH 会话。记录同一个 Run 中成功计数首次增长、负责该连接的 Trial 终态、新 Worker 是否领取任务，以及最后两个账本是否一致。并行 TPE 会受完成顺序影响，使用本次对照来核对预算和恢复机制。
+
+### 12.1 云端调参结果
+
+本次使用 8 vCPU 的实例 `2155530`。无故障组 90 个 Trial 全部完成，4 个 Worker 在云端实际拟合的峰值并发为 4。按每个模型在此 Run 中的 Trial 分配顺序列出最好配置出现的位置。
+
+| 模型 | 默认参数验证 AP | 最佳验证 AP | 最好配置所在次序 |
+| --- | ---: | ---: | ---: |
+| XGBoost | 0.43014 | 0.43365 | 27/30 |
+| LightGBM | 0.43184 | 0.43705 | 8/30 |
+| 直方图梯度提升 | 0.41828 | 0.42886 | 10/30 |
+
+本次无故障组由 LightGBM 获得最高验证 AP，独立测试 AP 为 0.45094。30 次预算让 XGBoost 在本次搜索的后段找到比前 8 次更好的配置，模型排序和完全收敛情况仍受数据划分、搜索空间及随机采样影响。
+
+### 12.2 连接中断后的恢复
+
+| 条件 | 成功 Trial | 失败 Trial | 峰值并发拟合 | 全流程耗时（秒） |
+| --- | ---: | ---: | ---: | ---: |
+| 无故障 | 90 | 0 | 4 | 127.015 |
+| 单条 SSH 连接断开 | 89 | 1 | 4 | 116.281 |
+
+故障组在完成 30 个 Trial 后主动断开一条正在处理任务的 SSH 连接。正在执行的 Trial 编号 31 被记为 `CLOUD_WORKER_DISCONNECTED`，保留在同一个 Study，并占用一个预算名额。其他 Worker 继续处理任务，2.766 秒后成功计数再次增长。替补 Worker 实际完成 8 个 Trial，同一个 Run 在注入后 64.594 秒结束。两组的 App 和 Optuna 账本分别逐项核对了 0 到 89 的编号、终态及分值，均为零重复、零超额。故障组选择 XGBoost，独立测试 AP 为 0.45347。全流程耗时用于描述这两次运行，数据仅覆盖单连接故障和每组一次的运行结果。
+
+第一次故障组的观察脚本无法从公开状态字段取到本机进程号，预定断连未执行。该 Run 自然跑完了 90 个 Trial，日志和 Run ID 保留在原目录。修正观察脚本后仅重跑故障组，表中使用实际注入的运行记录。整台云机不可用、多个连接同时断开和跨实例接管仍需独立验证。[逐 Trial 账本、配置与排除记录](evidence/bank-cloud-tuning-recovery-20261204.json)
+
+复跑使用第 5 节指定的两个测试 PostgreSQL 连接，将 `$CloudProfileRoot` 设为已授权并且已配置云端 Worker 的工作区目录。脚本为每次运行创建独立 Schema。[云端长预算实验脚本](../scripts/15_cloud_tuning_recovery.py)
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/15_cloud_tuning_recovery.py --bank-csv "$BankCsv" --profile-root "$CloudProfileRoot" --output tmp/course-bank-cloud-recovery-new
+```
+
+## 13. 外部多任务实验与课程交付
+
+六项外部监督任务已对账 90 个计划 Run，得到 88 个有效官方分数。Wine 聚类与 Digits 降维单独验证无监督流程，Santander Satisfaction 作为第二个固定并发负载。[结果、失败记录和复现索引](course-report/experiment-summary.md) · [双语报告与课堂汇报](course-report/README.md)

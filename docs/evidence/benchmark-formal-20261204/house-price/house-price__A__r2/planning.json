@@ -1,0 +1,1077 @@
+{
+  "case": "house-price",
+  "kind": "benchmark",
+  "group": "A",
+  "repeat": 2022,
+  "request_id": "agent_30be92aafc3c4d7abeacc1609c8a0e06",
+  "status": "PLAN_READY",
+  "passed": true,
+  "message": "回归方案已通过校验（PENDING_APPROVAL，plan_hash fd18e58b…dc73）。数据集 dataset_49d670ccd14c4479b55b41ecb44c4760（sha256 fbb4fa13…bc04），目标列 SalePrice，指标 mae（minimize）。模型：XGBRegressor、LGBMRegressor、HistGradientBoostingRegressor、LinearRegression，均沿用注册表默认 parameter_space，未提交 search_space_overrides。预算：total_trials=80、trials_per_model=80（单模型上限，全场合计仍为 80）、early_stopping_patience=null（固定工作量比较）。timeout_seconds=14400；execution：device=cpu、cpu_threads=1、memory_limit_mb=4096、random_seed=2022、feature_selection_k=null（不做额外特征筛选）；沿用已保存划分列 __benchmark_split（test/validation 0.2/0.2），测试集不参与搜索。",
+  "terminal_error": null,
+  "planning_ms": 11309.074,
+  "model_rounds": 5,
+  "total_tokens": 57236,
+  "model_request_usage": [
+    {
+      "prompt_tokens": 3171,
+      "total_tokens": 3274,
+      "completion_tokens": 103,
+      "prompt_tokens_details": {
+        "cached_tokens": 3072,
+        "image_tokens": 0,
+        "text_tokens": 3171
+      },
+      "completion_tokens_details": {
+        "text_tokens": 103
+      }
+    },
+    {
+      "prompt_tokens": 10429,
+      "total_tokens": 10606,
+      "completion_tokens": 177,
+      "prompt_tokens_details": {
+        "cached_tokens": 3072,
+        "image_tokens": 0,
+        "text_tokens": 10429
+      },
+      "completion_tokens_details": {
+        "text_tokens": 177
+      }
+    },
+    {
+      "prompt_tokens": 12481,
+      "total_tokens": 13094,
+      "completion_tokens": 613,
+      "prompt_tokens_details": {
+        "cached_tokens": 10368,
+        "image_tokens": 0,
+        "text_tokens": 12481
+      },
+      "completion_tokens_details": {
+        "text_tokens": 613
+      }
+    },
+    {
+      "prompt_tokens": 13610,
+      "total_tokens": 13933,
+      "completion_tokens": 323,
+      "prompt_tokens_details": {
+        "cached_tokens": 12416,
+        "image_tokens": 0,
+        "text_tokens": 13610
+      },
+      "completion_tokens_details": {
+        "text_tokens": 323
+      }
+    },
+    {
+      "prompt_tokens": 16091,
+      "total_tokens": 16329,
+      "completion_tokens": 238,
+      "prompt_tokens_details": {
+        "cached_tokens": 13568,
+        "image_tokens": 0,
+        "text_tokens": 16091
+      },
+      "completion_tokens_details": {
+        "text_tokens": 238
+      }
+    }
+  ],
+  "model_retries": [],
+  "core_workflow": true,
+  "calls": [
+    {
+      "name": "inspect_dataset",
+      "arguments": {
+        "dataset_id": "dataset_49d670ccd14c4479b55b41ecb44c4760"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 63.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "list_models",
+      "arguments": {
+        "task_type": "regression"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 15.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "XGBRegressor"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "LGBMRegressor"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 15.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "HistGradientBoostingRegressor"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "LinearRegression"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "XGBRegressor",
+        "task_type": "regression",
+        "metrics": [
+          "mae"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2022,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "LGBMRegressor",
+        "task_type": "regression",
+        "metrics": [
+          "mae"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2022,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "HistGradientBoostingRegressor",
+        "task_type": "regression",
+        "metrics": [
+          "mae"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2022,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "LinearRegression",
+        "task_type": "regression",
+        "metrics": [
+          "mae"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2022,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    },
+    {
+      "name": "validate_experiment_plan",
+      "arguments": {
+        "plan": {
+          "dataset_id": "dataset_49d670ccd14c4479b55b41ecb44c4760",
+          "dataset_sha256": "fbb4fa1303b8bdb201a576c437be59b8a56342bd1b6d3d123da5ebe4e89bbc04",
+          "target_column": "SalePrice",
+          "task_type": "regression",
+          "models": [
+            "XGBRegressor",
+            "LGBMRegressor",
+            "HistGradientBoostingRegressor",
+            "LinearRegression"
+          ],
+          "total_trials": 80,
+          "trials_per_model": 80,
+          "early_stopping_patience": null,
+          "metric": "mae",
+          "direction": "minimize",
+          "timeout_seconds": 14400,
+          "execution": {
+            "device": "cpu",
+            "cpu_threads": 1,
+            "memory_limit_mb": 4096,
+            "random_seed": 2022,
+            "test_fraction": 0.2,
+            "validation_fraction": 0.2,
+            "feature_selection_k": null,
+            "split_column": "__benchmark_split"
+          },
+          "fixed_parameters": {},
+          "search_space_overrides": {}
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 109.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": false,
+      "fixture": false
+    }
+  ],
+  "pending_plan": {
+    "status": "PENDING_APPROVAL",
+    "task_type": "regression",
+    "plan_hash": "fd18e58b4228ae130440f864da3b866caf1e049b713b411fb49706be1df2dc73",
+    "run_plan": {
+      "dataset_id": "dataset_49d670ccd14c4479b55b41ecb44c4760",
+      "dataset_sha256": "fbb4fa1303b8bdb201a576c437be59b8a56342bd1b6d3d123da5ebe4e89bbc04",
+      "target_column": "SalePrice",
+      "models": [
+        "XGBRegressor",
+        "LGBMRegressor",
+        "HistGradientBoostingRegressor",
+        "LinearRegression"
+      ],
+      "total_trials": 80,
+      "metric": "mae",
+      "timeout_seconds": 14400,
+      "execution": {
+        "device": "cpu",
+        "cpu_threads": 1,
+        "memory_limit_mb": 4096,
+        "random_seed": 2022,
+        "test_fraction": 0.2,
+        "validation_fraction": 0.2,
+        "split_column": "__benchmark_split",
+        "submission_id_column": "Id"
+      },
+      "fixed_parameters": {},
+      "model_specs": {
+        "XGBRegressor": {
+          "model_name": "XGBRegressor",
+          "framework": "xgboost",
+          "task_type": "regression",
+          "adapter": "ScikitLearnAdapter",
+          "description": "xgboost 梯度提升树回归。",
+          "parameter_space": {
+            "n_estimators": {
+              "kind": "int",
+              "default": 100,
+              "low": 30.0,
+              "high": 500.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "learning_rate": {
+              "kind": "float",
+              "default": 0.1,
+              "low": 0.01,
+              "high": 0.3,
+              "log": true,
+              "choices": [],
+              "active_when": {}
+            },
+            "max_depth": {
+              "kind": "int",
+              "default": 6,
+              "low": 2.0,
+              "high": 12.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "colsample_bytree": {
+              "kind": "float",
+              "default": 1.0,
+              "low": 0.5,
+              "high": 1.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "reg_lambda": {
+              "kind": "float",
+              "default": 1.0,
+              "low": 0.0,
+              "high": 10.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "min_child_weight": {
+              "kind": "float",
+              "default": 1.0,
+              "low": 1.0,
+              "high": 20.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            }
+          },
+          "supported_metrics": [
+            "mae",
+            "mse",
+            "rmse",
+            "r2",
+            "mape",
+            "rmsle"
+          ],
+          "capabilities": [
+            "train",
+            "evaluate",
+            "save_model",
+            "predict",
+            "sparse_input"
+          ],
+          "execution_requirements": {
+            "supported_devices": [
+              "cpu"
+            ],
+            "cpu_threads": 1,
+            "gpu_count": 0,
+            "minimum_memory_mb": 64,
+            "maximum_rows": null,
+            "pairwise": false
+          },
+          "estimator_class": "xgboost.XGBRegressor",
+          "preprocessing_requirements": {
+            "standardize": false,
+            "sparse_encoding": true,
+            "nonnegative": false
+          },
+          "validation_rules": []
+        },
+        "LGBMRegressor": {
+          "model_name": "LGBMRegressor",
+          "framework": "lightgbm",
+          "task_type": "regression",
+          "adapter": "ScikitLearnAdapter",
+          "description": "lightgbm 梯度提升树回归。",
+          "parameter_space": {
+            "n_estimators": {
+              "kind": "int",
+              "default": 100,
+              "low": 30.0,
+              "high": 500.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "learning_rate": {
+              "kind": "float",
+              "default": 0.1,
+              "low": 0.01,
+              "high": 0.3,
+              "log": true,
+              "choices": [],
+              "active_when": {}
+            },
+            "max_depth": {
+              "kind": "int",
+              "default": 6,
+              "low": 2.0,
+              "high": 12.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "colsample_bytree": {
+              "kind": "float",
+              "default": 1.0,
+              "low": 0.5,
+              "high": 1.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "reg_lambda": {
+              "kind": "float",
+              "default": 1.0,
+              "low": 0.0,
+              "high": 10.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "num_leaves": {
+              "kind": "int",
+              "default": 31,
+              "low": 7.0,
+              "high": 63.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "min_child_samples": {
+              "kind": "int",
+              "default": 20,
+              "low": 5.0,
+              "high": 80.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            }
+          },
+          "supported_metrics": [
+            "mae",
+            "mse",
+            "rmse",
+            "r2",
+            "mape",
+            "rmsle"
+          ],
+          "capabilities": [
+            "train",
+            "evaluate",
+            "save_model",
+            "predict",
+            "sparse_input"
+          ],
+          "execution_requirements": {
+            "supported_devices": [
+              "cpu"
+            ],
+            "cpu_threads": 1,
+            "gpu_count": 0,
+            "minimum_memory_mb": 64,
+            "maximum_rows": null,
+            "pairwise": false
+          },
+          "estimator_class": "lightgbm.LGBMRegressor",
+          "preprocessing_requirements": {
+            "standardize": false,
+            "sparse_encoding": true,
+            "nonnegative": false
+          },
+          "validation_rules": []
+        },
+        "HistGradientBoostingRegressor": {
+          "model_name": "HistGradientBoostingRegressor",
+          "framework": "sklearn",
+          "task_type": "regression",
+          "adapter": "ScikitLearnAdapter",
+          "description": "基于直方图的梯度提升回归。",
+          "parameter_space": {
+            "learning_rate": {
+              "kind": "float",
+              "default": 0.1,
+              "low": 0.02,
+              "high": 0.3,
+              "log": true,
+              "choices": [],
+              "active_when": {}
+            },
+            "max_iter": {
+              "kind": "int",
+              "default": 100,
+              "low": 30.0,
+              "high": 200.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "max_leaf_nodes": {
+              "kind": "int",
+              "default": 31,
+              "low": 7.0,
+              "high": 63.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "min_samples_leaf": {
+              "kind": "int",
+              "default": 10,
+              "low": 3.0,
+              "high": 30.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            },
+            "l2_regularization": {
+              "kind": "float",
+              "default": 0,
+              "low": 0.0,
+              "high": 2.0,
+              "log": false,
+              "choices": [],
+              "active_when": {}
+            }
+          },
+          "supported_metrics": [
+            "mae",
+            "mse",
+            "rmse",
+            "r2",
+            "mape",
+            "rmsle"
+          ],
+          "capabilities": [
+            "train",
+            "evaluate",
+            "save_model",
+            "predict"
+          ],
+          "execution_requirements": {
+            "supported_devices": [
+              "cpu"
+            ],
+            "cpu_threads": 1,
+            "gpu_count": 0,
+            "minimum_memory_mb": 64,
+            "maximum_rows": null,
+            "pairwise": false
+          },
+          "estimator_class": "sklearn.ensemble.HistGradientBoostingRegressor",
+          "preprocessing_requirements": {
+            "standardize": false,
+            "sparse_encoding": false,
+            "nonnegative": false
+          },
+          "validation_rules": [],
+          "search_limits": {
+            "learning_rate": {
+              "low": 0.005,
+              "high": 0.5
+            },
+            "max_iter": {
+              "low": 10,
+              "high": 300
+            }
+          }
+        },
+        "LinearRegression": {
+          "model_name": "LinearRegression",
+          "framework": "sklearn",
+          "task_type": "regression",
+          "adapter": "ScikitLearnAdapter",
+          "description": "最小二乘回归基线。",
+          "parameter_space": {
+            "fit_intercept": {
+              "kind": "categorical",
+              "default": true,
+              "low": null,
+              "high": null,
+              "log": false,
+              "choices": [
+                true,
+                false
+              ],
+              "active_when": {}
+            }
+          },
+          "supported_metrics": [
+            "mae",
+            "mse",
+            "rmse",
+            "r2",
+            "mape",
+            "rmsle"
+          ],
+          "capabilities": [
+            "train",
+            "evaluate",
+            "save_model",
+            "predict",
+            "sparse_input"
+          ],
+          "execution_requirements": {
+            "supported_devices": [
+              "cpu"
+            ],
+            "cpu_threads": 1,
+            "gpu_count": 0,
+            "minimum_memory_mb": 64,
+            "maximum_rows": null,
+            "pairwise": false
+          },
+          "estimator_class": "sklearn.linear_model.LinearRegression",
+          "preprocessing_requirements": {
+            "standardize": true,
+            "sparse_encoding": true,
+            "nonnegative": false
+          },
+          "validation_rules": []
+        }
+      },
+      "direction": "minimize",
+      "trial_budget": {
+        "per_model": 80,
+        "early_stopping_patience": null
+      }
+    }
+  },
+  "approved_candidate": {
+    "dataset_id": "dataset_49d670ccd14c4479b55b41ecb44c4760",
+    "dataset_sha256": "fbb4fa1303b8bdb201a576c437be59b8a56342bd1b6d3d123da5ebe4e89bbc04",
+    "target_column": "SalePrice",
+    "models": [
+      "XGBRegressor",
+      "LGBMRegressor",
+      "HistGradientBoostingRegressor",
+      "LinearRegression"
+    ],
+    "total_trials": 80,
+    "metric": "mae",
+    "timeout_seconds": 14400,
+    "execution": {
+      "device": "cpu",
+      "cpu_threads": 1,
+      "memory_limit_mb": 4096,
+      "random_seed": 2022,
+      "test_fraction": 0.2,
+      "validation_fraction": 0.2,
+      "split_column": "__benchmark_split",
+      "submission_id_column": "Id"
+    },
+    "fixed_parameters": {},
+    "model_specs": {
+      "XGBRegressor": {
+        "model_name": "XGBRegressor",
+        "framework": "xgboost",
+        "task_type": "regression",
+        "adapter": "ScikitLearnAdapter",
+        "description": "xgboost 梯度提升树回归。",
+        "parameter_space": {
+          "n_estimators": {
+            "kind": "int",
+            "default": 100,
+            "low": 30.0,
+            "high": 500.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "learning_rate": {
+            "kind": "float",
+            "default": 0.1,
+            "low": 0.01,
+            "high": 0.3,
+            "log": true,
+            "choices": [],
+            "active_when": {}
+          },
+          "max_depth": {
+            "kind": "int",
+            "default": 6,
+            "low": 2.0,
+            "high": 12.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "colsample_bytree": {
+            "kind": "float",
+            "default": 1.0,
+            "low": 0.5,
+            "high": 1.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "reg_lambda": {
+            "kind": "float",
+            "default": 1.0,
+            "low": 0.0,
+            "high": 10.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "min_child_weight": {
+            "kind": "float",
+            "default": 1.0,
+            "low": 1.0,
+            "high": 20.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          }
+        },
+        "supported_metrics": [
+          "mae",
+          "mse",
+          "rmse",
+          "r2",
+          "mape",
+          "rmsle"
+        ],
+        "capabilities": [
+          "train",
+          "evaluate",
+          "save_model",
+          "predict",
+          "sparse_input"
+        ],
+        "execution_requirements": {
+          "supported_devices": [
+            "cpu"
+          ],
+          "cpu_threads": 1,
+          "gpu_count": 0,
+          "minimum_memory_mb": 64,
+          "maximum_rows": null,
+          "pairwise": false
+        },
+        "estimator_class": "xgboost.XGBRegressor",
+        "preprocessing_requirements": {
+          "standardize": false,
+          "sparse_encoding": true,
+          "nonnegative": false
+        },
+        "validation_rules": []
+      },
+      "LGBMRegressor": {
+        "model_name": "LGBMRegressor",
+        "framework": "lightgbm",
+        "task_type": "regression",
+        "adapter": "ScikitLearnAdapter",
+        "description": "lightgbm 梯度提升树回归。",
+        "parameter_space": {
+          "n_estimators": {
+            "kind": "int",
+            "default": 100,
+            "low": 30.0,
+            "high": 500.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "learning_rate": {
+            "kind": "float",
+            "default": 0.1,
+            "low": 0.01,
+            "high": 0.3,
+            "log": true,
+            "choices": [],
+            "active_when": {}
+          },
+          "max_depth": {
+            "kind": "int",
+            "default": 6,
+            "low": 2.0,
+            "high": 12.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "colsample_bytree": {
+            "kind": "float",
+            "default": 1.0,
+            "low": 0.5,
+            "high": 1.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "reg_lambda": {
+            "kind": "float",
+            "default": 1.0,
+            "low": 0.0,
+            "high": 10.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "num_leaves": {
+            "kind": "int",
+            "default": 31,
+            "low": 7.0,
+            "high": 63.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "min_child_samples": {
+            "kind": "int",
+            "default": 20,
+            "low": 5.0,
+            "high": 80.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          }
+        },
+        "supported_metrics": [
+          "mae",
+          "mse",
+          "rmse",
+          "r2",
+          "mape",
+          "rmsle"
+        ],
+        "capabilities": [
+          "train",
+          "evaluate",
+          "save_model",
+          "predict",
+          "sparse_input"
+        ],
+        "execution_requirements": {
+          "supported_devices": [
+            "cpu"
+          ],
+          "cpu_threads": 1,
+          "gpu_count": 0,
+          "minimum_memory_mb": 64,
+          "maximum_rows": null,
+          "pairwise": false
+        },
+        "estimator_class": "lightgbm.LGBMRegressor",
+        "preprocessing_requirements": {
+          "standardize": false,
+          "sparse_encoding": true,
+          "nonnegative": false
+        },
+        "validation_rules": []
+      },
+      "HistGradientBoostingRegressor": {
+        "model_name": "HistGradientBoostingRegressor",
+        "framework": "sklearn",
+        "task_type": "regression",
+        "adapter": "ScikitLearnAdapter",
+        "description": "基于直方图的梯度提升回归。",
+        "parameter_space": {
+          "learning_rate": {
+            "kind": "float",
+            "default": 0.1,
+            "low": 0.02,
+            "high": 0.3,
+            "log": true,
+            "choices": [],
+            "active_when": {}
+          },
+          "max_iter": {
+            "kind": "int",
+            "default": 100,
+            "low": 30.0,
+            "high": 200.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "max_leaf_nodes": {
+            "kind": "int",
+            "default": 31,
+            "low": 7.0,
+            "high": 63.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "min_samples_leaf": {
+            "kind": "int",
+            "default": 10,
+            "low": 3.0,
+            "high": 30.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          },
+          "l2_regularization": {
+            "kind": "float",
+            "default": 0,
+            "low": 0.0,
+            "high": 2.0,
+            "log": false,
+            "choices": [],
+            "active_when": {}
+          }
+        },
+        "supported_metrics": [
+          "mae",
+          "mse",
+          "rmse",
+          "r2",
+          "mape",
+          "rmsle"
+        ],
+        "capabilities": [
+          "train",
+          "evaluate",
+          "save_model",
+          "predict"
+        ],
+        "execution_requirements": {
+          "supported_devices": [
+            "cpu"
+          ],
+          "cpu_threads": 1,
+          "gpu_count": 0,
+          "minimum_memory_mb": 64,
+          "maximum_rows": null,
+          "pairwise": false
+        },
+        "estimator_class": "sklearn.ensemble.HistGradientBoostingRegressor",
+        "preprocessing_requirements": {
+          "standardize": false,
+          "sparse_encoding": false,
+          "nonnegative": false
+        },
+        "validation_rules": [],
+        "search_limits": {
+          "learning_rate": {
+            "low": 0.005,
+            "high": 0.5
+          },
+          "max_iter": {
+            "low": 10,
+            "high": 300
+          }
+        }
+      },
+      "LinearRegression": {
+        "model_name": "LinearRegression",
+        "framework": "sklearn",
+        "task_type": "regression",
+        "adapter": "ScikitLearnAdapter",
+        "description": "最小二乘回归基线。",
+        "parameter_space": {
+          "fit_intercept": {
+            "kind": "categorical",
+            "default": true,
+            "low": null,
+            "high": null,
+            "log": false,
+            "choices": [
+              true,
+              false
+            ],
+            "active_when": {}
+          }
+        },
+        "supported_metrics": [
+          "mae",
+          "mse",
+          "rmse",
+          "r2",
+          "mape",
+          "rmsle"
+        ],
+        "capabilities": [
+          "train",
+          "evaluate",
+          "save_model",
+          "predict",
+          "sparse_input"
+        ],
+        "execution_requirements": {
+          "supported_devices": [
+            "cpu"
+          ],
+          "cpu_threads": 1,
+          "gpu_count": 0,
+          "minimum_memory_mb": 64,
+          "maximum_rows": null,
+          "pairwise": false
+        },
+        "estimator_class": "sklearn.linear_model.LinearRegression",
+        "preprocessing_requirements": {
+          "standardize": true,
+          "sparse_encoding": true,
+          "nonnegative": false
+        },
+        "validation_rules": []
+      }
+    },
+    "direction": "minimize",
+    "trial_budget": {
+      "per_model": 80,
+      "early_stopping_patience": null
+    },
+    "cloud_target": {
+      "instance_id": 2155530,
+      "label": "矩池云 CPU Worker"
+    },
+    "cloud_workers": 4
+  }
+}

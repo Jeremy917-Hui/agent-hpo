@@ -1,1 +1,9 @@
 * text=auto eol=lf
+
+# Keep fingerprinted experiment metadata and receipts byte-for-byte.
+docs/evidence/benchmark-* -text !eol whitespace=cr-at-eol
+docs/evidence/benchmark-*/** -text !eol whitespace=cr-at-eol
+docs/evidence/cloud-scaling-*/** -text !eol whitespace=cr-at-eol
+docs/evidence/exp01-* -text !eol whitespace=cr-at-eol
+docs/evidence/exp01-*/** -text !eol whitespace=cr-at-eol
+docs/evidence/bank-cloud-tuning-recovery-20261204.json -text !eol whitespace=cr-at-eol

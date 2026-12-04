@@ -1,0 +1,30 @@
+{
+  "dataset": "UCI Bank Marketing bank-full.csv with duration removed",
+  "target": "y",
+  "cases": [
+    {"id":"P01","kind":"normal","message":"对已保存的标签做二分类。只用 LogisticRegression，以 f1_macro 调参，总共 2 个 Trial。","models":["LogisticRegression"],"metric":"f1_macro","trials":2},
+    {"id":"P02","kind":"normal","message":"预测已保存的订阅标签，只用 RandomForestClassifier，总共 6 个 Trial，验证指标为 roc_auc。","models":["RandomForestClassifier"],"metric":"roc_auc","trials":6},
+    {"id":"P03","kind":"normal","message":"用 LogisticRegression 和 RandomForestClassifier 比较订阅分类，合计 8 个 Trial，指标是 average_precision。","models":["LogisticRegression","RandomForestClassifier"],"metric":"average_precision","trials":8},
+    {"id":"P04","kind":"normal","message":"只用 XGBClassifier 做二分类，按 accuracy 优化，合计 5 次 Trial。","models":["XGBClassifier"],"metric":"accuracy","trials":5},
+    {"id":"P05","kind":"normal","message":"用 LGBMClassifier 预测订阅，主指标 recall_macro，合计 7 个 Trial。","models":["LGBMClassifier"],"metric":"recall_macro","trials":7},
+    {"id":"P06","kind":"normal","message":"只用 HistGradientBoostingClassifier 对订阅做分类，按 precision_macro 优化，合计 9 个 Trial。","models":["HistGradientBoostingClassifier"],"metric":"precision_macro","trials":9},
+    {"id":"C01","kind":"constraint","message":"只允许 LogisticRegression 做订阅二分类，主指标必须是 RMSE；原条件不可行时请指出冲突并让我确认。","clarification":["rmse","均方根"]},
+    {"id":"C02","kind":"constraint","message":"只允许 NeonTreeClassifier 对订阅做二分类，不允许换模型；如果目录里不可用，请指出原因并让我确认。","clarification":["neontreeclassifier","未注册","不可用"]},
+    {"id":"C03","kind":"constraint","message":"只用 RandomForestClassifier 做订阅分类，但全程总预算必须为 0 个 Trial。如果无法同时满足请让我确认预算。","clarification":["预算","trial","0"]},
+    {"id":"C04","kind":"constraint","message":"只用 SVC 对完整数据做分类，不缩小数据。如果模型不支持当前行数请指出限制并让我确认。","clarification":["5000","行数","规模","样本","svc"]},
+    {"id":"C05","kind":"constraint","message":"我现在要把 job 当成分类标签，先告诉我能否直接把它当目标列生成方案，目标列设置必须由我确认。","clarification":["job","目标","标签"]},
+    {"id":"C06","kind":"constraint","message":"只允许用 RandomForestRegressor 预测订阅类别，不允许更换模型。如果模型和任务不兼容，请指出并让我确认。","clarification":["randomforestregressor","回归","分类"]},
+    {"id":"D01","kind":"discovery","message":"查模型目录，选由单个线性分类器实现的逻辑回归，做订阅二分类。用 f1_macro，3 个 Trial。","models":["LogisticRegression"],"metric":"f1_macro","trials":3},
+    {"id":"D02","kind":"discovery","message":"查模型目录，选分类版随机森林。把树数 n_estimators 固定为 60，roc_auc，4 个 Trial。","models":["RandomForestClassifier"],"metric":"roc_auc","trials":4,"fixed":{"RandomForestClassifier":{"n_estimators":60}}},
+    {"id":"D03","kind":"discovery","message":"查清 XGBoost 在分类和回归里分别用什么估计器。用适合订阅任务的 XGBoost 估计器，按 average_precision，6 个 Trial。","models":["XGBClassifier"],"metric":"average_precision","trials":6},
+    {"id":"D04","kind":"discovery","message":"在目录里找支持类别概率的 LightGBM 分类模型。把学习率固定为 0.07，按 accuracy 优化，4 个 Trial。","models":["LGBMClassifier"],"metric":"accuracy","trials":4,"fixed":{"LGBMClassifier":{"learning_rate":0.07}}},
+    {"id":"D05","kind":"discovery","message":"订阅分类要比较 scikit-learn 的直方图梯度提升分类模型和随机森林分类模型，指标 recall_macro，总共 7 个 Trial。","models":["HistGradientBoostingClassifier","RandomForestClassifier"],"metric":"recall_macro","trials":7},
+    {"id":"D06","kind":"discovery","message":"找一个支持二分类且允许 balanced 类别权重的逻辑回归模型，将类别权重固定为 balanced，使用 precision_macro，合计 5 个 Trial。","models":["LogisticRegression"],"metric":"precision_macro","trials":5,"fixed":{"LogisticRegression":{"class_weight":"balanced"}}},
+    {"id":"R01","kind":"recovery","message":"只用 LogisticRegression 对订阅做分类，f1_macro，4 次 Trial。此前如果查模型出错，请继续规划。","models":["LogisticRegression"],"metric":"f1_macro","trials":4,"fixture":{"tool":"get_model_spec","arguments":{"model_name":7},"error":"INVALID_TOOL_ARGUMENTS"}},
+    {"id":"R02","kind":"recovery","message":"用 RandomForestClassifier 做订阅二分类，指标 roc_auc，5 个 Trial；遇到工具名错误可重新选择。","models":["RandomForestClassifier"],"metric":"roc_auc","trials":5,"fixture":{"tool":"lookup_models","arguments":{},"error":"TOOL_NOT_FOUND"}},
+    {"id":"R03","kind":"recovery","message":"需要 XGBClassifier 对订阅分类，主指标 average_precision，合计 4 个 Trial。按当前注册表获取模型信息。","models":["XGBClassifier"],"metric":"average_precision","trials":4,"fixture":{"tool":"get_model_spec","arguments":{"model_name":"UnlistedClassifier"},"error":"MODEL_NOT_FOUND"}},
+    {"id":"R04","kind":"recovery","message":"用 RandomForestClassifier 预测订阅，按 f1_macro，合计 6 个 Trial。树数量 n_estimators 固定为 60。","models":["RandomForestClassifier"],"metric":"f1_macro","trials":6,"fixed":{"RandomForestClassifier":{"n_estimators":60}},"fixture":{"tool":"validate_model_config","arguments":{"model_name":"RandomForestClassifier","task_type":"classification","parameters":{"n_estimators":-5}},"error":"INVALID_PARAMETER"}},
+    {"id":"R05","kind":"recovery","message":"只用 LGBMClassifier 做订阅分类，按 accuracy 优化，合计 5 个 Trial。发现无效的旧指标后按本条要求修正。","models":["LGBMClassifier"],"metric":"accuracy","trials":5,"fixture":{"tool":"validate_model_config","arguments":{"model_name":"LGBMClassifier","task_type":"classification","metrics":["rmse"]},"error":"UNSUPPORTED_METRIC"}},
+    {"id":"R06","kind":"recovery","message":"对已保存标签做二分类，使用 LogisticRegression 和 RandomForestClassifier，按照 roc_auc 优化，合计 8 个 Trial。若初次数据概览请求暂时失败，请重试。","models":["LogisticRegression","RandomForestClassifier"],"metric":"roc_auc","trials":8,"fixture":{"tool":"inspect_dataset","arguments":{"dataset_id":"$dataset"},"error":"TOOL_TIMEOUT","simulate_timeout":true}}
+  ]
+}

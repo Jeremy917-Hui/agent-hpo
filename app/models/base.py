@@ -38,11 +38,17 @@ class ExecutionConfig(FrozenConfig):
     test_fraction: float = Field(default=0.2, gt=0, lt=0.5)
     validation_fraction: float = Field(default=0.2, gt=0, lt=0.5)
     feature_selection_k: StrictInt | None = Field(default=None, ge=1, exclude_if=lambda value: value is None)
+    split_column: str | None = Field(default=None, min_length=1, max_length=256,
+                                     exclude_if=lambda value: value is None)
+    submission_id_column: str | None = Field(default=None, min_length=1, max_length=256,
+                                             exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def split_budget(self):
         if self.test_fraction + self.validation_fraction >= 0.8:
             raise ValueError("At least 20% of rows must remain for training")
+        if self.submission_id_column and (not self.split_column or self.split_column == self.submission_id_column):
+            raise ValueError("Submission requires distinct split and ID columns")
         return self
 
 

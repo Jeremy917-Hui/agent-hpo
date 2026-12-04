@@ -213,6 +213,34 @@ def test_refuses_invented_final_plan_and_validation_without_discovery_evidence()
     no_runs(settings)
 
 
+@pytest.mark.parametrize("task_type,other_task_type", [
+    ("classification", "regression"),
+    ("regression", "classification"),
+])
+def test_filtered_model_discovery_retains_earlier_evidence(task_type, other_task_type):
+    settings, request = dataset_fixture()
+    draft = draft_for(settings, request)
+    if task_type == "regression":
+        DatasetStore(settings).select_target(request.dataset_id, "x")
+        request = AgentRequest(dataset_id=request.dataset_id, message="预测 x", task_type=TaskType.REGRESSION)
+        draft.update(target_column="x", task_type=task_type, models=["LinearRegression"], metric="mae")
+    model = SequenceModel([
+        actions(("inspect_dataset", {"dataset_id": request.dataset_id}),
+                ("list_models", {"task_type": task_type}),
+                *(("get_model_spec", {"model_name": name}) for name in draft["models"]), prefix="first"),
+        actions(("list_models", {"task_type": other_task_type}), prefix="other_task"),
+        actions(("validate_experiment_plan", {"plan": draft}), prefix="validate"),
+        final(),
+    ])
+
+    result = asyncio.run(run_agent(request, model, settings, AgentSettings()))
+
+    assert result.status == "PLAN_READY"
+    assert result.plan.run_plan.models == tuple(draft["models"])
+    assert result.plan.run_plan.task_type == TaskType(task_type)
+    no_runs(settings)
+
+
 @pytest.mark.parametrize("corrected", [True, False])
 def test_agent_retries_the_draft_or_explains_which_target_to_confirm(corrected):
     settings, request = dataset_fixture()

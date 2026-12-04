@@ -1,0 +1,432 @@
+{
+  "case": "santander-customer-transaction-prediction",
+  "kind": "benchmark",
+  "group": "D",
+  "repeat": 2021,
+  "request_id": "agent_5e28aa776ef048698766f639bc8000b3",
+  "status": "ERROR",
+  "passed": false,
+  "message": "方案草案已按需求构建（classification，目标列 target，指标 roc_auc/maximize，模型 XGBClassifier、LGBMClassifier、HistGradientBoostingClassifier、LogisticRegression，trials_per_model=4、total_trials=4、early_stopping_patience=null、timeout_seconds=14400、cpu/1 线程/4096MB/seed 2021、feature_selection_k=null、沿用 __benchmark_split 划分、沿用默认参数空间），但 validate_experiment_plan 连续三次返回 MCP_TIMEOUT（execution_status=UNKNOWN），方案未能冻结为 PENDING_APPROVAL。请稍后重试校验；在成功前不视为 PLAN_READY。",
+  "terminal_error": null,
+  "planning_ms": 76680.508,
+  "model_rounds": 7,
+  "total_tokens": 172871,
+  "model_request_usage": [
+    {
+      "prompt_tokens": 3138,
+      "total_tokens": 3236,
+      "completion_tokens": 98,
+      "prompt_tokens_details": {
+        "cached_tokens": 2944,
+        "image_tokens": 0,
+        "text_tokens": 3138
+      },
+      "completion_tokens_details": {
+        "text_tokens": 98
+      }
+    },
+    {
+      "prompt_tokens": 24892,
+      "total_tokens": 25050,
+      "completion_tokens": 158,
+      "prompt_tokens_details": {
+        "cached_tokens": 3072,
+        "image_tokens": 0,
+        "text_tokens": 24892
+      },
+      "completion_tokens_details": {
+        "text_tokens": 158
+      }
+    },
+    {
+      "prompt_tokens": 27114,
+      "total_tokens": 27776,
+      "completion_tokens": 662,
+      "prompt_tokens_details": {
+        "cached_tokens": 24832,
+        "image_tokens": 0,
+        "text_tokens": 27114
+      },
+      "completion_tokens_details": {
+        "text_tokens": 662
+      }
+    },
+    {
+      "prompt_tokens": 28364,
+      "total_tokens": 28672,
+      "completion_tokens": 308,
+      "prompt_tokens_details": {
+        "cached_tokens": 27008,
+        "image_tokens": 0,
+        "text_tokens": 28364
+      },
+      "completion_tokens_details": {
+        "text_tokens": 308
+      }
+    },
+    {
+      "prompt_tokens": 28745,
+      "total_tokens": 29052,
+      "completion_tokens": 307,
+      "prompt_tokens_details": {
+        "cached_tokens": 28288,
+        "image_tokens": 0,
+        "text_tokens": 28745
+      },
+      "completion_tokens_details": {
+        "text_tokens": 307
+      }
+    },
+    {
+      "prompt_tokens": 29125,
+      "total_tokens": 29421,
+      "completion_tokens": 296,
+      "prompt_tokens_details": {
+        "cached_tokens": 28672,
+        "image_tokens": 0,
+        "text_tokens": 29125
+      },
+      "completion_tokens_details": {
+        "text_tokens": 296
+      }
+    },
+    {
+      "prompt_tokens": 29494,
+      "total_tokens": 29664,
+      "completion_tokens": 170,
+      "prompt_tokens_details": {
+        "cached_tokens": 29056,
+        "image_tokens": 0,
+        "text_tokens": 29494
+      },
+      "completion_tokens_details": {
+        "text_tokens": 170
+      }
+    }
+  ],
+  "model_retries": [],
+  "core_workflow": false,
+  "calls": [
+    {
+      "name": "inspect_dataset",
+      "arguments": {
+        "dataset_id": "dataset_458f993152ff46ffa5a00352a70077f1"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 7656.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "list_models",
+      "arguments": {
+        "task_type": "classification"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "XGBClassifier"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "LGBMClassifier"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "HistGradientBoostingClassifier"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "get_model_spec",
+      "arguments": {
+        "model_name": "LogisticRegression"
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 15.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "XGBClassifier",
+        "task_type": "classification",
+        "metrics": [
+          "roc_auc"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split",
+          "submission_id_column": null
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "LGBMClassifier",
+        "task_type": "classification",
+        "metrics": [
+          "roc_auc"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split",
+          "submission_id_column": null
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 16.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "HistGradientBoostingClassifier",
+        "task_type": "classification",
+        "metrics": [
+          "roc_auc"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split",
+          "submission_id_column": null
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 0.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_model_config",
+      "arguments": {
+        "model_name": "LogisticRegression",
+        "task_type": "classification",
+        "metrics": [
+          "roc_auc"
+        ],
+        "execution": {
+          "device": "cpu",
+          "cpu_threads": 1,
+          "memory_limit_mb": 4096,
+          "random_seed": 2021,
+          "test_fraction": 0.2,
+          "validation_fraction": 0.2,
+          "feature_selection_k": null,
+          "split_column": "__benchmark_split",
+          "submission_id_column": null
+        }
+      },
+      "ok": true,
+      "error": null,
+      "duration_ms": 15.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_experiment_plan",
+      "arguments": {
+        "plan": {
+          "dataset_id": "dataset_458f993152ff46ffa5a00352a70077f1",
+          "dataset_sha256": "83bc4a1580a560c704419763e14e7216323784cc582176d8ff17adcdd2902cd2",
+          "task_type": "classification",
+          "target_column": "target",
+          "models": [
+            "XGBClassifier",
+            "LGBMClassifier",
+            "HistGradientBoostingClassifier",
+            "LogisticRegression"
+          ],
+          "trials_per_model": 4,
+          "total_trials": 4,
+          "early_stopping_patience": null,
+          "metric": "roc_auc",
+          "direction": "maximize",
+          "timeout_seconds": 14400,
+          "execution": {
+            "device": "cpu",
+            "cpu_threads": 1,
+            "memory_limit_mb": 4096,
+            "random_seed": 2021,
+            "test_fraction": 0.2,
+            "validation_fraction": 0.2,
+            "feature_selection_k": null,
+            "split_column": "__benchmark_split",
+            "submission_id_column": null
+          },
+          "fixed_parameters": {},
+          "search_space_overrides": {}
+        }
+      },
+      "ok": false,
+      "error": "MCP_TIMEOUT",
+      "duration_ms": 15016.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_experiment_plan",
+      "arguments": {
+        "plan": {
+          "dataset_id": "dataset_458f993152ff46ffa5a00352a70077f1",
+          "dataset_sha256": "83bc4a1580a560c704419763e14e7216323784cc582176d8ff17adcdd2902cd2",
+          "task_type": "classification",
+          "target_column": "target",
+          "models": [
+            "XGBClassifier",
+            "LGBMClassifier",
+            "HistGradientBoostingClassifier",
+            "LogisticRegression"
+          ],
+          "trials_per_model": 4,
+          "total_trials": 4,
+          "early_stopping_patience": null,
+          "metric": "roc_auc",
+          "direction": "maximize",
+          "timeout_seconds": 14400,
+          "execution": {
+            "device": "cpu",
+            "cpu_threads": 1,
+            "memory_limit_mb": 4096,
+            "random_seed": 2021,
+            "test_fraction": 0.2,
+            "validation_fraction": 0.2,
+            "feature_selection_k": null,
+            "split_column": "__benchmark_split",
+            "submission_id_column": null
+          },
+          "fixed_parameters": {},
+          "search_space_overrides": {}
+        }
+      },
+      "ok": false,
+      "error": "MCP_TIMEOUT",
+      "duration_ms": 15016.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    },
+    {
+      "name": "validate_experiment_plan",
+      "arguments": {
+        "plan": {
+          "dataset_id": "dataset_458f993152ff46ffa5a00352a70077f1",
+          "dataset_sha256": "83bc4a1580a560c704419763e14e7216323784cc582176d8ff17adcdd2902cd2",
+          "task_type": "classification",
+          "target_column": "target",
+          "models": [
+            "XGBClassifier",
+            "LGBMClassifier",
+            "HistGradientBoostingClassifier",
+            "LogisticRegression"
+          ],
+          "trials_per_model": 4,
+          "total_trials": 4,
+          "early_stopping_patience": null,
+          "metric": "roc_auc",
+          "direction": "maximize",
+          "timeout_seconds": 14400,
+          "execution": {
+            "device": "cpu",
+            "cpu_threads": 1,
+            "memory_limit_mb": 4096,
+            "random_seed": 2021,
+            "test_fraction": 0.2,
+            "validation_fraction": 0.2,
+            "feature_selection_k": null,
+            "split_column": "__benchmark_split",
+            "submission_id_column": null
+          },
+          "fixed_parameters": {},
+          "search_space_overrides": {}
+        }
+      },
+      "ok": false,
+      "error": "MCP_TIMEOUT",
+      "duration_ms": 15016.0,
+      "known_tool": true,
+      "valid_arguments": true,
+      "rpc_dispatched": true,
+      "fixture": false
+    }
+  ],
+  "pending_plan": null,
+  "approved_candidate": null
+}

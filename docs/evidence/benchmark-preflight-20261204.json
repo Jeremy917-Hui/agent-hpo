@@ -1,0 +1,388 @@
+{
+  "date": "2026-12-04",
+  "stage": "preflight; no formal scores or cloud fitting measured",
+  "repository_head": "5bd883cf3aa2862fca0772e9b4dc093514092ced",
+  "limits": {
+    "csv_upload_default_bytes": 20971520,
+    "ssh_frame_bytes": 100663296
+  },
+  "cloud": {
+    "matpool_running_instance_ids": [
+      2155530,
+      2155020
+    ],
+    "verified_instance_id": 2155530,
+    "ssh_probe": "synthetic prepare only",
+    "cpu_slots": 8,
+    "memory_mib": 40960,
+    "worker_dependencies_match_local": true,
+    "proposed_roles": {
+      "2155530": "OpenML",
+      "2155020": "External Agent, Worker connection unverified"
+    }
+  },
+  "external_agent": {
+    "mlagentbench_revision": "5d71205cc20a8e95d43aa7cb7120e89ca3323e31",
+    "dsbench_revision": "ba786096137a5108af11c016ad3f09cdb97beefd",
+    "dsbench_data_revision": "1196d6553ec200e1262841efc89cda5954ffe89f",
+    "mlagentbench_tasks": [
+      {
+        "task": "house-price",
+        "role": "formal",
+        "source": "https://www.kaggle.com/competitions/home-data-for-ml-course/data",
+        "data_status": "Unauthenticated Kaggle endpoint returned HTTP 401",
+        "target": "SalePrice",
+        "metric": "mae",
+        "outer_split": "first 80% and last 20% of labeled Kaggle train.csv in original input order",
+        "official_prepare": "https://github.com/snap-stanford/MLAgentBench/blob/5d71205cc20a8e95d43aa7cb7120e89ca3323e31/MLAgentBench/benchmarks/house-price/scripts/prepare.py",
+        "official_evaluator": "https://github.com/snap-stanford/MLAgentBench/blob/5d71205cc20a8e95d43aa7cb7120e89ca3323e31/MLAgentBench/benchmarks/house-price/scripts/eval.py"
+      },
+      {
+        "task": "spaceship-titanic",
+        "role": "smoke_test",
+        "source": "https://www.kaggle.com/competitions/spaceship-titanic/data",
+        "data_status": "Unauthenticated Kaggle endpoint returned HTTP 401",
+        "target": "Transported",
+        "metric": "accuracy",
+        "outer_split": "first 80% and last 20% of labeled Kaggle train.csv in original input order",
+        "official_prepare": "https://github.com/snap-stanford/MLAgentBench/blob/5d71205cc20a8e95d43aa7cb7120e89ca3323e31/MLAgentBench/benchmarks/spaceship-titanic/scripts/prepare.py",
+        "official_evaluator": "https://github.com/snap-stanford/MLAgentBench/blob/5d71205cc20a8e95d43aa7cb7120e89ca3323e31/MLAgentBench/benchmarks/spaceship-titanic/scripts/eval.py"
+      }
+    ],
+    "dsbench_tasks": [
+      {
+        "task": "playground-series-s4e2",
+        "train_rows": 16606,
+        "test_rows": 4152,
+        "train_columns": 18,
+        "target": "NObeyesdad",
+        "id_column": "id",
+        "test_matches_answer_in_order": true,
+        "sample_submission_matches_test_in_order": false,
+        "train_rows_json_bytes": 2813345,
+        "runtime_prepare_memory_estimate_bytes": 28695168,
+        "metric": "accuracy",
+        "prediction_kind": "class_label",
+        "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/playground-series-s4e2_eval.py",
+        "train_csv_bytes": 2182440,
+        "csv_upload_fits_default": true,
+        "training_rows_alone_exceed_ssh_frame": false
+      },
+      {
+        "task": "playground-series-s4e4",
+        "train_rows": 72492,
+        "test_rows": 18123,
+        "train_columns": 10,
+        "target": "Rings",
+        "id_column": "id",
+        "test_matches_answer_in_order": true,
+        "sample_submission_matches_test_in_order": false,
+        "train_rows_json_bytes": 5384789,
+        "runtime_prepare_memory_estimate_bytes": 69592320,
+        "metric": "rmsle",
+        "prediction_kind": "nonnegative_regression",
+        "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/playground-series-s4e4_eval.py",
+        "train_csv_bytes": 3790056,
+        "csv_upload_fits_default": true,
+        "training_rows_alone_exceed_ssh_frame": false
+      },
+      {
+        "task": "porto-seguro-safe-driver-prediction",
+        "train_rows": 476169,
+        "test_rows": 119043,
+        "train_columns": 59,
+        "target": "target",
+        "id_column": "id",
+        "test_matches_answer_in_order": true,
+        "sample_submission_matches_test_in_order": false,
+        "train_rows_json_bytes": 147941846,
+        "runtime_prepare_memory_estimate_bytes": 2697021216,
+        "metric": "normalized_gini",
+        "prediction_kind": "probability",
+        "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/porto-seguro-safe-driver-prediction_eval.py",
+        "train_csv_bytes": 90802289,
+        "csv_upload_fits_default": false,
+        "training_rows_alone_exceed_ssh_frame": true
+      },
+      {
+        "task": "santander-customer-satisfaction",
+        "train_rows": 60816,
+        "test_rows": 15204,
+        "train_columns": 371,
+        "target": "TARGET",
+        "id_column": "ID",
+        "test_matches_answer_in_order": true,
+        "sample_submission_matches_test_in_order": false,
+        "train_rows_json_bytes": 105659130,
+        "runtime_prepare_memory_estimate_bytes": 2166022656,
+        "metric": "roc_auc",
+        "prediction_kind": "probability",
+        "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/santander-customer-satisfaction_eval.py",
+        "train_csv_bytes": 60418561,
+        "csv_upload_fits_default": false,
+        "training_rows_alone_exceed_ssh_frame": true
+      },
+      {
+        "task": "santander-customer-transaction-prediction",
+        "train_rows": 160000,
+        "test_rows": 40000,
+        "train_columns": 202,
+        "target": "target",
+        "id_column": "ID_code",
+        "test_matches_answer_in_order": true,
+        "sample_submission_matches_test_in_order": false,
+        "train_rows_json_bytes": 306661441,
+        "runtime_prepare_memory_estimate_bytes": 3102720000,
+        "metric": "roc_auc",
+        "prediction_kind": "probability",
+        "official_evaluator": "https://github.com/LiqiangJing/DSBench/blob/ba786096137a5108af11c016ad3f09cdb97beefd/data_modeling/evaluation/santander-customer-transaction-prediction_eval.py",
+        "train_csv_bytes": 241702945,
+        "csv_upload_fits_default": false,
+        "training_rows_alone_exceed_ssh_frame": true
+      }
+    ],
+    "dsbench_files": {
+      "archive": "https://huggingface.co/datasets/liqiang888/DSBench/resolve/1196d6553ec200e1262841efc89cda5954ffe89f/data_modeling/data.zip",
+      "archive_bytes": 3126493713,
+      "archive_upstream_sha256": "bed0c7b202389597aadbbc1f8769f459119c1a662c3e11905c4ae05825876087",
+      "files": [
+        {
+          "path": "answers/playground-series-s4e2/test_answer.csv",
+          "rows": 4152,
+          "columns": 2,
+          "id": "id",
+          "last_column": "NObeyesdad",
+          "bytes": 93776,
+          "sha256": "25d0e835542cf2d70783a9a042fa5dfb65a8dde1acd9afd25a3ce0022aa9a88b"
+        },
+        {
+          "path": "answers/playground-series-s4e4/test_answer.csv",
+          "rows": 18123,
+          "columns": 2,
+          "id": "id",
+          "last_column": "Rings",
+          "bytes": 150658,
+          "sha256": "b8038e9b951a6a2b3133b02acdf004c9a05984bae58d00a5cb6ab0c47f90e9dc"
+        },
+        {
+          "path": "answers/porto-seguro-safe-driver-prediction/test_answer.csv",
+          "rows": 119043,
+          "columns": 2,
+          "id": "id",
+          "last_column": "target",
+          "bytes": 1101543,
+          "sha256": "697eb0cfcbbf670540eb6c472da4b3f6c0d7424653dec05e7baaf2d00643a2d9"
+        },
+        {
+          "path": "answers/santander-customer-satisfaction/test_answer.csv",
+          "rows": 15204,
+          "columns": 2,
+          "id": "ID",
+          "last_column": "TARGET",
+          "bytes": 125725,
+          "sha256": "421bce7fe612f2cdad1b8e585566b36b03bbba899a723ac96c1c350333665660"
+        },
+        {
+          "path": "answers/santander-customer-transaction-prediction/test_answer.csv",
+          "rows": 40000,
+          "columns": 2,
+          "id": "ID_code",
+          "last_column": "target",
+          "bytes": 577800,
+          "sha256": "e12eb4fe3fb195006a68bab55b260f969d68b956b9f781918e18d7614810b16c"
+        },
+        {
+          "path": "data_resplit/playground-series-s4e2/sample_submission.csv",
+          "rows": 13840,
+          "columns": 2,
+          "id": "id",
+          "last_column": "NObeyesdad",
+          "bytes": 276814,
+          "sha256": "1e363d3034f9f8350c22b5efe890b37dd1869b9c5b60e75c77ff32aee9e7ee91"
+        },
+        {
+          "path": "data_resplit/playground-series-s4e2/test.csv",
+          "rows": 4152,
+          "columns": 17,
+          "id": "id",
+          "last_column": "MTRANS",
+          "bytes": 474262,
+          "sha256": "f2560967d22761b746a6d4082f78e913e3ba7e5e2e7c82065a27ce31db8dc552"
+        },
+        {
+          "path": "data_resplit/playground-series-s4e2/train.csv",
+          "rows": 16606,
+          "columns": 18,
+          "id": "id",
+          "last_column": "NObeyesdad",
+          "bytes": 2182440,
+          "sha256": "3be487c6da40870a5ccf774c4bc45ac5b4fac53b4a867d2aef570ab0adbe09b6"
+        },
+        {
+          "path": "data_resplit/playground-series-s4e4/sample_submission.csv",
+          "rows": 60411,
+          "columns": 2,
+          "id": "id",
+          "last_column": "Rings",
+          "bytes": 594734,
+          "sha256": "6d6cde208e766ba2be3d00438966b1c908050a4cb94cf6a20a5ef6cf4471f87f"
+        },
+        {
+          "path": "data_resplit/playground-series-s4e4/test.csv",
+          "rows": 18123,
+          "columns": 9,
+          "id": "id",
+          "last_column": "Shell weight",
+          "bytes": 903808,
+          "sha256": "35a1ec7f4cb254c7585514e789d86750aaec6a8f6a1bff9cc5ae6bc1b091e017"
+        },
+        {
+          "path": "data_resplit/playground-series-s4e4/train.csv",
+          "rows": 72492,
+          "columns": 10,
+          "id": "id",
+          "last_column": "Rings",
+          "bytes": 3790056,
+          "sha256": "02890b0c756b311782c5a2bfa59ed9d55bf1ba5c5f079c35b9253956aaf166ff"
+        },
+        {
+          "path": "data_resplit/porto-seguro-safe-driver-prediction/sample_submission.csv",
+          "rows": 892816,
+          "columns": 2,
+          "id": "id",
+          "last_column": "target",
+          "bytes": 12725557,
+          "sha256": "55419bf646ea60f13a883514473e92b49c4404326462271db03d7953eef1bc83"
+        },
+        {
+          "path": "data_resplit/porto-seguro-safe-driver-prediction/test.csv",
+          "rows": 119043,
+          "columns": 58,
+          "id": "id",
+          "last_column": "ps_calc_20_bin",
+          "bytes": 22461538,
+          "sha256": "9dca947bf0a461ab5418b4ab2cee442c40b9b25e46ccf592042481a0f024df0f"
+        },
+        {
+          "path": "data_resplit/porto-seguro-safe-driver-prediction/train.csv",
+          "rows": 476169,
+          "columns": 59,
+          "id": "id",
+          "last_column": "ps_calc_20_bin",
+          "bytes": 90802289,
+          "sha256": "05fbdc17db19ea89cb6d46259d2187dcfb868dbb8dad54805f26c28670c83a36"
+        },
+        {
+          "path": "data_resplit/santander-customer-satisfaction/sample_submission.csv",
+          "rows": 75818,
+          "columns": 2,
+          "id": "ID",
+          "last_column": "TARGET",
+          "bytes": 626900,
+          "sha256": "ca8215f68825c372f528bde0d3ec2e71caf57a01b6dbd47587291a284a1ea543"
+        },
+        {
+          "path": "data_resplit/santander-customer-satisfaction/test.csv",
+          "rows": 15204,
+          "columns": 370,
+          "id": "ID",
+          "last_column": "var38",
+          "bytes": 15078804,
+          "sha256": "ba302a9659fecc6da9e35a4213af63ac77f267ef15cb3d6e73bcf7f3150559ee"
+        },
+        {
+          "path": "data_resplit/santander-customer-satisfaction/train.csv",
+          "rows": 60816,
+          "columns": 371,
+          "id": "ID",
+          "last_column": "TARGET",
+          "bytes": 60418561,
+          "sha256": "f2739dedb4b40d7b8acf172f67e00ba3c7e5e84084f12e7f7a991560ccffd539"
+        },
+        {
+          "path": "data_resplit/santander-customer-transaction-prediction/sample_submission.csv",
+          "rows": 200000,
+          "columns": 2,
+          "id": "ID_code",
+          "last_column": "target",
+          "bytes": 2688905,
+          "sha256": "56b93dff9ea668d72b81ae3939176f89a9ed0e7964cfca59063f5f02abfee4f3"
+        },
+        {
+          "path": "data_resplit/santander-customer-transaction-prediction/test.csv",
+          "rows": 40000,
+          "columns": 201,
+          "id": "ID_code",
+          "last_column": "var_199",
+          "bytes": 60351570,
+          "sha256": "3b9fc7e02a2b6f0cecc7971518fbd309d768ea51e82d636aea3f2f204f67cf02"
+        },
+        {
+          "path": "data_resplit/santander-customer-transaction-prediction/train.csv",
+          "rows": 160000,
+          "columns": 202,
+          "id": "ID_code",
+          "last_column": "var_199",
+          "bytes": 241702945,
+          "sha256": "6760d5416bb3e0e3588984ae5d27d94d5e499ac38ba09e4bb10d310d46983bc2"
+        }
+      ],
+      "failures": []
+    },
+    "comparison_to_raw_kaggle": "published competition mapping checked; exact raw Kaggle file comparison pending"
+  },
+  "openml": [
+    {
+      "dataset_id": 1486,
+      "name": "nomao",
+      "task_id": 9977,
+      "target": "Class",
+      "rows": 34465,
+      "input_features": 118,
+      "normalized_missing_fields": 0,
+      "full_dataset_rows_json_bytes": 28469621,
+      "prepare_input_memory_estimate_bytes": 393728160,
+      "source_arff": {
+        "file": "1486.arff",
+        "source": "https://openml.org/data/v1/download/1592278/nomao.arff",
+        "bytes": 20200787,
+        "sha256": "94b4e6229e434d04fb61f081e547c95ec0bfa99e9ea9e880acd5276d13b972e6"
+      },
+      "official_split_response": {
+        "status": "invalid_arff",
+        "message": "Unable to process request. Please contact the developers",
+        "file": "9977-splits.arff",
+        "source": "https://openml.org/api_splits/get/9977/Task_9977_splits.arff",
+        "bytes": 56,
+        "sha256": "3b54682987e016bae7dc6db1f81353d8e62f32dcb21a41fa52e2aa1c5f05ba6d"
+      },
+      "public_prediction_artifact_fallback": "HTTP 403"
+    },
+    {
+      "dataset_id": 23512,
+      "name": "higgs",
+      "task_id": 52950,
+      "target": "class",
+      "rows": 98050,
+      "input_features": 28,
+      "normalized_missing_fields": 9,
+      "full_dataset_rows_json_bytes": 51327179,
+      "prepare_input_memory_estimate_bytes": 272971200,
+      "source_arff": {
+        "file": "23512.arff",
+        "source": "https://openml.org/data/v1/download/2063675/higgs.arff",
+        "bytes": 45445012,
+        "sha256": "66f2054c7182d72471a5f6e10fd5e3acc0582a5043516905905ff55d2d705151"
+      },
+      "official_split_response": {
+        "status": "invalid_arff",
+        "message": "Unable to process request. Please contact the developers",
+        "file": "52950-splits.arff",
+        "source": "https://openml.org/api_splits/get/52950/Task_52950_splits.arff",
+        "bytes": 56,
+        "sha256": "3b54682987e016bae7dc6db1f81353d8e62f32dcb21a41fa52e2aa1c5f05ba6d"
+      },
+      "public_prediction_artifact_fallback": "HTTP 403"
+    }
+  ]
+}

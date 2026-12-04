@@ -3,6 +3,13 @@
 from app.models.base import ModelError, TaskType
 
 
+def target_missing_count(dataset, column):
+    missing = column["missing_count"]
+    if dataset.get("submission_id_column"):
+        return missing - dataset["test_missing_counts"][column["name"]]
+    return missing
+
+
 def classification_readiness(dataset):
     name = dataset["target_column"]
     candidates = [column for column in dataset["columns"] if column["name"] != name
@@ -14,7 +21,7 @@ def classification_readiness(dataset):
     if name is None:
         return {"code": "TARGET_CONFIRMATION_REQUIRED", "message": "请先选择并保存分类目标列。", "details": details}
     column = next(item for item in dataset["columns"] if item["name"] == name)
-    count, missing = column["unique_count"], column["missing_count"]
+    count, missing = column["unique_count"], target_missing_count(dataset, column)
     details.update(dtype=column["dtype"], unique_count=count, missing_count=missing,
                    unique_count_is_lower_bound=column["unique_count_is_lower_bound"])
     if missing:
@@ -50,12 +57,16 @@ def regression_readiness(dataset):
     if name is None:
         return {"code": "TARGET_CONFIRMATION_REQUIRED", "message": "请先选择并保存要预测的数值列。"}
     column = next(item for item in dataset["columns"] if item["name"] == name)
-    if column["dtype"] != "numeric" or column["missing_count"]:
+    if column["dtype"] != "numeric" or target_missing_count(dataset, column):
         return {"code": "NUMERIC_TARGET_REQUIRED", "message": f"回归目标列「{name}」必须是完整的有限数值。"}
     return None
 
 
 def require_task_target(dataset, task_type):
+    target = dataset["target_column"]
+    if target and dataset.get("submission_id_column"):
+        if dataset["test_missing_counts"][target] != dataset["partition_counts"]["test"]:
+            raise ModelError("HOLDOUT_LABELS_PRESENT", "提交任务的测试标签须单独保存，输入数据中的测试目标列必须为空。")
     if task_type == TaskType.CLASSIFICATION:
         require_classification_target(dataset)
     if task_type == TaskType.REGRESSION and (error := regression_readiness(dataset)):

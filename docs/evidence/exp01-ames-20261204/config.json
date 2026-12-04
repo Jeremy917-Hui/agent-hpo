@@ -1,0 +1,36 @@
+{
+  "identity": {
+    "cases_sha256": "8a6d109ce49e6a2e2eb347963903965bd4c022bd33d3f89bd00c7ed604f17af2",
+    "source_sha256": "6cfe6cb525ba437de428653a1040e2aed7d696640bf75203786a6d7a0e67cfcc",
+    "groups": {
+      "A": "direct Python, common service validation, generic errors to model",
+      "B": "MCP stdio SDK, common service validation, generic errors to model",
+      "C": "B plus client discovery and JSON Schema preflight",
+      "D": "C plus structured errors to model"
+    },
+    "runner_sha256": "a406c6f3877c0d1fa3e2b6a0de9a0e4bc9b8f2a7991f6773de2edc02d220b68e",
+    "system_prompt_sha256": "3d05fe6b49e243ece431a07480a6f3c2c2a98113ce7946991e6c8fa51b12da30",
+    "tool_schemas_sha256": "bc6628bfe44862ecd56be088369d150290bfb8f1a9a04161a29e03c57853d707",
+    "model": "deepseek-v4.1-flash-1017",
+    "max_rounds": 10,
+    "max_tool_calls": 24,
+    "max_tokens": 2048,
+    "repeats": 1,
+    "pilot": false,
+    "case_ids": [
+      "P01",
+      "C01",
+      "D01",
+      "R01"
+    ]
+  },
+  "dataset": {
+    "id": "dataset_0bee5855fda74852a735200866b0aaf4",
+    "source_sha256": "6cfe6cb525ba437de428653a1040e2aed7d696640bf75203786a6d7a0e67cfcc",
+    "sha256": "a94bf3c93c303c7b007d224c4410593a770f88f905c2dec902e14978cf9e792b",
+    "rows": 2930,
+    "columns": 80,
+    "target": "SalePrice",
+    "task_type": "regression"
+  }
+}
