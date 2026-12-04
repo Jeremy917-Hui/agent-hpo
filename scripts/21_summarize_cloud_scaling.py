@@ -15,6 +15,7 @@ def summarize(root):
     config = read(root / "config.json")
     counts = config["counts"]
     expected = config["repeats"]
+    frozen_plan = {key: value for key, value in config["plan"].items() if key != "cloud_workers"}
     records = []
     for block in range(1, expected + 1):
         for workers in counts:
@@ -23,7 +24,7 @@ def summarize(root):
             if row["workers"] != workers or row["budget"] != config["plan"]["total_trials"]:
                 raise ValueError(f"Inconsistent recorded treatment: {path}")
             plan = read(path.with_name("plan.json"))
-            if plan != {**config["plan"], "cloud_workers": workers}:
+            if plan.pop("cloud_workers", 1) != workers or plan != frozen_plan:
                 raise ValueError(f"Plan changed across blocks: {path}")
             ledger = read(path.with_name("trials.json"))
             states = Counter(trial["state"] for trial in ledger)

@@ -187,16 +187,16 @@ td.best{font-weight:750;color:#006b59;background:#e7f4ef}
     <header><p class="topic">第二种固定负载</p><h2 id="supplement-title">在更宽的 Santander 表上核对并发</h2></header>
     <p class="lead">同一台 8 vCPU 实例。每次固定 8 个 XGBoost Trial、单线程、关闭早停，轮换 1/2/4/8 Worker。</p>
     <!-- SCALING:BEGIN -->
-    <div class="table-wrap"><table aria-label="Santander 满意度前两块中位数">
+    <div class="table-wrap"><table aria-label="Santander 满意度十轮中位数">
       <thead><tr><th>Worker</th><th class="num">实际拟合窗口（秒）</th><th class="num">全流程（秒）</th><th class="num">Trial/秒</th><th class="num">峰值并发</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td class="num">118.41</td><td class="num">305.13</td><td class="num">0.0263</td><td class="num">1</td></tr>
-        <tr><td>2</td><td class="num">60.95</td><td class="num">253.56</td><td class="num">0.0316</td><td class="num">2</td></tr>
-        <tr><td>4</td><td class="num">31.27</td><td class="num">229.21</td><td class="num">0.0349</td><td class="num">4</td></tr>
-        <tr><td>8</td><td class="num best">15.97</td><td class="num best">212.07</td><td class="num">0.0377</td><td class="num">8</td></tr>
+        <tr><td>1</td><td class="num">114.93</td><td class="num">293.87</td><td class="num">0.0272</td><td class="num">1</td></tr>
+        <tr><td>2</td><td class="num">57.99</td><td class="num">238.41</td><td class="num">0.0336</td><td class="num">2</td></tr>
+        <tr><td>4</td><td class="num">30.03</td><td class="num">213.79</td><td class="num">0.0374</td><td class="num">4</td></tr>
+        <tr><td>8</td><td class="num best">15.92</td><td class="num best">205.41</td><td class="num">0.0389</td><td class="num">8</td></tr>
       </tbody>
     </table></div>
-    <p class="takeaway">前两个完整块的 64 个试验全部成功、双账本一致。八 Worker 实际拟合窗口加速 7.41×，全流程加速 1.44×。</p>
+    <p class="takeaway">每档十次，320 个 Trial 全部成功并完成双账本对账。8 Worker 实际拟合窗口加速 7.22×，8 Worker 全流程加速 1.43×。</p>
     <!-- SCALING:END -->
     <p class="source"><a href="../evidence/cloud-scaling-satisfaction-20261205-r2/">逐轮配置、远端时间与双账本核对结果</a></p>
   </section>

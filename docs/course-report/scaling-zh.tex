@@ -1,18 +1,18 @@
-在相同的 8 vCPU 实例上，使用有 369 个输入特征的 Santander Satisfaction 补测更宽的数据表。一 Worker 试跑以固定 XGBoost 配置完成 8 个 Trial，实际远端拟合窗口 116.74 秒，数据准备阶段进程峰值 RSS 约 2.14 GiB。表~\ref{tab:santander-calibration} 汇总十块复测中最先完成的两个完整轮换块。每轮固定 8 个单线程 Trial，全部 64 个 Trial 成功且双账本一致。
+在同一台 8 vCPU 实例上，使用有 369 个输入特征的 Santander Satisfaction 测量第二种固定负载。一 Worker 试跑以固定 XGBoost 配置完成 8 个 Trial，远端拟合窗口 116.74 秒，数据准备阶段进程峰值 RSS 为 2.14 GiB。表~\ref{tab:santander-calibration} 汇总十个完整轮换块，每档每次 8 个单线程 Trial。共 320 个 Trial 成功且两个账本一致。
 
 \begin{table}[!t]
-\caption{Santander 满意度固定负载，前两块中位数}
+\caption{Santander 满意度固定负载，十块中位数与峰值并发}
 \label{tab:santander-calibration}\centering
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
 Worker & 拟合窗口（秒） & 全流程（秒） & Trial/秒 & 并发\\
 \midrule
-1 & 118.41 & 305.13 & .0263 & 1\\
-2 & 60.95 & 253.56 & .0316 & 2\\
-4 & 31.27 & 229.21 & .0349 & 4\\
-8 & 15.97 & 212.07 & .0377 & 8\\
+1 & 114.93 & 293.87 & 0.0272 & 1\\
+2 & 57.99 & 238.41 & 0.0336 & 2\\
+4 & 30.03 & 213.79 & 0.0374 & 4\\
+8 & 15.92 & 205.41 & 0.0389 & 8\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-在这两块中，八 Worker 相对于一个 Worker 的实际拟合窗口加速为 7.41 倍，全流程加速为 1.44 倍。与 Bank 工作负载相比，这两块的最短全流程中位时间出现在八 Worker 条件。上述结果用于描述该输入下的前两次重复。四 Worker 有一轮在暂停派发期间结束，恢复后用原 Run 的应用侧创建和终态时间计算全流程，避免把调度器暂停时间计入。
+8 Worker 相比一个 Worker 的远端拟合窗口加速 7.22 倍。全流程中位时间最短的是 8 Worker，加速 1.43 倍。Bank 的全流程最短时间出现在四 Worker 条件，所测两种负载适合的 Worker 数不同。Santander 有一轮在派发暂停期间结束，使用原 Run 的创建与终态时间计算耗时，剔除观察进程暂停时间。

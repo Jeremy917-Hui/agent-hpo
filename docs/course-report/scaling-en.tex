@@ -1,18 +1,18 @@
-We also verified a wider fixed workload on Santander Customer Satisfaction, with 369 model inputs and a single CPU instance (\texttt{2155530}). The one-worker pilot completed eight fixed XGBoost trials with a remote fitting window of 116.74 s. Maximum process RSS during data preparation was 2.14 GiB. Table~\ref{tab:santander-calibration} summarizes the first two complete rotated blocks, using eight single-threaded trials per condition. The window uses remote fit timestamps. All 64 trials matched between the application and Optuna. The stated sample comprises complete early blocks from the ten-block replication.
+We also evaluated a wider fixed workload on Santander Customer Satisfaction, with 369 model inputs and a single CPU instance (\texttt{2155530}). The one-worker pilot completed eight fixed XGBoost trials with a remote fitting window of 116.74 s and a data-preparation peak RSS of 2.14 GiB. Table~\ref{tab:santander-calibration} reports medians from ten rotated blocks, eight single-threaded trials per Run. The window uses actual remote fit timestamps. The application and Optuna ledger matched for all 320 trials, and all 320 completed.
 
 \begin{table}[!t]
-\caption{Santander fixed workload, two completed blocks}
+\caption{Santander fixed workload, ten-block medians and peak concurrency}
 \label{tab:santander-calibration}\centering
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
 Workers & Remote fit (s) & Wall (s) & Trial/s & Peak fits\\
 \midrule
-1 & 118.41 & 305.13 & .0263 & 1\\
-2 & 60.95 & 253.56 & .0316 & 2\\
-4 & 31.27 & 229.21 & .0349 & 4\\
-8 & 15.97 & 212.07 & .0377 & 8\\
+1 & 114.93 & 293.87 & 0.0272 & 1\\
+2 & 57.99 & 238.41 & 0.0336 & 2\\
+4 & 30.03 & 213.79 & 0.0374 & 4\\
+8 & 15.92 & 205.41 & 0.0389 & 8\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The eight-worker window was 7.41 times shorter than the one-worker window, while the wall-time speedup was 1.44. Unlike in the Bank workload, the observed median wall time in these blocks was lowest at eight workers. The results describe this input and the stated number of repetitions. One four-worker result was recovered from the application creation-to-terminal timestamps after a requested pause in dispatch. Those timestamps exclude the paused observer's waiting time.
+The median fitting window improved by 7.22$\times$ with 8 workers over one. The best median wall time occurred with 8 workers, for a speedup of 1.43$\times$. The Bank workload instead had its lowest median wall time with four workers. One Santander Run ended during a pause in dispatch. Its wall time comes from the recorded creation and terminal timestamps of the original Run, excluding the observer's paused interval.
