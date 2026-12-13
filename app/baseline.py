@@ -22,6 +22,14 @@ from app.models.registry import get_adapter, get_model_spec, validate_config
 from app.telemetry import EventLog, ResourceMonitor, utc_now
 
 
+def read_dataset_file(path, encoding, delimiter, target, task_type):
+    with path.open(encoding=encoding, newline="") as source:
+        reader = csv.reader(source, delimiter=delimiter, strict=True)
+        columns = tuple(read_header(reader))
+        rows = tuple(tuple(row) for row in reader if row)
+    return DatasetInput(columns, rows, target, task_type)
+
+
 def load_dataset(store: DatasetStore, dataset_id: str, target_column: str | None, task_type=TaskType.CLASSIFICATION):
     metadata = store.detail(dataset_id)
     target = target_column
@@ -36,11 +44,7 @@ def load_dataset(store: DatasetStore, dataset_id: str, target_column: str | None
             digest.update(chunk)
     if digest.hexdigest() != metadata["sha256"]:
         raise ModelError("DATASET_INTEGRITY_ERROR", "原始 CSV 已变化，与登记的 SHA256 不一致。")
-    with path.open(encoding=metadata["encoding"], newline="") as source:
-        reader = csv.reader(source, delimiter=metadata.get("delimiter", ","), strict=True)
-        columns = tuple(read_header(reader))
-        rows = tuple(tuple(row) for row in reader if row)
-    return DatasetInput(columns, rows, target, task_type), metadata
+    return read_dataset_file(path, metadata["encoding"], metadata.get("delimiter", ","), target, task_type), metadata
 
 
 def write_json(path, value):
@@ -84,6 +88,7 @@ def run_baseline(settings: Settings, dataset_id: str, target_column: str | None 
             prepared = adapter.prepare_data(data, execution)
             if prepared.validation is None or prepared.test is None:
                 raise ModelError("INVALID_BASELINE_SPLIT", "离线基线需要训练、验证、测试三个分区。")
+            multiclass = task == TaskType.CLASSIFICATION and len(set(prepared.train.targets)) > 2
             splits = {name: list(getattr(prepared, name).row_indices) for name in ("train", "validation", "test")}
             write_json(folder / "split_indices.json", splits)
             events.emit("split_created", {name: len(indices) for name, indices in splits.items()})
@@ -110,6 +115,8 @@ def run_baseline(settings: Settings, dataset_id: str, target_column: str | None 
                 training = adapter.train(model, prepared.train, execution,
                     lambda event, details: events.emit(event, {"model_name": name, **details}))
                 fit_seconds = time.perf_counter() - fit_start
+                metrics = tuple(metric for metric in spec.supported_metrics
+                                if not (multiclass and metric == "normalized_gini"))
                 evaluations, evaluate_seconds = {}, {}
                 with (model_dir / "predictions.csv").open("x", encoding="utf-8", newline="") as output:
                     writer = csv.writer(output)
@@ -118,7 +125,7 @@ def run_baseline(settings: Settings, dataset_id: str, target_column: str | None 
                         partition = getattr(prepared, partition_name)
                         events.emit("evaluation_started", {"model_name": name, "partition": partition_name})
                         evaluation_start = time.perf_counter()
-                        result = adapter.evaluate(model, partition, spec.supported_metrics)
+                        result = adapter.evaluate(model, partition, metrics)
                         evaluate_seconds[partition_name] = time.perf_counter() - evaluation_start
                         evaluations[partition_name] = asdict(result)
                         evaluations[partition_name].pop("predictions")

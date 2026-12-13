@@ -42,7 +42,8 @@ def select_target(dataset_id: str, selection: TargetSelection, request: Request)
 
 @router.post("", status_code=201, openapi_extra={"requestBody": {"required": True, "content": {"text/csv": {"schema": {"type": "string", "format": "binary"}}}}})
 async def upload_dataset(request: Request, filename: str,
-                         delimiter: Literal["auto", "comma", "semicolon", "tab", "pipe"] = "auto"):
+                         delimiter: Literal["auto", "comma", "semicolon", "tab", "pipe"] = "auto",
+                         split_column: str | None = None, submission_id_column: str | None = None):
     """Send CSV bytes with ?filename=name.csv, Content-Type: text/csv (not multipart)."""
     validate_filename(filename)
     settings = request.app.state.settings
@@ -74,7 +75,9 @@ async def upload_dataset(request: Request, filename: str,
                     raise DatasetError(f"文件超过 {settings.max_upload_mb} MiB 限制。", 413)
                 digest.update(chunk)
                 await run_in_threadpool(output.write, chunk)
-        result = await run_in_threadpool(store.accept, staged, filename, size, digest.hexdigest(), CSV_DELIMITERS.get(delimiter))
+        result = await run_in_threadpool(store.accept, staged, filename, size, digest.hexdigest(),
+                                         CSV_DELIMITERS.get(delimiter), split_column=split_column,
+                                         submission_id_column=submission_id_column)
     except Exception:
         # Retain staged bytes or an unindexed ingestion folder for manual recovery.
         request.app.state.logger.warning("dataset_upload_rejected staging_id=%s", staged.stem)

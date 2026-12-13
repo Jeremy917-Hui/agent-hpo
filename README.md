@@ -1,14 +1,14 @@
-# ReAct 与 MCP 工具运行时 · 以机器学习调参为例
+# Agent-HPO
 
-公开仓库：[Jeremy917-Hui/agent-hpo](https://github.com/Jeremy917-Hui/agent-hpo)。
+Agent-HPO 是一个本地运行的机器学习调参助手。用户上传 CSV、描述建模目标，Agent 通过 MCP 查询数据集和模型，提交候选方案。用户确认后，系统按预算安排试验，Optuna 选择超参数，后台 Worker 训练模型并记录验证结果。Dashboard 展示进度、参数、失败原因和最终预测。
 
-Windows Local Mode。采用 Python、FastAPI、原生 Dashboard、可配置的阿里云商用模型、自定义 ReAct、MCP、Optuna 与独立 Worker。架构和正式实验设计见 [完整项目开发说明书 V2.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V2.0.md)。
+[环境与启动](#环境与启动) · [离线验收](#离线验收) · [模型注册表](#m2-模型注册表与离线基线) · [MCP 调用](docs/agent-mcp.md) · [PostgreSQL 与并行执行](docs/postgresql.md) · [实验脚本](#实验脚本)
 
-**课程选题 W14-A** 研究 Agent 跨进程调用工具时，如何发现接口、校验参数、验证身份和权限，并在响应超时后安全重试。机器学习调参提供一个会创建后台任务的真实场景。
-
-**当前进度（2026-12-04）** Dashboard 自动识别 CSV 分隔符。已实现商用模型规划、MCP 调用、审批、多 Worker 调参和报告。Dashboard 支持从验证结果继续规划最多 10 轮，锁定最终配置后进行独立测试。实验记录与复现命令见 [课程对照实验](docs/course-experiments.md)。可下载 [HTML 项目演示](docs/project-tour.html) 后用浏览器打开。
-
-**当前执行基础** 本机使用 PostgreSQL 的 App 数据库和独立 Optuna 数据库。单个 Run 使用一个 Study 与全局 Trial 预算，多个本地 Trial Worker 并发领取。CSV、模型文件和报告仍保存在本机。启动、迁移和验收见 [PostgreSQL 与多 Worker](docs/postgresql.md)。
+| 场景 | 使用方式 |
+| --- | --- |
+| 本地体验 | 用内置 Iris 和固定模型回复完成审批、训练和结果核对，无需模型密钥或云实例。 |
+| 自有数据 | 支持分类、回归、聚类和降维。CSV 上传上限默认 1 GiB，也可以指定数据划分列和预测文件 ID 列。 |
+| 并行执行 | 默认以 SQLite 和单个 Worker 启动。配置两套 PostgreSQL 连接后，可设置 1–8 个 Worker，也可接入已授权的云端执行环境。 |
 
 ## 用户入口
 
@@ -50,41 +50,36 @@ mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///E:/agen
 
 ## 环境与启动
 
-Python 3.11.4，虚拟环境位于 `E:\agent-hpo\.venv`。现有 Python 无需重装。Node.js、Docker、PostgreSQL 不是 M0/M1 的运行条件。
+以下命令在 Windows PowerShell、Python 3.11 下使用。进入仓库根目录后，首次运行先创建独立环境并安装依赖。已有环境可跳过创建步骤。
 
-```powershell
-cd E:\agent-hpo
+~~~powershell
+if (-not (Test-Path -LiteralPath '.\.venv\Scripts\python.exe')) {
+    py -3.11 -m venv .venv
+}
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
+~~~
 
-打开 <http://127.0.0.1:8000>，健康检查 <http://127.0.0.1:8000/health>，接口文档 <http://127.0.0.1:8000/docs>。Ctrl+C 停止服务。也可运行 `powershell -ExecutionPolicy Bypass -File .\scripts\01_start.ps1`。这是仅监听回环地址的单用户本地应用，不作为公网服务部署。
+浏览器打开 [Dashboard](http://127.0.0.1:8000/)，可用 [示例 CSV](examples/01_分类演示.csv) 检查上传和目标列选择。服务仅监听本机，按 Ctrl+C 停止。下次也可以使用 [启动脚本](scripts/01_start.ps1)。
 
-依赖安装与测试（无需激活环境）：
+核心流程支持 scikit-learn。要启用 XGBoost、LightGBM，请另装 [CPU 模型依赖](requirements-boosting.txt)。多 Worker 需要 [PostgreSQL 驱动](requirements-postgres.txt) 和两套独立数据库连接。模型密钥、令牌和数据库配置只保存在本机，参见 [.env.example](.env.example)。
 
-```powershell
-cd E:\agent-hpo
-$env:TEMP='E:\agent-hpo\tmp'
-$env:TMP=$env:TEMP
-$env:PIP_CACHE_DIR='E:\agent-hpo\.cache\pip'
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest -q
-```
+## 离线验收
 
-重建环境用 `python -m venv E:\agent-hpo\.venv`，仅在该目录尚不存在时执行。`requirements.txt` 固定直接依赖，`requirements.lock.txt` 保留原 M0–M3 版本并追加 M4 依赖；精确复现可安装 lock 文件。不要覆盖已有环境。测试产物默认保存在 `tmp/tests/`，可用 `AGENT_HPO_TEST_ROOT` 指定外部目录，不会自动删除。
+在仓库根目录另开 PowerShell。下面两次验收都使用新的临时目录、Iris 数据和固定的模型回复，实际启动 HTTP 后端、MCP 子进程和训练 Worker。首次请求分别在转发前和审批提交后超时。
 
-安装可选的 CPU 模型依赖后，注册表新增 XGBoost 和 LightGBM 的分类与回归估计器。已有的 scikit-learn 模型可继续独立运行。安装后重启 Dashboard 后端与 Worker。云端使用 `scripts/11_prepare_matpool_worker.py` 同步并检查训练依赖版本。
+~~~powershell
+.\.venv\Scripts\python.exe -B scripts\07_milestone_acceptance.py --fault-stage before-forward --replays 4
+.\.venv\Scripts\python.exe -B scripts\07_milestone_acceptance.py --fault-stage after-commit --replays 4
+~~~
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-boosting.txt
-```
+每轮应返回同一个运行编号，创建 1 个 Run、完成 8 个 Trial。脚本还会对照应用与 Optuna 的记录，并输出本轮验收文件的位置。详见[验收脚本](scripts/07_milestone_acceptance.py)。
 
-当前电脑的旧版 pip 通过既有代理访问 PyPI 时出现 TLS 中断，直连又出现下载超时。首次安装已通过官方 HTTPS 下载并核对 PyPI SHA256 后缓存 wheel，由 pip 离线校验依赖关系；没有关闭证书校验或修改全局代理。如在线安装受阻，当前机器可直接复用缓存：
+运行测试可用以下命令。需要 PostgreSQL 的集成测试必须配置独立测试库，未配置时会跳过。
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install --no-index --find-links .cache\wheels -r requirements.lock.txt
-```
-
-环境实测：Windows 11 家庭版 64 位（10.0.26200），Ryzen 7 5825U / 8 核 16 线程，RAM 15.31 GiB，检查时可用约 3.50 GiB。E 盘初始剩余 77.98 GiB。Git 2.56.0.windows.4、Node.js 24.22.1 可调用（来自 Codex 附带运行时）；npm 不在 PATH。Docker CLI 不在 PATH，存在已停止的 Docker 服务且原服务路径文件未找到，因此不视为可用。PostgreSQL CLI、服务、常见路径及注册表中未发现可用安装。本阶段无需修复或安装它们。SQLite 3.42.0 来自 Python 标准库。
+~~~powershell
+.\.venv\Scripts\python.exe -B -m pytest -q
+~~~
 
 ## 模块与路径
 
@@ -107,7 +102,9 @@ $env:PIP_CACHE_DIR='E:\agent-hpo\.cache\pip'
 3. 选择 `target` 并保存；刷新或重启后选择仍保留。聚类、降维可以清空目标列。
 4. 展开“数值摘要与文件信息”查看均值、样本标准差、范围、SHA256 和目标列分布。
 
-上传大小默认最多 20 MiB。可选的行数和列数限制通过 `MAX_DATASET_ROWS` 和 `MAX_DATASET_COLUMNS` 配置。支持 UTF-8、GB18030、带 BOM 的 UTF-16/32。Dashboard 自动识别逗号、分号、制表符和竖线，API 保留显式指定分隔符的参数。原始字节和解析格式随数据集保存，预览、目标列统计和训练共用该格式，跳过空白行并保留引号中的换行。CSV 需要非空、唯一且最长 256 字符的列名，字段数和表头不一致时报告出错的行。空白、NA、N/A、NaN、null、none（忽略大小写及两端空白）作为缺失值。唯一值计数超过 1024 时仅报告下界，预览单元格截取前 500 字符。重复行按原始解析单元格值的 SHA256 比较。
+上传上限默认为 1 GiB，可通过 `MAX_UPLOAD_MB` 按 MiB 配置。可选的行数和列数限制通过 `MAX_DATASET_ROWS` 和 `MAX_DATASET_COLUMNS` 配置。支持 UTF-8、GB18030、带 BOM 的 UTF-16/32。Dashboard 自动识别逗号、分号、制表符和竖线，API 保留显式指定分隔符的参数。原始字节和解析格式随数据集保存，预览、目标列统计和训练共用该格式，跳过空白行并保留引号中的换行。CSV 需要非空、唯一且最长 256 字符的列名，字段数和表头不一致时报告出错的行。空白、NA、N/A、NaN、null、none（忽略大小写及两端空白）作为缺失值。唯一值计数超过 1024 时仅报告下界，预览单元格截取前 500 字符。重复行按原始解析单元格值的 SHA256 比较。
+
+有官方数据划分的任务可在上传时通过 `split_column` 登记 CSV 的划分列，列值使用 `train`、`validation` 或 `test`。需要独立预测文件时，再用 `submission_id_column` 登记 ID 列，并将测试分区的目标值留空。审批快照记录数据 SHA-256 和两列的用途，模型输入排除这两列。运行结果在 `evaluations.optimized.submission_path` 中记录相对于 Run 目录的提交文件路径。预测文件使用原测试行序，仅含 ID 和预测值。ROC-AUC、Normalized Gini 与 AP 提交二分类正类概率。RMSLE 在验证和导出时将预测下限统一设为零。云端 Worker 使用多帧接收 CSV 解析后的数据行，各帧仍受 96 MiB 上限和计划内存预算约束，使用前需同步对应代码版本。
 
 每份数据保存到 `data/datasets/<dataset_id>/original.csv` 和 `metadata.json`。JSON 是上传时快照；可修改的目标列以 `data/db/app.db` 为准，API 查询合并二者。目标列唯一值不超过 50 时扫描并返回前 20 个类别计数，较多时仅返回已有数值摘要。数据集列表显示最近 100 条。
 
@@ -353,10 +350,16 @@ Worker 只接收经验证的 Run 配置，解析 Registry，再调用适配器�
 
 版本核验来源：[FastAPI PyPI](https://pypi.org/project/fastapi/)、[MCP 官方 SDK](https://github.com/modelcontextprotocol/python-sdk)、[Optuna PyPI](https://pypi.org/project/optuna/)、[Scikit-learn 安装文档](https://scikit-learn.org/stable/install.html)。本地 M4 使用 Python 3.11、sklearn 1.9.1、Optuna 5.1.0、MCP 2.3.0；按 v2 SDK API 实现，不使用 v1 FastMCP 接口。
 
-## 课程报告预定证据
+## 实验脚本
 
-1. **工具调用与权限。** 用 Iris 调用轨迹和状态或调用序列图展示 ReAct 的观察、选择动作和读取结果。分别说明客户端怎样定位配置的 MCP Server，以及连上后怎样用 `tools/list` 发现工具。记录 schema 错误、缺少凭据、权限不足和未审批请求的处理结果。
-2. **故障与重试。** 在审批后的提交链路注入“Run 已写入、响应延迟到客户端超时”。同键同方案重试应取回原 Run ID，数据库和 Worker 事件应能核对创建数量及执行轨迹。同键改方案应返回冲突。报告注明故障发生在哪个接口，MCP 工具调用和提交链路各自的表现按实际测量记录。
-3. **性能。** 对同一只读工具比较直接调用与 MCP 调用，统计延迟和成功率，单独记录 Qwen 推理耗时。多 Worker 阶段用固定 Trial 配置和中等规模的公开分类数据测吞吐与加速比，计划规模为 1/2/4/8，实际范围和报告结论由预实验及资源决定。
+| 脚本 | 内容与运行条件 |
+| --- | --- |
+| [07](scripts/07_milestone_acceptance.py) | 本机离线验收，支持指定超时发生位置和并发重试数。 |
+| [12](scripts/12_tool_suite.py) · [13](scripts/13_tool_suite_figures.py) · [14](scripts/14_mcp_transport_bench.py) | 工具规划对照、统计图和 MCP 调用计时。规划对照需自行准备数据、模型配置和题目清单，可用 `--cases` 指定题目。 |
+| [15](scripts/15_cloud_tuning_recovery.py) · [18](scripts/18_cloud_worker_scaling.py) · [21](scripts/21_summarize_cloud_scaling.py) | 云端故障恢复、固定预算并发实验和结果汇总。实跑需要已授权的实例与独立数据库。 |
+| [16](scripts/16_prepare_benchmark_data.py) · [17](scripts/17_run_benchmark.py) · [19](scripts/19_summarize_benchmark.py) · [20](scripts/20_replay_benchmark_scores.py) | 基准数据处理、运行、汇总和评分回放。需准备上游数据、任务清单及对应评分代码。 |
+| [22](scripts/22_presentation_figures.py) | 用自己保存的实验记录生成图表。用 `--evidence` 指定记录目录，默认在 `tmp/` 下生成新目录。需要 Matplotlib、宋体和 Times New Roman。 |
 
-Iris 单 Worker 和审批重试的结果见[本机功能验收](docs/acceptance.md)。MCP 调用、权限、PostgreSQL 故障与 Worker 并行的测量记录、图表和复现命令见[课程对照实验](docs/course-experiments.md)。Skill ON/OFF 是扩展实验。完整设计见[说明书 V2.0](Machine%20Learning%20HPO%20Agent%20完整项目开发说明书%20V2.0.md)。
+批量实验脚本保留了原实验的配置和工作目录约定。课程讲稿、提交包、完整运行记录、私有数据和云实例配置不随此次代码更新分发。使用自有数据前，请核对脚本中的清单路径、实例编号、模型设置和输出目录。
+
+相关实现见[数据集处理](app/datasets.py)、[审批与提交](app/orchestrator.py)、[并发调度](app/parallel.py)和[预测导出测试](tests/test_12_benchmark_inputs.py)。

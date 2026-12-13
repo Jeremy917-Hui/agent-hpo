@@ -1,22 +1,26 @@
 """Iris acceptance through a real HTTP Backend, MCP subprocess and Worker."""
 
+import argparse
 import json
 import os
 import socket
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Event, Thread
+from threading import Barrier, Event, Thread
 from uuid import uuid4
 
 import httpx
+import optuna
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.agent.demo import DEMO_MESSAGE
 from app.config import SOURCE_ROOT, Settings
+from app.hpo import storage_url
 from app.runs import RunStore
 
 
@@ -40,7 +44,7 @@ def wait_for(read, condition, seconds):
     raise RuntimeError("Acceptance timed out")
 
 
-def main():
+def main(fault_stage="after-commit", replay_count=1):
     root = SOURCE_ROOT / "tmp" / ("acceptance_" + uuid4().hex)
     settings = Settings(root, root / "data", root / "logs")
     settings.prepare()
@@ -81,18 +85,19 @@ def main():
             url = "/api/experiments/plans/" + draft["plan_id"] + "/approve"
             key = {**headers, "Idempotency-Key": uuid4().hex}
             payload = {"version": draft["version"], "plan_hash": draft["plan_hash"]}
-            committed = Event()
+            injected = Event()
             release = Event()
             observed = {}
 
             class DelayReply(BaseHTTPRequestHandler):
-                """Forward one approved submission, then withhold its HTTP response."""
+                """Withhold the response on either side of the backend write."""
                 def do_POST(self):
-                    first = client.post(url, headers=key, json=payload).raise_for_status().json()
-                    observed.update(first)
-                    committed.set()
+                    if fault_stage == "after-commit":
+                        first = client.post(url, headers=key, json=payload).raise_for_status().json()
+                        observed.update(first)
+                    injected.set()
                     release.wait(10)
-                    # The test client aborts its read while the confirmed Run stays committed.
+                    # The test client aborts its read in both fault conditions.
                     self.close_connection = True
 
                 def log_message(self, format, *args):
@@ -110,10 +115,24 @@ def main():
                         pass
                     else:
                         raise AssertionError("Expected HTTP read timeout")
-                    assert committed.wait(10)
-                    retried = client.post(url, headers=key, json=payload).raise_for_status().json()
-                    run_id = retried["run_id"]
-                    assert observed["run_id"] == run_id
+                    assert injected.wait(10)
+                    runs_before_replay = client.get("/api/runs").raise_for_status().json()["runs"]
+                    assert len(runs_before_replay) == int(fault_stage == "after-commit")
+                    ready = Barrier(replay_count, timeout=10)
+
+                    def replay():
+                        ready.wait()
+                        response = client.post(url, headers=key, json=payload).raise_for_status()
+                        return {"status": response.status_code, "run_id": response.json()["run_id"]}
+
+                    with ThreadPoolExecutor(max_workers=replay_count) as executor:
+                        replays = [executor.submit(replay) for _ in range(replay_count)]
+                        replies = [future.result() for future in replays]
+                    run_ids = {reply["run_id"] for reply in replies}
+                    assert len(run_ids) == 1
+                    run_id = run_ids.pop()
+                    if fault_stage == "after-commit":
+                        assert observed["run_id"] == run_id
                     assert len(client.get("/api/runs").json()["runs"]) == 1
                 finally:
                     release.set()
@@ -135,13 +154,25 @@ def main():
             assert run["status"] == "COMPLETED", run
             trials = client.get(f"/api/runs/{run_id}/trials").raise_for_status().json()["trials"]
             assert len(trials) == run["finished_trials"] == 8
+            study = optuna.load_study(study_name=run["study_name"], storage=storage_url(settings))
+            app_trials = sorted((trial["number"], trial["state"], trial["value"]) for trial in trials)
+            optuna_trials = [(trial.number, trial.state.name, trial.value) for trial in study.trials]
+            assert app_trials == optuna_trials, (app_trials, optuna_trials)
+            assert [number for number, state, _ in app_trials if state == "COMPLETE"] == list(range(8))
             report = client.get(f"/api/runs/{run_id}/report").raise_for_status().json()["summary"]
             evidence = {
                 "dataset": "Iris", "dataset_id": dataset_id, "planning_mode": "scripted",
                 "mcp_transport": "stdio", "tool_calls": planning["tool_calls"], "trace": planning["trace"],
-                "response_fault": "HTTP proxy withheld first response after backend commit",
-                "permissions": permissions, "initial_committed_run": observed["run_id"],
-                "retry_run": retried["run_id"], "changed_plan_status": conflict.status_code,
+                "response_fault": (
+                    "HTTP proxy withheld first response after backend commit"
+                    if fault_stage == "after-commit" else "HTTP proxy accepted the first request without forwarding it"
+                ),
+                "fault_stage": fault_stage, "client_observation": "ReadTimeout",
+                "runs_before_replay": len(runs_before_replay), "replies": replies,
+                "plan_version": draft["version"], "plan_hash": draft["plan_hash"],
+                "plan": run["plan"], "ledger_matches_optuna": True,
+                "permissions": permissions, "initial_committed_run": observed.get("run_id"),
+                "retry_run": run_id, "changed_plan_status": conflict.status_code,
                 "changed_plan_code": conflict.json()["error"]["code"],
                 "worker_events_file": "runs/" + run_id + "/events.jsonl",
                 "run_id": run_id, "runs_created": 1, "state": run["status"],
@@ -160,4 +191,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fault-stage", choices=("before-forward", "after-commit"), default="after-commit")
+    parser.add_argument("--replays", type=int, choices=range(1, 9), default=1)
+    args = parser.parse_args()
+    main(args.fault_stage, args.replays)

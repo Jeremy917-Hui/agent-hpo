@@ -12,9 +12,12 @@ from app.runs import TERMINAL, ExperimentRound, RunPlan, RunStore
 
 
 def experiment_constraints(plan):
+    split_keys = ["random_seed", "validation_fraction", "test_fraction"]
+    if plan.execution.split_column:
+        split_keys.extend(("split_column", "submission_id_column"))
     return {"dataset_id": plan.dataset_id, "dataset_sha256": plan.dataset_sha256, "target_column": plan.target_column,
             "task_type": plan.task_type.value, "metric": plan.metric, "direction": plan.direction,
-            "split": {key: getattr(plan.execution, key) for key in ("random_seed", "validation_fraction", "test_fraction")}}
+            "split": {key: getattr(plan.execution, key) for key in split_keys}}
 
 
 class IterationStore(RunStore):
@@ -173,6 +176,10 @@ def evaluate_final_model(store, run_id, result):
     run = store.get(run_id)
     plan = RunPlan.model_validate(run["plan"])
     name = result["best_model"]
+    if plan.execution.submission_id_column:
+        return {"run_id": run_id, "round": plan.iteration.number, "model": name, "metric": plan.metric,
+                "score": None, "evaluation": None,
+                "submission_path": result["evaluations"]["optimized"]["submission_path"]}
     if not spec_snapshot_matches(name, plan.model_specs[name]):
         raise ModelError("REGISTRY_CHANGED", "入选模型的规格已变化，无法在相同条件下完成最终评估。", status_code=409)
     data, meta = load_dataset(store, plan.dataset_id, plan.target_column, plan.task_type)

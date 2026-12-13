@@ -30,12 +30,12 @@ from sklearn.svm import SVC, SVR
 from sklearn.utils.class_weight import compute_sample_weight
 from threadpoolctl import threadpool_limits
 
-from app.datasets import is_missing
+from app.datasets import PARTITIONS, is_missing
 from app.models.base import (
     DataPartition, DatasetInput, EvaluationResult, ExecutionConfig, FeatureSchema,
     ModelAdapter, ModelError, ModelSpec, PreparedData, TaskType,
 )
-from app.models.registry import validate_config
+from app.models.registry import PROBABILITY_SUBMISSION_METRICS, validate_config
 
 
 ESTIMATORS = {
@@ -119,6 +119,44 @@ def check_input(model, matrix, *, transformed=False):
             raise ModelError("NONNEGATIVE_INPUT_REQUIRED", "NMF 需要非负特征。请选择非负数据，或改用 PCA、TruncatedSVD 等模型。")
 
 
+def split_rows(data, execution, labels, missing):
+    if execution.split_column:
+        if execution.split_column not in data.columns:
+            raise ModelError("INVALID_SPLIT", "找不到已登记的划分列。")
+        split_index = data.columns.index(execution.split_column)
+        partitions = {name: [] for name in PARTITIONS}
+        for index, row in enumerate(data.rows):
+            if row[split_index] not in partitions:
+                raise ModelError("INVALID_SPLIT", "划分列只能包含 train、validation 和 test。")
+            partitions[row[split_index]].append(index)
+        if not all(partitions.values()):
+            raise ModelError("INVALID_SPLIT", "训练、验证、测试分区均须非空。")
+        train, validation, test = (np.asarray(partitions[name]) for name in PARTITIONS)
+        if execution.submission_id_column and not missing[test].all():
+            raise ModelError("HOLDOUT_LABELS_PRESENT", "测试标签须由独立评分端保管。")
+        return train, validation, test
+    indices = np.arange(len(data.rows))
+    try:
+        development, test = train_test_split(indices, test_size=execution.test_fraction,
+                                             stratify=labels, random_state=execution.random_seed)
+        train, validation = train_test_split(
+            development, test_size=execution.validation_fraction / (1 - execution.test_fraction),
+            stratify=None if labels is None else labels[development], random_state=execution.random_seed,
+        )
+    except ValueError as error:
+        raise ModelError("INVALID_SPLIT", "样本量与划分比例不足以覆盖所有类别。") from error
+    return train, validation, test
+
+
+def normalized_gini(actual, scores):
+    # DSBench breaks ties by the original row position.
+    def gini(order_by):
+        order = np.lexsort((np.arange(len(actual)), -order_by.astype(float)))
+        return np.cumsum(actual[order]).sum() / actual.sum() - (len(actual) + 1) / 2
+
+    return float(gini(scores) / gini(actual))
+
+
 class ScikitLearnAdapter(ModelAdapter):
     framework = "sklearn"
 
@@ -127,8 +165,13 @@ class ScikitLearnAdapter(ModelAdapter):
         if (supervised or data.target_column is not None) and data.target_column not in data.columns:
             raise ModelError("TARGET_REQUIRED", "请指定存在的目标列。")
         target = data.columns.index(data.target_column) if data.target_column is not None else None
-        if len(data.columns) <= (target is not None) or not data.rows:
+        excluded = {data.target_column, execution.split_column, execution.submission_id_column}
+        features = [index for index, name in enumerate(data.columns) if name not in excluded]
+        if not features or not data.rows:
             raise ModelError("INVALID_DATASET", "至少需要一个特征列及非空样本。")
+        if execution.submission_id_column and (not supervised or execution.submission_id_column not in data.columns
+                                               or data.target_column in {execution.split_column, execution.submission_id_column}):
+            raise ModelError("INVALID_SUBMISSION_COLUMNS", "提交导出需要独立存在的目标列、划分列和 ID 列。")
         if any(len(row) != len(data.columns) for row in data.rows):
             raise ModelError("INVALID_DATASET", "样本列数与表头不一致。")
         estimate = len(data.rows) * len(data.columns) * 96
@@ -136,36 +179,31 @@ class ScikitLearnAdapter(ModelAdapter):
         if estimate > available:
             raise ModelError("MEMORY_ESTIMATE_EXCEEDED", "数据表示的预计内存超过预算。", {"estimated_bytes": estimate})
         y = None if target is None else np.asarray([row[target] for row in data.rows], dtype=str)
-        if supervised and any(is_missing(value) for value in y):
+        missing = None if y is None else np.asarray([is_missing(value) for value in y])
+        if supervised and not execution.submission_id_column and missing.any():
             raise ModelError("MISSING_TARGET", "目标列含缺失值，请先处理；系统不会静默删除样本。")
-        stratify = None
         if data.task_type == TaskType.CLASSIFICATION:
-            labels, counts = np.unique(y, return_counts=True)
+            labels, counts = np.unique(y[~missing], return_counts=True)
             if len(labels) < 2 or len(labels) > 50 or min(counts) < 5:
-                raise ModelError("INVALID_CLASS_DISTRIBUTION", "当前分层三划分要求 2–50 个类别，且每类至少 5 条样本。")
-            stratify = y
+                raise ModelError("INVALID_CLASS_DISTRIBUTION", "分类要求 2–50 个类别，且每类至少 5 条样本。")
+        train, validation, test = split_rows(data, execution, y if data.task_type == TaskType.CLASSIFICATION else None, missing)
+        scored_parts = (train, validation) if execution.submission_id_column else (train, validation, test)
+        if supervised and any(missing[part].any() for part in scored_parts):
+            raise ModelError("MISSING_TARGET", "训练或验证目标列含缺失值。")
+        if data.task_type == TaskType.CLASSIFICATION:
+            if any(len(np.unique(y[part])) != len(labels) for part in scored_parts):
+                raise ModelError("INVALID_SPLIT", "所有带标签的分区必须包含全部类别。")
         elif data.task_type == TaskType.REGRESSION:
             try:
-                y = y.astype(float)
-                if not np.isfinite(y).all():
+                numeric_targets = y[~missing].astype(float)
+                if not np.isfinite(numeric_targets).all():
                     raise ValueError
+                y = np.full(len(y), np.nan)
+                y[~missing] = numeric_targets
             except ValueError as error:
                 raise ModelError("NUMERIC_TARGET_REQUIRED", "回归目标列需要有限数值。") from error
         if data.task_type == TaskType.DIMENSIONALITY_REDUCTION:
             y = None
-        indices = np.arange(len(data.rows))
-        try:
-            development, test = train_test_split(indices, test_size=execution.test_fraction,
-                                                 stratify=stratify, random_state=execution.random_seed)
-            train, validation = train_test_split(
-                development, test_size=execution.validation_fraction / (1 - execution.test_fraction),
-                stratify=None if stratify is None else stratify[development], random_state=execution.random_seed,
-            )
-        except ValueError as error:
-            raise ModelError("INVALID_SPLIT", "样本量与划分比例不足以覆盖所有类别。") from error
-        if stratify is not None and any(len(np.unique(y[part])) != len(labels) for part in (train, validation, test)):
-            raise ModelError("INVALID_SPLIT", "每个分区必须包含所有类别，请增加样本或调整划分。")
-        features = [index for index in range(len(data.columns)) if index != target]
         names = tuple(data.columns[index] for index in features)
         numeric, categorical = [], []
         # Infer column types exclusively from training rows, not the global profile.
@@ -177,12 +215,13 @@ class ScikitLearnAdapter(ModelAdapter):
                 is_numeric = False
             (numeric if is_numeric else categorical).append(output_index)
         matrix = np.empty((len(data.rows), len(features)), dtype=object)
+        numeric_membership = set(numeric)
         for row_index, row in enumerate(data.rows):
             for column, source_index in enumerate(features):
                 value = row[source_index]
                 if is_missing(value):
                     matrix[row_index, column] = np.nan
-                elif column in numeric:
+                elif column in numeric_membership:
                     try:
                         number = float(value)
                         if not math.isfinite(number):
@@ -193,11 +232,13 @@ class ScikitLearnAdapter(ModelAdapter):
                 else:
                     matrix[row_index, column] = value
 
-        def partition(part):
-            return DataPartition(matrix[part], y[part] if y is not None else None, tuple(int(index) for index in part))
+        def partition(part, hidden=False):
+            return DataPartition(matrix[part], y[part] if y is not None and not hidden else None,
+                                 tuple(int(index) for index in part))
 
         schema = FeatureSchema(names, tuple(numeric), tuple(categorical))
-        return PreparedData(data.task_type, schema, partition(train), partition(validation), partition(test))
+        return PreparedData(data.task_type, schema, partition(train), partition(validation),
+                            partition(test, hidden=execution.submission_id_column is not None))
 
     def create_model(self, spec: ModelSpec, parameters: dict, schema: FeatureSchema, execution: ExecutionConfig):
         if spec.adapter != type(self).__name__:
@@ -279,6 +320,19 @@ class ScikitLearnAdapter(ModelAdapter):
         with threadpool_limits(limits=1):
             return model.predict_proba(features)
 
+    def submission_predictions(self, model, data, metric):
+        if metric in PROBABILITY_SUBMISSION_METRICS:
+            if len(model.classes_) != 2:
+                raise ModelError("SUBMISSION_REQUIRES_BINARY_CLASSES", "概率提交需要二分类模型。")
+            values = self.predict_proba(model, data.features)[:, 1]
+        else:
+            values = self.predict(model, data.features)
+            if metric == "rmsle":
+                values = np.maximum(values, 0)
+        if len(values) != len(data.row_indices) or (values.dtype.kind in "fc" and not np.isfinite(values).all()):
+            raise ModelError("INVALID_SUBMISSION", "预测行数不匹配或包含非有限值。")
+        return values.tolist()
+
     def evaluate(self, model, data: DataPartition, metrics: tuple[str, ...]) -> EvaluationResult:
         spec = model.hpo_spec
         if not metrics or set(metrics) - set(spec.supported_metrics):
@@ -306,18 +360,25 @@ class ScikitLearnAdapter(ModelAdapter):
         scores = {"accuracy": float(accuracy_score(data.targets, predictions)), "precision_macro": float(precision),
                   "recall_macro": float(recall), "f1_macro": float(f1)}
         notes = {}
-        for metric, scoring in (("roc_auc", roc_auc_score), ("average_precision", average_precision_score)):
+        ranking = None
+        for metric, scoring in (("roc_auc", roc_auc_score), ("average_precision", average_precision_score),
+                                ("normalized_gini", normalized_gini)):
             if metric not in metrics:
                 continue
             if set(data.targets) != set(classes):
                 scores[metric] = None
                 notes[metric] = "评价分区未覆盖训练时的全部类别，排序指标不可计算。"
                 continue
-            if "predict_proba" in model.hpo_spec.capabilities:
-                ranking = self.predict_proba(model, data.features)
-                ranking = ranking[:, 1] if len(classes) == 2 else ranking
-            else:
-                ranking = model.decision_function(data.features)
+            if metric == "normalized_gini" and len(classes) != 2:
+                scores[metric] = None
+                notes[metric] = "DSBench 的 Normalized Gini 使用二分类正类分数。"
+                continue
+            if ranking is None:
+                if "predict_proba" in model.hpo_spec.capabilities:
+                    ranking = self.predict_proba(model, data.features)
+                    ranking = ranking[:, 1] if len(classes) == 2 else ranking
+                else:
+                    ranking = model.decision_function(data.features)
             if len(classes) == 2:
                 scores[metric] = float(scoring(data.targets == classes[1], ranking))
                 notes[metric] = f"二分类正类为 classes_[1]={classes[1]}。"
@@ -336,6 +397,13 @@ class ScikitLearnAdapter(ModelAdapter):
         scores = {"mae": float(mean_absolute_error(actual, predicted)), "mse": mse, "rmse": math.sqrt(mse),
                   "r2": float(r2_score(actual, predicted)) if len(actual) >= 2 else None}
         notes = {}
+        if "rmsle" in metrics:
+            scores["rmsle"] = None
+            if np.any(actual < 0):
+                notes["rmsle"] = "真实目标含负值，RMSLE 不可用。"
+            else:
+                scores["rmsle"] = float(np.sqrt(np.mean((np.log1p(actual) - np.log1p(np.maximum(predicted, 0))) ** 2)))
+                notes["rmsle"] = "计算指标及生成提交时将预测下限设为 0。"
         if "mape" in metrics:
             scores["mape"] = None
             if np.all(np.abs(actual) > 1e-8):

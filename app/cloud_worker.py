@@ -15,15 +15,20 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from queue import Empty, Queue
 from threading import Thread
+from uuid import uuid4
 
 from pydantic import Field, StrictInt, ValidationError
 
-from app.baseline import write_json
-from app.models.base import DatasetInput, EvaluationResult, FrozenConfig, ModelError, TaskType
+from app.baseline import read_dataset_file, write_json
+from app.config import DEFAULT_UPLOAD_MIB
+from app.models.base import DataPartition, DatasetInput, EvaluationResult, FeatureSchema, FrozenConfig, ModelError, PreparedData, TaskType
 from app.models.registry import BOOSTING_PACKAGES, get_adapter, get_model_spec, spec_snapshot_matches
 from app.runs import MAX_CLOUD_WORKERS, CloudTarget, RunPlan
 
 MAX_FRAME = 96 * 1024 * 1024
+INPUT_FRAME_TARGET = 8 * 1024 * 1024
+ROWS_PER_FRAME = 1024
+CSV_UPLOAD_CHUNK = 3 * 1024 * 1024
 CHUNK_SIZE = 192 * 1024
 MAX_ARTIFACT = 512 * 1024 * 1024
 PROTOCOL = 1
@@ -172,6 +177,14 @@ def part_indices(prepared):
     return {key: list(getattr(prepared, key).row_indices) for key in ("train", "validation", "test")}
 
 
+@dataclass(frozen=True)
+class CloudDatasetFile:
+    path: Path
+    encoding: str
+    delimiter: str
+    size: int
+
+
 @dataclass
 class CloudModel:
     name: str
@@ -237,7 +250,9 @@ class CloudAdapter:
             raise CloudConnectionError("CLOUD_WORKER_PROTOCOL", "云端 Worker 返回了无法读取的数据。") from error
 
     def _call(self, operation, *, timeout=None, **arguments):
-        frame = encode_frame({"operation": operation, **arguments})
+        return self._send_frame(encode_frame({"operation": operation, **arguments}), timeout)
+
+    def _send_frame(self, frame, timeout=None):
         if len(frame) > MAX_FRAME:
             raise ModelError("CLOUD_INPUT_TOO_LARGE", "云端 Worker 的输入超过传输上限。")
 
@@ -251,11 +266,69 @@ class CloudAdapter:
         Thread(target=send, daemon=True).start()
         return self._reply(timeout)
 
+    def _send_rows(self, rows):
+        frame = encode_frame({"operation": "prepare_rows", "rows": rows})
+        if len(frame) <= INPUT_FRAME_TARGET or len(rows) == 1:
+            self._send_frame(frame, 120)
+            return 1, len(frame)
+        middle = len(rows) // 2
+        left, right = self._send_rows(rows[:middle]), self._send_rows(rows[middle:])
+        return left[0] + right[0], left[1] + right[1]
+
     def prepare(self, data):
-        reply = self._call("prepare", timeout=120, plan=self.plan.model_dump(mode="json", exclude={"cloud_workers"}),
-                           data=asdict(data), release=self.profile.release)
-        if reply["protocol"] != PROTOCOL or reply["splits"] != part_indices(self.prepared):
+        if isinstance(data, CloudDatasetFile):
+            return self.prepare_file(data)
+        started = time.perf_counter()
+        self._call("prepare_begin", release=self.profile.release,
+                   plan=self.plan.model_dump(mode="json", exclude={"cloud_workers"}),
+                   columns=data.columns, row_count=len(data.rows), target_column=data.target_column,
+                   task_type=data.task_type)
+        frames = transferred = 0
+        for offset in range(0, len(data.rows), ROWS_PER_FRAME):
+            count, size = self._send_rows(data.rows[offset:offset + ROWS_PER_FRAME])
+            frames += count
+            transferred += size
+        reply = self._call("prepare", timeout=max(120, self.timeout))
+        expected_split = hashlib.sha256(encode_frame(part_indices(self.prepared))).hexdigest()
+        if reply["protocol"] != PROTOCOL or reply["split_sha256"] != expected_split:
             raise CloudConnectionError("CLOUD_SPLIT_MISMATCH", "云端数据划分或协议与本机方案不一致。")
+        return self._prepare_receipt(reply, frames, transferred, started)
+
+    def prepare_file(self, data):
+        started = time.perf_counter()
+        plan = self.plan.model_dump(mode="json", exclude={"cloud_workers"})
+        # Verify the local snapshot once. Trial Workers receive only the cached file reference.
+        if self.prepared is None:
+            with data.path.open("rb") as source:
+                if hashlib.file_digest(source, "sha256").hexdigest() != self.plan.dataset_sha256:
+                    raise ModelError("DATASET_CHANGED", "文件内容与冻结数据指纹不一致。")
+            reply = self._call("dataset_begin", plan=plan, release=self.profile.release, size=data.size)
+        else:
+            reply = {"cached": True}
+        frames = transferred = 0
+        if not reply["cached"]:
+            with data.path.open("rb") as source:
+                while chunk := source.read(CSV_UPLOAD_CHUNK):
+                    self._call("dataset_chunk", chunk=base64.b64encode(chunk).decode("ascii"), timeout=120)
+                    frames += 1
+                    transferred += len(chunk)
+            self._call("dataset_end")
+        reply = self._call("prepare_file", timeout=max(120, self.timeout), plan=plan, release=self.profile.release,
+                           size=data.size, encoding=data.encoding, delimiter=data.delimiter,
+                           include_splits=self.prepared is None)
+        if reply["protocol"] != PROTOCOL:
+            raise CloudConnectionError("CLOUD_WORKER_PROTOCOL", "云端 Worker 协议版本不一致。")
+        if self.prepared is None:
+            splits = {key: DataPartition(None, None, tuple(indices)) for key, indices in reply["splits"].items()}
+            schema = FeatureSchema(**{key: tuple(values) for key, values in reply["schema"].items()})
+            self.prepared = PreparedData(self.plan.task_type, schema, **splits)
+        elif reply["split_sha256"] != hashlib.sha256(encode_frame(part_indices(self.prepared))).hexdigest():
+            raise CloudConnectionError("CLOUD_SPLIT_MISMATCH", "云端划分与协调端记录不一致。")
+        receipt = self._prepare_receipt(reply, frames, transferred, started)
+        receipt["dataset_cache"] = True
+        return receipt
+
+    def _prepare_receipt(self, reply, frames, transferred, started):
         expected = worker_versions(self.plan)
         if reply["versions"] != expected:
             raise CloudConnectionError("CLOUD_VERSION_MISMATCH", "云端训练依赖版本与本机不一致。")
@@ -263,7 +336,9 @@ class CloudAdapter:
         if resources:
             validate_cloud_capacity(self.plan, resources["cpu_slots"], resources["memory_mib"])
         return {"instance_id": self.profile.target.instance_id, "label": self.profile.target.label,
-                "hostname": reply["hostname"], "worker_pid": reply["pid"], "versions": reply["versions"]}
+                "hostname": reply["hostname"], "worker_pid": reply["pid"], "versions": reply["versions"],
+                "input_frames": frames, "input_frame_bytes": transferred, "prepare_seconds": time.perf_counter() - started,
+                **({"prepare_peak_rss_bytes": reply["prepare_peak_rss_bytes"]} if "prepare_peak_rss_bytes" in reply else {})}
 
     def create_model(self, spec, parameters, schema, execution):
         return CloudModel(spec.model_name, parameters, spec != self.plan.search_spec(spec.model_name))
@@ -277,6 +352,9 @@ class CloudAdapter:
     def evaluate(self, model, data, metrics):
         partition = "validation" if data is self.prepared.validation else "test"
         return EvaluationResult(**self._call("evaluate", partition=partition, metrics=metrics))
+
+    def submission_predictions(self, model, data, metric):
+        return self._call("submission")["predictions"]
 
     def save_model(self, model, output_dir):
         meta = self._call("artifact")
@@ -313,32 +391,147 @@ def write_cloud_receipt(store, run_id, receipt, worker_id=None):
 def serve(release):
     """Fixed operations only. SSH authenticates the peer; input cannot select shell commands."""
     import joblib
+    import psutil
 
     def send(data=None, *, error=None):
         payload = {"ok": True, "data": data} if error is None else {"ok": False, "error": error}
         sys.stdout.buffer.write(encode_frame(payload))
         sys.stdout.buffer.flush()
 
-    plan = prepared = adapter = model = None
+    def validate_plan(request):
+        if request["release"] != release:
+            raise ModelError("CLOUD_RELEASE_MISMATCH", "请重新同步当前项目代码到云端 Worker。")
+        candidate = RunPlan.model_validate(request["plan"])
+        if not all(spec_snapshot_matches(name, candidate.model_specs[name]) for name in candidate.models):
+            raise ModelError("CLOUD_REGISTRY_MISMATCH", "云端与本机的模型注册表不一致。")
+        return candidate
+
+    cache = Path(os.environ.get("HPO_CLOUD_CACHE_DIR") or Path.home() / ".local/share/agent-hpo-worker/dataset-cache")
+
+    def cached_file(candidate, size):
+        if not isinstance(candidate.dataset_sha256, str) or len(candidate.dataset_sha256) != 64:
+            raise ValueError("Invalid dataset digest")
+        if any(character not in "0123456789abcdef" for character in candidate.dataset_sha256):
+            raise ValueError("Invalid dataset digest")
+        if type(size) is not int or not 0 < size <= DEFAULT_UPLOAD_MIB * 1024**2:
+            raise ValueError("Invalid dataset size")
+        return cache / (candidate.dataset_sha256 + ".csv")
+
+    def peak_rss():
+        if sys.platform == "linux":
+            import resource
+            return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+        memory = psutil.Process().memory_info()
+        return getattr(memory, "peak_wset", memory.rss)
+
+    plan = prepared = adapter = model = pending = None
+    upload = None
     while line := sys.stdin.buffer.readline(MAX_FRAME + 1):
         if len(line) > MAX_FRAME:
             return 2
         try:
             request = json.loads(line)
             operation = request["operation"]
-            if operation == "prepare" and plan is None:
-                if request["release"] != release:
-                    raise ModelError("CLOUD_RELEASE_MISMATCH", "请重新同步当前项目代码到云端 Worker。")
-                candidate = RunPlan.model_validate(request["plan"])
-                if not all(spec_snapshot_matches(name, candidate.model_specs[name]) for name in candidate.models):
-                    raise ModelError("CLOUD_REGISTRY_MISMATCH", "云端与本机的模型注册表不一致。")
-                raw = request["data"]
-                dataset = DatasetInput(tuple(raw["columns"]), tuple(tuple(row) for row in raw["rows"]),
-                                       raw["target_column"], TaskType(raw["task_type"]))
+            if operation == "dataset_begin" and plan is None and upload is None:
+                candidate = validate_plan(request)
+                size = request["size"]
+                path = cached_file(candidate, size)
+                if path.is_file() and path.stat().st_size != size:
+                    raise ModelError("CLOUD_DATASET_CHANGED", "云端缓存大小与登记值不一致。")
+                if not path.is_file():
+                    cache.mkdir(parents=True, mode=0o700, exist_ok=True)
+                    staged = path.with_name(path.stem + "." + uuid4().hex + ".part")
+                    staged.touch(mode=0o600, exist_ok=False)
+                    upload = (path, staged, size, hashlib.sha256())
+                send({"cached": upload is None})
+            elif operation == "dataset_chunk" and upload is not None:
+                path, staged, size, digest = upload
+                chunk = base64.b64decode(request["chunk"], validate=True)
+                offset = staged.stat().st_size
+                if len(chunk) != min(CSV_UPLOAD_CHUNK, size - offset) or not chunk:
+                    raise ValueError("Unexpected dataset chunk length")
+                with staged.open("ab") as output:
+                    output.write(chunk)
+                digest.update(chunk)
+                send({})
+            elif operation == "dataset_end" and upload is not None:
+                path, staged, size, digest = upload
+                if staged.stat().st_size != size or digest.hexdigest() != path.stem:
+                    raise ModelError("CLOUD_DATASET_CHANGED", "云端收到的文件与已批准的数据指纹不一致。")
+                try:
+                    os.link(staged, path)
+                except FileExistsError:
+                    pass  # Another validated upload published this same digest.
+                upload = None
+                send({})
+            elif operation == "prepare_file" and plan is None and upload is None:
+                candidate = validate_plan(request)
+                path = cached_file(candidate, request["size"])
+                if not path.is_file() or path.stat().st_size != request["size"]:
+                    raise ModelError("CLOUD_DATASET_UNAVAILABLE", "找不到对应的云端数据缓存。")
+                with path.open("rb") as source:
+                    if hashlib.file_digest(source, "sha256").hexdigest() != candidate.dataset_sha256:
+                        raise ModelError("CLOUD_DATASET_CHANGED", "云端缓存文件指纹不一致。")
+                dataset = read_dataset_file(path, request["encoding"], request["delimiter"],
+                                            candidate.target_column, candidate.task_type)
                 adapter = get_adapter(candidate.model_specs[candidate.models[0]]["framework"])
                 prepared = adapter.prepare_data(dataset, candidate.execution)
+                del dataset
                 plan = candidate
-                send({"protocol": PROTOCOL, "splits": part_indices(prepared), "hostname": platform.node(),
+                splits = part_indices(prepared)
+                send({"protocol": PROTOCOL, "split_sha256": hashlib.sha256(encode_frame(splits)).hexdigest(),
+                      **({"splits": splits, "schema": asdict(prepared.schema)} if request["include_splits"] else {}),
+                      "hostname": platform.node(), "pid": os.getpid(), "capacity": instance_capacity(),
+                      "versions": worker_versions(plan), "prepare_peak_rss_bytes": peak_rss()})
+            elif operation == "prepare_begin" and plan is None and pending is None:
+                candidate = validate_plan(request)
+                columns = tuple(request["columns"])
+                row_count = request["row_count"]
+                memory_budget = candidate.execution.memory_limit_mb * 1024**2
+                if type(row_count) is not int or row_count < 1 or not columns:
+                    raise ValueError("Missing data dimensions")
+                if row_count * len(columns) * 96 > memory_budget:
+                    raise ModelError("MODEL_MEMORY_LIMIT", "云端数据预计内存超过计划预算。")
+                target, task_type = request["target_column"], TaskType(request["task_type"])
+                if target != candidate.target_column or task_type != candidate.task_type:
+                    raise ModelError("CLOUD_DATASET_MISMATCH", "云端数据的任务或目标与计划不一致。")
+                pending = candidate
+                incoming_rows, incoming_bytes = [], 0
+                send({})
+            elif operation == "prepare_rows" and pending is not None:
+                batch = request["rows"]
+                if (not isinstance(batch, list) or not 1 <= len(batch) <= ROWS_PER_FRAME
+                        or len(incoming_rows) + len(batch) > row_count):
+                    raise ValueError("Unexpected data batch")
+                if incoming_bytes + len(line) > memory_budget:
+                    raise ModelError("MODEL_MEMORY_LIMIT", "云端数据传输字节超过计划内存预算。")
+                if any(not isinstance(row, list) or len(row) != len(columns)
+                       or any(not isinstance(value, str) for value in row) for row in batch):
+                    raise ValueError("Unexpected data row")
+                incoming_rows.extend(map(tuple, batch))
+                incoming_bytes += len(line)
+                send({})
+            elif operation == "prepare" and plan is None:
+                streamed = pending is not None
+                if streamed:
+                    if len(incoming_rows) != row_count:
+                        raise ModelError("CLOUD_DATASET_TRUNCATED", "云端接收的数据行数与计划不一致。")
+                    candidate = pending
+                    dataset = DatasetInput(columns, tuple(incoming_rows), target, task_type)
+                    incoming_rows.clear()
+                    pending = None
+                else:
+                    candidate = validate_plan(request)
+                    raw = request["data"]
+                    dataset = DatasetInput(tuple(raw["columns"]), tuple(tuple(row) for row in raw["rows"]),
+                                           raw["target_column"], TaskType(raw["task_type"]))
+                adapter = get_adapter(candidate.model_specs[candidate.models[0]]["framework"])
+                prepared = adapter.prepare_data(dataset, candidate.execution)
+                del dataset
+                plan = candidate
+                splits = part_indices(prepared)
+                split_check = {"split_sha256": hashlib.sha256(encode_frame(splits)).hexdigest()} if streamed else {"splits": splits}
+                send({"protocol": PROTOCOL, **split_check, "hostname": platform.node(),
                       "pid": os.getpid(), "capacity": instance_capacity(),
                       "versions": worker_versions(plan)})
             elif operation == "train" and plan is not None:
@@ -359,6 +552,8 @@ def serve(release):
                 evaluation = asdict(adapter.evaluate(model, partition, tuple(request["metrics"])))
                 evaluation["predictions"] = []
                 send(evaluation)
+            elif operation == "submission" and model is not None and plan.execution.submission_id_column:
+                send({"predictions": adapter.submission_predictions(model, prepared.test, plan.metric)})
             elif operation == "artifact" and model is not None:
                 buffer = io.BytesIO()
                 joblib.dump(model, buffer)

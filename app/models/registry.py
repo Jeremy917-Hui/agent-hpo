@@ -7,6 +7,7 @@ from app.models.base import (ExecutionConfig, ExecutionRequirements, ModelError,
                              PreprocessingRequirements, TaskType)
 
 METRICS = ("accuracy", "precision_macro", "recall_macro", "f1_macro", "roc_auc")
+PROBABILITY_SUBMISSION_METRICS = frozenset(("roc_auc", "normalized_gini", "average_precision"))
 CAPABILITIES = ("train", "evaluate", "predict", "predict_proba", "save_model")
 
 _SPECS = {
@@ -41,10 +42,10 @@ for _name, _spec in _SPECS.items():
                                 "parameter_space": {"__all__": {"active_when"}}})
     _LEGACY_SPECS[_name] = _snapshot
 
-CLASS_METRICS = (*METRICS, "average_precision")
-REG_METRICS = ("mae", "mse", "rmse", "r2", "mape")
+CLASS_METRICS = (*METRICS, "average_precision", "normalized_gini")
+REG_METRICS = ("mae", "mse", "rmse", "r2", "mape", "rmsle")
 CLUSTER_METRICS = ("silhouette", "calinski_harabasz", "davies_bouldin", "ari", "nmi")
-MINIMIZE = frozenset(("mae", "mse", "rmse", "mape", "davies_bouldin", "reconstruction_error"))
+MINIMIZE = frozenset(("mae", "mse", "rmse", "mape", "rmsle", "davies_bouldin", "reconstruction_error"))
 DEFAULT_METRIC = dict(zip(TaskType, ("accuracy", "rmse", "silhouette", "trustworthiness")))
 CORE = ("train", "evaluate", "save_model")
 
@@ -186,7 +187,11 @@ def spec_snapshot_matches(model_name, snapshot):
     current = get_model_spec(model_name).model_dump(mode="json")
     if "search_limits" not in snapshot:
         current.pop("search_limits", None)
-    return snapshot == current or snapshot == _LEGACY_SPECS.get(model_name)
+    if snapshot == current or snapshot == _LEGACY_SPECS.get(model_name):
+        return True
+    # Existing approval snapshots predate the two additive benchmark metrics.
+    current["supported_metrics"] = [name for name in current["supported_metrics"] if name not in {"normalized_gini", "rmsle"}]
+    return snapshot == current
 
 
 def model_search_spec(spec, overrides, fixed=None):

@@ -14,8 +14,9 @@ import optuna
 from optuna.trial import TrialState
 
 from app.baseline import load_dataset, write_json
-from app.cloud_worker import (CloudAdapter, CloudConnectionError, cloud_profile_for_plan, cloud_trial_workers,
+from app.cloud_worker import (CloudAdapter, CloudConnectionError, CloudDatasetFile, cloud_profile_for_plan, cloud_trial_workers,
                               part_indices, worker_versions, write_cloud_receipt)
+from app.datasets import read_header
 from app.db import postgres_disconnected
 from app.models.base import ModelError, TaskType
 from app.models.registry import get_adapter, get_model_spec, spec_snapshot_matches, validate_model_params
@@ -25,6 +26,22 @@ from app.telemetry import EventLog, ResourceMonitor, utc_now
 
 class TrialExecutionError(Exception):
     """A failed model evaluation consumes its Trial quota; it is not auto-retried."""
+
+
+def submission_ids(data, column, indices):
+    if not isinstance(data, CloudDatasetFile):
+        index = data.columns.index(column)
+        return [data.rows[row][index] for row in indices]
+    requested, ids = set(indices), {}
+    with data.path.open(encoding=data.encoding, newline="") as source:
+        reader = csv.reader(source, delimiter=data.delimiter, strict=True)
+        index = read_header(reader).index(column)
+        for row_number, row in enumerate(row for row in reader if row):
+            if row_number in requested:
+                ids[row_number] = row[index]
+    if len(ids) != len(indices):
+        raise ModelError("INVALID_SUBMISSION", "提交所需的测试 ID 缺失。")
+    return [ids[row] for row in indices]
 
 
 def storage_url(settings):
@@ -203,11 +220,25 @@ def execute_run(settings, run_id, worker_id, after_trial=None):
         for name in plan.models:
             if not spec_snapshot_matches(name, plan.model_specs[name]):
                 raise ModelError("REGISTRY_CHANGED", "模型定义与提交时快照不一致，请新建 Run。")
-        data, metadata = load_dataset(store, plan.dataset_id, plan.target_column, plan.task_type)
+        remote_file = bool(plan.cloud_target and parallel)
+        if remote_file:
+            metadata = store.detail(plan.dataset_id)
+            data = CloudDatasetFile(settings.datasets_dir / plan.dataset_id / "original.csv", metadata["encoding"],
+                                    metadata.get("delimiter", ","), metadata["size_bytes"])
+        else:
+            data, metadata = load_dataset(store, plan.dataset_id, plan.target_column, plan.task_type)
         if metadata["sha256"] != plan.dataset_sha256:
             raise ModelError("DATASET_CHANGED", "数据与提交时快照不一致。")
-        adapter = get_adapter(plan.model_specs[plan.models[0]]["framework"])
-        prepared = adapter.prepare_data(data, plan.execution)
+        if remote_file:
+            adapter = None
+            with CloudAdapter(settings, plan, None) as discovery:
+                cache_receipt = discovery.prepare_file(data)
+                prepared = discovery.prepared
+            events.emit("cloud_dataset_ready", cache_receipt)
+            write_cloud_receipt(store, run_id, cache_receipt)
+        else:
+            adapter = get_adapter(plan.model_specs[plan.models[0]]["framework"])
+            prepared = adapter.prepare_data(data, plan.execution)
         if prepared.validation is None or prepared.test is None:
             raise ModelError("INVALID_SPLIT", "当前 HPO 需要训练、验证和测试分区。")
         component_limit = min(len(prepared.schema.names), len(prepared.train.row_indices))
@@ -315,12 +346,24 @@ def execute_run(settings, run_id, worker_id, after_trial=None):
                 fit = adapter.train(model, prepared.train, plan.execution,
                     lambda event, details: events.emit(event, {"phase": "final_" + label, **details}))
                 evaluation = None
-                if plan.iteration is None:
+                if plan.iteration is None and not plan.execution.submission_id_column:
                     evaluation = asdict(adapter.evaluate(model, prepared.test, spec.supported_metrics))
                     evaluation.pop("predictions")
                 artifact = adapter.save_model(model, output)
                 evaluations[label] = {"parameters": parameters, "test": evaluation,
                                       "model_artifact": artifact.relative_to(folder).as_posix()}
+                if label == "optimized" and plan.execution.submission_id_column:
+                    predictions = adapter.submission_predictions(model, prepared.test, plan.metric)
+                    id_column = plan.execution.submission_id_column
+                    ids = submission_ids(data, id_column, prepared.test.row_indices)
+                    if len(predictions) != len(ids) or len(set(ids)) != len(ids) or any(not key.strip() for key in ids):
+                        raise ModelError("INVALID_SUBMISSION", "提交行数或 ID 无效。")
+                    submission = output / "submission.csv"
+                    with submission.open("x", encoding="utf-8", newline="") as handle:
+                        writer = csv.writer(handle)
+                        writer.writerow([id_column, plan.target_column])
+                        writer.writerows(zip(ids, predictions))
+                    evaluations[label]["submission_path"] = submission.relative_to(folder).as_posix()
                 if fit.get("feature_selection") is not None:
                     evaluations[label]["feature_selection"] = fit["feature_selection"]
             finished = sum(row["state"] in {"COMPLETE", "FAIL", "PRUNED"} for row in records)
